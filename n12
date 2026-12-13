@@ -29,7 +29,11 @@ train() {
 collect() {
   local dst="$root/results/${run_id:?missing run id}"
   mkdir -p "$dst"
-  if [[ "$run_id" == n12-v6-zero* ]]; then
+  if [[ "$run_id" == n12-v6-pre* ]]; then
+    rsync -az "frigg:$remote/$run_id/zero" "frigg:$remote/$run_id/instructed" "$dst/"
+    audit_pre "$dst"
+    return
+  elif [[ "$run_id" == n12-v6-zero* ]]; then
     rsync -az "frigg:$remote/$run_id/small" "frigg:$remote/$run_id/large" "$dst/"
     audit_zero "$dst"
     return
@@ -40,11 +44,16 @@ collect() {
   fi
   "$py" -B audit.py "$dst"
 }
+audit_pre() {
+  "$py" -B audit.py "$1/zero"
+  "$py" -B audit.py "$1/instructed"
+}
 audit_zero() {
   "$py" -B audit.py "$1/small"
   "$py" -B audit.py "$1/large"
 }
 evaluate() {
+  [[ "$run_id" != n12-v6-pre* ]] || { echo 'Use ./n12 pretrained' >&2; exit 2; }
   [[ "$run_id" != n12-v6-zero* ]] || { echo 'Use ./n12 zero' >&2; exit 2; }
   [[ "$run_id" != n12-v6-4b-* ]] || { echo 'Use ./n12 base4b' >&2; exit 2; }
   local path="$remote/${run_id:?missing run id}"
@@ -52,6 +61,11 @@ evaluate() {
   collect
 }
 case "${1:-}" in
+  pretrained)
+    prepare pre
+    ssh frigg "cd $path && ../../.venv/bin/hf download Qwen/Qwen3-1.7B-Base --revision ea980cb0a6c2ae4b936e82123acc929f1cec04c1 --local-dir backbone && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model backbone --protocol-model Qwen/Qwen3-1.7B --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles base --no-system-prompt --logs-dir zero/logs && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model backbone --protocol-model Qwen/Qwen3-1.7B --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles base prompt --logs-dir instructed/logs"
+    collect
+    ;;
   zero)
     prepare zero
     ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --no-system-prompt --profiles base lora --lora-merged ../n12-v6-5dt9VGV0/model/merged --logs-dir small/logs && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --no-system-prompt --profiles base --base-model ../n12-v6-4b-8gFQKlVV/backbone --logs-dir large/logs"
@@ -69,10 +83,12 @@ case "${1:-}" in
   eval) evaluate ;;
   collect) collect ;;
   audit)
-    if [[ "$run_id" == n12-v6-zero* ]]; then
+    if [[ "$run_id" == n12-v6-pre* ]]; then
+      audit_pre "$root/results/$run_id"
+    elif [[ "$run_id" == n12-v6-zero* ]]; then
       audit_zero "$root/results/$run_id"
     else
       "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"
     fi ;;
-  *) echo 'Usage: ./n12 run | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
+  *) echo 'Usage: ./n12 run | pretrained | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
 esac

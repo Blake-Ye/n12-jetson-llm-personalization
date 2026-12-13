@@ -7,6 +7,8 @@
 |命令|用途|
 |---|---|
 |./n12 build|离线生成 v6，检查数据及评测代码|
+|./n12 pretrained|只推理 Qwen3-1.7B-Base：Zero、Minimal、Full；固定后训练模型的输入协议，使用新目录|
+|./n12 audit n12-v6-preNJE894XR|核对三组预训练底座预测和功率采样|
 |./n12 audit|本地重放 1.7B 的三组输出，核对得分和电量，不需要 GPU|
 |./n12 audit n12-v6-4b-8gFQKlVV|重放 4B 的两组输出|
 |./n12 base4b|创建新目录，只测试 Qwen3-4B Base 和 Prompt|

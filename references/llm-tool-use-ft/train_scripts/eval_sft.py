@@ -1228,6 +1228,7 @@ def _eval_one_profile(
     logs_dir: Path,
     *,
     batch_size: int = 1,
+    protocol_model: str | None = None,
     warmup_queries: int = 3,
     max_tool_calls: int = 6,
     max_retries: int = 0,
@@ -1237,10 +1238,17 @@ def _eval_one_profile(
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     monitor.set_phase(f"load_{profile_name}")
-    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    tokenizer = AutoTokenizer.from_pretrained(protocol_model or model_path)
     model = AutoModelForCausalLM.from_pretrained(
         model_path, dtype=torch.bfloat16, device_map="auto"
     )
+    if protocol_model:
+        from transformers import GenerationConfig
+        native = AutoTokenizer.from_pretrained(model_path)
+        if any(native.convert_tokens_to_ids(t) != tokenizer.convert_tokens_to_ids(t)
+               for t in ("<|im_start|>", "<|im_end|>", "<|endoftext|>")):
+            raise ValueError("Incompatible protocol special tokens")
+        model.generation_config.eos_token_id = GenerationConfig.from_pretrained(protocol_model).eos_token_id
     model.eval()
 
     if warmup_queries > 0 and test_rows:
@@ -1249,7 +1257,7 @@ def _eval_one_profile(
         for w_idx in range(warmup_queries):
             w_row = test_rows[w_idx % len(test_rows)]
             w_msgs = _initial_messages(w_row, system_prompt)
-            if not system_prompt and w_idx == 0:
+            if (not system_prompt or protocol_model) and w_idx == 0:
                 rendered = tokenizer.apply_chat_template(
                     w_msgs, tools=w_row["tools"], tokenize=False,
                     add_generation_prompt=True, enable_thinking=False,
@@ -1291,6 +1299,7 @@ def _eval_one_profile(
                     flush=True,
                 )
 
+    stop_ids = model.generation_config.eos_token_id if protocol_model else None
     del model
     torch.cuda.empty_cache()
 
@@ -1304,6 +1313,8 @@ def _eval_one_profile(
 
     return {
         "model_path": model_path,
+        "protocol_model": protocol_model or model_path,
+        "stop_ids": stop_ids,
         "system_prompt_chars": len(system_prompt),
         "system_prompt_sha256": prompt_sha256,
         "e2e_exact_count": e2e_exact_n,
@@ -1328,6 +1339,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gpu-index", type=int, default=None)
     parser.add_argument("--base-model", default="Qwen/Qwen3-1.7B")
+    parser.add_argument("--protocol-model", help="Use this compatible tokenizer, chat template and EOS ids, not its weights")
     parser.add_argument(
         "--lora-merged", type=Path, default=Path("outputs/qwen3-1.7b-n12-lora/merged")
     )
@@ -1471,6 +1483,7 @@ def main(argv: list[str] | None = None) -> int:
                 monitor,
                 args.logs_dir,
                 batch_size=args.eval_batch_size,
+                protocol_model=args.protocol_model,
                 warmup_queries=args.warmup_queries,
                 max_tool_calls=args.max_tool_calls,
                 max_retries=args.max_retries,
