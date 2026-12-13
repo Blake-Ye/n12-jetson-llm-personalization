@@ -42,7 +42,7 @@ def main(folder):
         assert profiles in (["base"], ["base", "lora"])
         assert test["config"]["max_retries"] == 0
     else:
-        assert profiles in (["base", "prompt"], ["base", "prompt", "lora"])
+        assert profiles in (["staged"], ["base", "prompt"], ["base", "prompt", "lora"])
     if "lora" in profiles:
         training_logs = (folder.parents[1] / "n12-v6-5dt9VGV0/logs") if zero else logs
         train = read(training_logs / "train_energy_summary.json")
@@ -57,7 +57,13 @@ def main(folder):
     predictions = {}
     for name in profiles:
         profile = test["profiles"][name]
-        if zero:
+        diagnosis = None
+        if name == "staged":
+            assert test["config"]["max_retries"] == 0
+            prompt = (root / "prompts/router.md").read_text()
+            diagnosis = (root / "prompts/diagnosis.md").read_text()
+            assert hashlib.sha256(diagnosis.encode()).hexdigest() == profile["diagnosis_sha256"]
+        elif zero:
             prompt = ""
             assert profile["system_prompt_chars"] == 0
             rendered = (logs / f"input_{name}.txt").read_text()
@@ -71,7 +77,7 @@ def main(folder):
         rows = lines(logs / f"eval_predictions_{name}.jsonl")
         predictions[name] = rows
         for i, (c, r) in enumerate(zip(cases, rows, strict=True)):
-            case = _case_steps(c, i, prompt, max_tool_calls=test["config"]["max_tool_calls"],
+            case = _case_steps(c, i, prompt, diagnosis=diagnosis, max_tool_calls=test["config"]["max_tool_calls"],
                                max_retries=test["config"]["max_retries"])
             next(case)
             for turn, output in enumerate(r["turn_outputs"], 1):

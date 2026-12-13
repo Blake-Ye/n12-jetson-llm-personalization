@@ -19,3 +19,4 @@ results/*/logs/train_steps.jsonl
 results/*/logs/trainer_log_history.json
 *.safetensors
 *.bundle
+!results/n12-v6-stageNPPpNaPI/

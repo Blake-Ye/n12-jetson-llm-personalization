@@ -29,9 +29,9 @@ train() {
 collect() {
   local dst="$root/results/${run_id:?missing run id}"
   mkdir -p "$dst"
-  if [[ "$run_id" == n12-v6-zero* ]]; then
+  if [[ "$run_id" == n12-v6-zero* || "$run_id" == n12-v6-stage* ]]; then
     rsync -az "frigg:$remote/$run_id/small" "frigg:$remote/$run_id/large" "$dst/"
-    audit_zero "$dst"
+    audit_pair "$dst"
     return
   elif [[ "$run_id" == n12-v6-4b-* ]]; then
     rsync -az "frigg:$remote/$run_id/logs" "$dst/"
@@ -40,11 +40,12 @@ collect() {
   fi
   "$py" -B audit.py "$dst"
 }
-audit_zero() {
+audit_pair() {
   "$py" -B audit.py "$1/small"
   "$py" -B audit.py "$1/large"
 }
 evaluate() {
+  [[ "$run_id" != n12-v6-stage* ]] || { echo "Use ./n12 staged" >&2; exit 2; }
   [[ "$run_id" != n12-v6-zero* ]] || { echo 'Use ./n12 zero' >&2; exit 2; }
   [[ "$run_id" != n12-v6-4b-* ]] || { echo 'Use ./n12 base4b' >&2; exit 2; }
   local path="$remote/${run_id:?missing run id}"
@@ -52,6 +53,12 @@ evaluate() {
   collect
 }
 case "${1:-}" in
+  staged)
+    prepare stage
+    command="HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles staged"
+    ssh frigg "cd $path && $command --logs-dir small/logs && $command --base-model ../n12-v6-4b-8gFQKlVV/backbone --logs-dir large/logs"
+    collect
+    ;;
   zero)
     prepare zero
     ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --no-system-prompt --profiles base lora --lora-merged ../n12-v6-5dt9VGV0/model/merged --logs-dir small/logs && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --no-system-prompt --profiles base --base-model ../n12-v6-4b-8gFQKlVV/backbone --logs-dir large/logs"
@@ -69,10 +76,10 @@ case "${1:-}" in
   eval) evaluate ;;
   collect) collect ;;
   audit)
-    if [[ "$run_id" == n12-v6-zero* ]]; then
-      audit_zero "$root/results/$run_id"
+    if [[ "$run_id" == n12-v6-zero* || "$run_id" == n12-v6-stage* ]]; then
+      audit_pair "$root/results/$run_id"
     else
       "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"
     fi ;;
-  *) echo 'Usage: ./n12 run | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
+  *) echo 'Usage: ./n12 run | staged | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
 esac

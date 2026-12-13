@@ -1010,7 +1010,11 @@ def _initial_messages(row, system_prompt):
     return messages
 
 
-def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0):
+class DiagnosisMessages(list):
+    """Final turn with no callable tools or planner history."""
+
+
+def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0, diagnosis=None):
     """One independent replay; yield only the messages required for its next turn."""
     messages = _initial_messages(row, system_prompt)
     executor = ReplayExecutor(
@@ -1092,6 +1096,19 @@ def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0):
             messages.extend(tool_msgs)
             continue
 
+        if diagnosis:
+            # The planner stopped. Discard its prose and forward only actual observations.
+            final = DiagnosisMessages(_initial_messages(row, diagnosis))
+            final[-1]["content"] += "\n\nTool observations (JSON):\n" + json.dumps(
+                executor.observations, ensure_ascii=False)
+            final_raw_text, in_toks, out_toks, latency_ms = yield final
+            llm_turns += 1
+            total_in_toks += in_toks
+            total_out_toks += out_toks
+            total_latency_ms += latency_ms
+            turn_outputs.append(final_raw_text)
+            break
+
         # No valid <tool_call> emitted -> final answer turn
         final_raw_text = gen_text
         _, _, parsed_ok = _parse_diagnosis_json(gen_text)
@@ -1167,7 +1184,7 @@ def _run_closed_loop_case(row, idx, system_prompt, model, tokenizer, torch_mod,
     messages = next(steps)
     while True:
         output = _generate_one_turn(model=model, tokenizer=tokenizer, messages=messages,
-                                    tools=row["tools"], max_new_tokens=max_new_tokens, torch_mod=torch_mod)
+                                    tools=None if isinstance(messages, DiagnosisMessages) else row["tools"], max_new_tokens=max_new_tokens, torch_mod=torch_mod)
         try:
             messages = steps.send(output)
         except StopIteration as done:
@@ -1196,7 +1213,7 @@ def rollouts(rows, system, model, tokenizer, torch_mod, *, batch_size=1,
         results = [None] * len(chunk)
         first_ids = {}
         while active:
-            texts = [tokenizer.apply_chat_template(msgs, tools=chunk[i]["tools"],
+            texts = [tokenizer.apply_chat_template(msgs, tools=None if isinstance(msgs, DiagnosisMessages) else chunk[i]["tools"],
                      tokenize=False, add_generation_prompt=True, enable_thinking=False)
                      for i, msgs in active.items()]
             inputs = tokenizer(texts, padding=True, padding_side="left",
@@ -1239,6 +1256,7 @@ def _eval_one_profile(
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    diagnosis = Path("prompts/diagnosis.md").read_text() if profile_name == "staged" else None
     monitor.set_phase(f"load_{profile_name}")
     tokenizer = AutoTokenizer.from_pretrained(model_path)
     model = AutoModelForCausalLM.from_pretrained(
@@ -1274,7 +1292,7 @@ def _eval_one_profile(
 
     with pred_path.open("w", encoding="utf-8") as fh:
         cases = rollouts(test_rows, system_prompt, model, tokenizer, torch,
-                         batch_size=batch_size, max_tool_calls=max_tool_calls,
+                         batch_size=batch_size, max_tool_calls=max_tool_calls, diagnosis=diagnosis,
                          max_retries=max_retries, max_new_tokens=max_new_tokens)
         for idx, rec in enumerate(cases):
             row = test_rows[idx]
@@ -1307,6 +1325,7 @@ def _eval_one_profile(
 
     return {
         "model_path": model_path,
+        **({"diagnosis_sha256": hashlib.sha256(diagnosis.encode()).hexdigest()} if diagnosis else {}),
         "system_prompt_chars": len(system_prompt),
         "system_prompt_sha256": prompt_sha256,
         "e2e_exact_count": e2e_exact_n,
@@ -1347,7 +1366,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--profiles",
         nargs="+",
-        choices=("base", "prompt", "lora"),
+        choices=("base", "prompt", "lora", "staged"),
         default=["base", "prompt", "lora"],
         help="Evaluation profiles to run sequentially in one thermally warmed session (default: base prompt lora)",
     )
@@ -1363,6 +1382,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error(f"--max-tool-calls must be >= 1, got {args.max_tool_calls}")
     if args.warmup_queries < 0:
         parser.error(f"--warmup-queries must be >= 0, got {args.warmup_queries}")
+    if "staged" in args.profiles and (args.max_retries or args.no_system_prompt):
+        parser.error("Staged runs require both prompts and zero retries")
     if args.no_system_prompt and ("prompt" in args.profiles or args.max_retries or args.expected_base_sha256):
         parser.error("No-system runs require base/lora only, no prompt hash and zero retries")
     if args.max_retries < 0:
@@ -1465,6 +1486,8 @@ def main(argv: list[str] | None = None) -> int:
 
         for name in selected_profiles:
             system = long_sys if name == "prompt" else base_sys
+            if name == "staged":
+                system = Path("prompts/router.md").read_text()
             assert system is not None
             profiles[name] = _eval_one_profile(
                 name,

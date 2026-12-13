@@ -129,3 +129,38 @@ def test_all_splits_replay_and_reverse():
             train_combos = combos
         assert not (seen & keys)
         seen.update(keys)
+
+
+def test_staged_handoff_discards_planner_prose_and_counts_both_phases():
+    from eval_sft import DiagnosisMessages
+
+    row = json.loads(next((ROOT / "data/v6/test.jsonl").open()))
+    steps = _case_steps(row, 0, "planner", diagnosis="diagnose")
+    assert next(steps)[0]["content"] == "planner"
+    call = '<tool_call>{"name":"get_jetson_status","arguments":{}}</tool_call>'
+    history = steps.send((call, 10, 4, 1))
+    obs = json.loads(history[-1]["content"])
+    final = steps.send(("discard this guess", 20, 5, 2))
+    assert isinstance(final, DiagnosisMessages)
+    assert final == [
+        {"role": "system", "content": "diagnose"},
+        {"role": "user", "content": row["messages"][1]["content"]
+         + "\n\nTool observations (JSON):\n" + json.dumps([obs], ensure_ascii=False)},
+    ]
+    try:
+        steps.send(("{}", 30, 6, 3))
+    except StopIteration as done:
+        result = done.value
+    assert result["num_llm_turns"] == 3
+    assert result["total_input_tokens"] == 60 and result["total_output_tokens"] == 15
+    assert result["total_latency_ms"] == 6
+    assert result["plan_ok"] and not result["e2e_strict_ok"]
+
+
+def test_staged_no_calls_forward_no_gold():
+    row = json.loads(next((ROOT / "data/v6/test.jsonl").open()))
+    steps = _case_steps(row, 0, "planner", diagnosis="diagnose")
+    next(steps)
+    assert steps.send(("[]", 1, 1, 0))[-1]["content"] == (
+        row["messages"][1]["content"] + "\n\nTool observations (JSON):\n[]"
+    )
