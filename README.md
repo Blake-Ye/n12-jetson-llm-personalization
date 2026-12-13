@@ -7,6 +7,8 @@
 |命令|用途|
 |---|---|
 |./n12 build|离线生成 v6，检查数据及评测代码|
+|./n12 detailed|仅用已有 n12-v6-preNJE894XR/backbone 运行 Detailed 提示词，在新目录保存预测和首批 token ID|
+|./n12 audit n12-v6-detailzI7zUePO|本地复算 Detailed 实验|
 |./n12 pretrained|只推理 Qwen3-1.7B-Base：Zero、Minimal、Full；固定后训练模型的输入协议，使用新目录|
 |./n12 audit n12-v6-preNJE894XR|核对三组预训练底座预测和功率采样|
 |./n12 audit|本地重放 1.7B 的三组输出，核对得分和电量，不需要 GPU|

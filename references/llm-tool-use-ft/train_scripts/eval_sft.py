@@ -1194,6 +1194,7 @@ def rollouts(rows, system, model, tokenizer, torch_mod, *, batch_size=1,
         steps = [_case_steps(row, start+i, system, **limits) for i, row in enumerate(chunk)]
         active = {i: next(step) for i, step in enumerate(steps)}
         results = [None] * len(chunk)
+        first_ids = {}
         while active:
             texts = [tokenizer.apply_chat_template(msgs, tools=chunk[i]["tools"],
                      tokenize=False, add_generation_prompt=True, enable_thinking=False)
@@ -1210,11 +1211,13 @@ def rollouts(rows, system, model, tokenizer, torch_mod, *, batch_size=1,
             elapsed = (time.perf_counter() - t0) * 1000
             for i, seq, length in zip(list(active), tokens, lengths, strict=True):
                 end = next((j+1 for j,t in enumerate(seq) if t in stops), len(seq))
+                first_ids.setdefault(i, seq[:min(end, 12)])
                 output = tokenizer.decode(seq[:end], skip_special_tokens=False)
                 try:
                     active[i] = steps[i].send((output, length, end, elapsed))
                 except StopIteration as done:
                     results[i] = done.value
+                    results[i]["first_output_token_ids"] = first_ids[i]
                     del active[i]
         yield from results
 

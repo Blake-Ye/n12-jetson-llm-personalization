@@ -37,7 +37,7 @@ collect() {
     rsync -az "frigg:$remote/$run_id/small" "frigg:$remote/$run_id/large" "$dst/"
     audit_zero "$dst"
     return
-  elif [[ "$run_id" == n12-v6-4b-* ]]; then
+  elif [[ "$run_id" == n12-v6-4b-* || "$run_id" == n12-v6-detail* ]]; then
     rsync -az "frigg:$remote/$run_id/logs" "$dst/"
   else
     rsync -az "frigg:$remote/$run_id/model/logs" "frigg:$remote/$run_id/model/adapter" "$dst/"
@@ -53,6 +53,7 @@ audit_zero() {
   "$py" -B audit.py "$1/large"
 }
 evaluate() {
+  [[ "$run_id" != n12-v6-detail* ]] || { echo 'Use ./n12 detailed' >&2; exit 2; }
   [[ "$run_id" != n12-v6-pre* ]] || { echo 'Use ./n12 pretrained' >&2; exit 2; }
   [[ "$run_id" != n12-v6-zero* ]] || { echo 'Use ./n12 zero' >&2; exit 2; }
   [[ "$run_id" != n12-v6-4b-* ]] || { echo 'Use ./n12 base4b' >&2; exit 2; }
@@ -61,6 +62,11 @@ evaluate() {
   collect
 }
 case "${1:-}" in
+  detailed)
+    prepare detail
+    ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model ../n12-v6-preNJE894XR/backbone --protocol-model Qwen/Qwen3-1.7B --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles prompt --long-prompt prompts/detailed.md --logs-dir logs"
+    collect
+    ;;
   pretrained)
     prepare pre
     ssh frigg "cd $path && ../../.venv/bin/hf download Qwen/Qwen3-1.7B-Base --revision ea980cb0a6c2ae4b936e82123acc929f1cec04c1 --local-dir backbone && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model backbone --protocol-model Qwen/Qwen3-1.7B --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles base --no-system-prompt --logs-dir zero/logs && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model backbone --protocol-model Qwen/Qwen3-1.7B --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles base prompt --logs-dir instructed/logs"
@@ -90,5 +96,5 @@ case "${1:-}" in
     else
       "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"
     fi ;;
-  *) echo 'Usage: ./n12 run | pretrained | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
+  *) echo 'Usage: ./n12 run | detailed | pretrained | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
 esac

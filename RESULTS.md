@@ -1,4 +1,21 @@
-# N12 v6 · 400 道相同模拟题，十一组结果
+# N12 v6 · 400 道相同模拟题，十二组结果
+
+## 预训练底座追加实验：Detailed
+
+只运行 [Detailed](references/llm-tool-use-ft/prompts/detailed.md) 一组，复用下方 Qwen3-1.7B-Base 权重、工具协议和 400 题。6,700 字符，示范可执行调用和条件等待，省去带具体观测值的诊断示例。未重跑 Zero。
+
+|指标|Minimal|Full|Detailed|
+|---|---:|---:|---:|
+|需要工具的题目计划正确数|0/300|0/300|0/300|
+|全部计划正确数|100/400|100/400|100/400|
+|严格整题成功数|0|0|0|
+|达到 256 token 上限的题数|9|10|104|
+|平均输出 token|43.7|54.5|96.5|
+|GPU J/题|36.45|63.21|101.44|
+
+Detailed 的 400 条记录无一次生成工具标签。399 条首 token 为 39366，预训练与后训练分词器均解码为“��态”；该 token 对应字节 8A B6 E6 80 81，开头两个 UTF-8 续字节缺少前导字节。剩余一条为 58936（.waitKey）。此前两组未保存原始 token ID，不反推其 ID。这解释了乱码如何产生，不能据此判断权重为何选择该 token。调用失败与乱码之间尚未建立因果关系。
+
+[实际输入](results/n12-v6-detailzI7zUePO/logs/input_prompt.txt) · [逐题输出及首批 token ID](results/n12-v6-detailzI7zUePO/logs/eval_predictions_prompt.jsonl) · [评分与电量](results/n12-v6-detailzI7zUePO/logs/eval_summary.json)
 
 ## 纯预训练底座 Qwen3-1.7B-Base（无微调）
 

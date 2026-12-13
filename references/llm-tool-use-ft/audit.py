@@ -42,7 +42,7 @@ def main(folder):
         assert profiles in (["base"], ["base", "lora"])
         assert test["config"]["max_retries"] == 0
     else:
-        assert profiles in (["base", "prompt"], ["base", "prompt", "lora"])
+        assert profiles in (["prompt"], ["base", "prompt"], ["base", "prompt", "lora"])
     if "lora" in profiles:
         training_logs = (folder.parents[1] / "n12-v6-5dt9VGV0/logs") if zero else logs
         train = read(training_logs / "train_energy_summary.json")
@@ -65,6 +65,9 @@ def main(folder):
             assert cases[0]["messages"][1]["content"] in rendered
             assert "action_code" not in rendered and "evidence_ids" not in rendered
             assert all(t["function"]["name"] in rendered for t in cases[0]["tools"])
+        elif profiles == ["prompt"]:
+            prompt = (root / "prompts/detailed.md").read_text()
+            assert prompt in (logs / "input_prompt.txt").read_text()
         else:
             prompt = (root / "prompts" / ("prompt.md" if name == "prompt" else "base.md")).read_text()
         assert hashlib.sha256(prompt.encode()).hexdigest() == profile["system_prompt_sha256"]
