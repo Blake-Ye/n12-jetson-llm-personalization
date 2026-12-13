@@ -1,7 +1,0 @@
-profile,subset,count,tool_set_accuracy,plan_accuracy,batch_match_accuracy,diagnosis_accuracy,e2e_strict_accuracy,avg_tool_calls,avg_llm_turns,avg_latency_ms
-prompt,overall,400,0.25,0.25,0.25,0.0,0.0,0.0,1.0,4139.49
-prompt,complex,200,0.0,0.0,0.0,0.0,0.0,0.0,1.0,4140.97
-prompt,conditional,100,0.0,0.0,0.0,0.0,0.0,0.0,1.0,4130.98
-prompt,no_tool,100,1.0,1.0,1.0,0.0,0.0,0.0,1.0,4138.54
-prompt,parallel,100,0.0,0.0,0.0,0.0,0.0,0.0,1.0,4150.97
-prompt,single,100,0.0,0.0,0.0,0.0,0.0,0.0,1.0,4137.49

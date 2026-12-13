@@ -165,7 +165,6 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Physical GPU index (auto-selects freest GPU if omitted)",
     )
     parser.add_argument("--model-id", default="Qwen/Qwen3-1.7B")
-    parser.add_argument("--protocol-model", help="Compatible tokenizer and generation stop IDs; never used to load weights")
     parser.add_argument("--data-dir", type=Path, default=Path("data/sft_qwen3"))
     parser.add_argument(
         "--output-dir", type=Path, default=Path("outputs/qwen3-1.7b-n12-lora")
@@ -409,7 +408,7 @@ def main(argv: list[str] | None = None) -> int:
         class EnergyStepLogger(_EnergyStepLoggerMixin, TrainerCallback):
             pass
 
-        tokenizer = AutoTokenizer.from_pretrained(args.protocol_model or args.model_id)
+        tokenizer = AutoTokenizer.from_pretrained(args.model_id)
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 
@@ -419,17 +418,6 @@ def main(argv: list[str] | None = None) -> int:
             device_map="auto",
         )
         model.config.use_cache = False
-        if args.protocol_model:
-            from transformers import GenerationConfig
-            native = AutoTokenizer.from_pretrained(args.model_id)
-            if any(native.convert_tokens_to_ids(token) != idx
-                   for token, idx in tokenizer.get_vocab().items()):
-                raise ValueError("Protocol and backbone token IDs differ")
-            protocol = GenerationConfig.from_pretrained(args.protocol_model)
-            model.generation_config.eos_token_id = protocol.eos_token_id
-            model.generation_config.pad_token_id = tokenizer.pad_token_id
-            model.config.eos_token_id = tokenizer.eos_token_id
-            model.config.pad_token_id = tokenizer.pad_token_id
 
         monitor.set_phase("prepare_data")
         train_rows, train_data_stats = _load_rendered_split(
@@ -539,7 +527,6 @@ def main(argv: list[str] | None = None) -> int:
     idle_baseline = energy_report.get("phases", {}).get("idle_baseline", {})
     summary = {
         "model_id": args.model_id,
-        "protocol_model": args.protocol_model or args.model_id,
         "best_checkpoint": trainer.state.best_model_checkpoint,
         "dataset_sha256": manifest["sha256"],
         "gpu_index": gpu_idx,
