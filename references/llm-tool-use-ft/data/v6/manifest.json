@@ -1,0 +1,91 @@
+{
+  "version": 6,
+  "splits": {
+    "val": {
+      "query_type": {
+        "conditional": 50,
+        "single": 50,
+        "no_tool": 50,
+        "parallel": 50
+      },
+      "source": {
+        "rule": 200
+      },
+      "unseen_combo": {
+        "false": 200
+      },
+      "cases": 200,
+      "groups": 49,
+      "questions": 124,
+      "status": {
+        "healthy": 56,
+        "service_unresponsive": 10,
+        "info": 50,
+        "unresolved": 38,
+        "memory_growth": 12,
+        "thermal_warning": 8,
+        "high_load": 26
+      }
+    },
+    "test": {
+      "query_type": {
+        "single": 100,
+        "conditional": 100,
+        "parallel": 100,
+        "no_tool": 100
+      },
+      "source": {
+        "rule": 400
+      },
+      "unseen_combo": {
+        "false": 393,
+        "true": 7
+      },
+      "cases": 400,
+      "groups": 52,
+      "questions": 244,
+      "status": {
+        "healthy": 109,
+        "high_load": 56,
+        "unresolved": 72,
+        "info": 100,
+        "thermal_warning": 21,
+        "memory_growth": 22,
+        "service_unresponsive": 20
+      }
+    },
+    "train": {
+      "query_type": {
+        "parallel": 400,
+        "conditional": 400,
+        "no_tool": 400,
+        "single": 400
+      },
+      "source": {
+        "rule": 872,
+        "teacher": 728
+      },
+      "unseen_combo": {
+        "false": 1600
+      },
+      "cases": 1600,
+      "groups": 635,
+      "questions": 1045,
+      "status": {
+        "unresolved": 244,
+        "memory_growth": 98,
+        "info": 400,
+        "healthy": 443,
+        "high_load": 195,
+        "service_unresponsive": 141,
+        "thermal_warning": 79
+      }
+    }
+  },
+  "sha256": {
+    "val": "6bb3b27933fde140ee3d3179ce811ee6be073181d29e0102559b5f4e05f46c36",
+    "test": "e24a1bf3b10ca8938ffab2bc00eed4795d0888d2f4b050223d9ed44e3baa784d",
+    "train": "f21e0c974633ffd5adf8abb584bf144d977a4adf355dc373025c29967239af10"
+  },
+  "teacher_input_sha256": "7fe846d67a019a9683fd0a39f79658fd3b83fdc124eb86af7a68db838d73d3b5"
+}

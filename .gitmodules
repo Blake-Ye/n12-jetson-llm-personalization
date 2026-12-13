@@ -1,0 +1,3 @@
+[submodule "Jetson"]
+	path = Jetson
+	url = https://github.com/Blake-Ye/n12-jetson_agent.git
