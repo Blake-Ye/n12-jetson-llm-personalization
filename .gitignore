@@ -15,6 +15,7 @@ results/*
 !results/n12-v6-zerolPK5l4uI/
 !results/n12-v6-preNJE894XR/
 !results/n12-v6-detailzI7zUePO/
+!results/n12-v6-rawftDStoxhSX/
 results/*/adapter/
 results/*/run.log
 results/*/logs/train_steps.jsonl

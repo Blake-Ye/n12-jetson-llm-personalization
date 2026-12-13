@@ -1,4 +1,21 @@
-# N12 v6 · 400 道相同模拟题，十二组结果
+# N12 v6 · 400 道相同模拟题，十三组结果
+
+## Qwen3-1.7B 两种底座的 LoRA 对照
+
+同一 v6、Minimal、训练超参数、工具协议和贪心解码。纯预训练路线仅借用后训练版分词器、模板及停止配置，不加载其模型权重。两轮验证的 Agent 分数均为 0.125，按原规则保留第 188 步。测试集不参与选择。
+
+|底座 + LoRA|计划正确|诊断 Macro-F1|严格整题成功|训练全流程 GPU Wh|推理 GPU J/题|
+|---|---:|---:|---:|---:|---:|
+|Qwen3-1.7B-Base|100/400|12.15%|0/400|94.13|65.38|
+|Qwen3-1.7B|365/400|92.67%|323/400|96.09|67.29|
+
+纯预训练路线没有执行任何调用，100 个正确计划全部来自无工具题。400 题全部输出到 256 token 上限，严格 JSON 合格数为 0。首题写出了正确的 get_jetson_status，却用「𫟦」代替调用起始标签，还在未收到观测时继续生成。单工具题中，首轮文本第一个 name 字段有 87/100 命中预期工具名，后训练路线为 100/100。该检查忽略参数、标签与多余调用，仅用于定位问题，不计入正式评分。
+
+[权重核验](results/n12-v6-rawftDStoxhSX/protocol_check.json)显示，纯预训练模型的六个协议标记共用相同向量，合并 LoRA 后完全未变，后训练路线有六个不同向量。输入嵌入与输出层共享权重，七类投影层 LoRA 冻结了这部分参数，导致工具起止符和回合结束符始终同分，贪心解码无法按上下文区分这些单 token。这个对照测得的是固定协议和训练配置下的差距，无法单独衡量工具选择能力。尚未测试额外训练这六行向量的效果。
+
+电量来自 Frigg RTX PRO 6000 的 GPU 采样，纯训练阶段为 79.19 Wh。未在 Jetson 上测量。
+
+[逐题输出](results/n12-v6-rawftDStoxhSX/logs/eval_predictions_lora.jsonl) · [训练](results/n12-v6-rawftDStoxhSX/logs/train_energy_summary.json) · [测试](results/n12-v6-rawftDStoxhSX/logs/eval_summary.json) · [配对复核](references/llm-tool-use-ft/compare_lora.py)
 
 ## 预训练底座追加实验：Detailed
 

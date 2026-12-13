@@ -42,7 +42,7 @@ def main(folder):
         assert profiles in (["base"], ["base", "lora"])
         assert test["config"]["max_retries"] == 0
     else:
-        assert profiles in (["prompt"], ["base", "prompt"], ["base", "prompt", "lora"])
+        assert profiles in (["lora"], ["prompt"], ["base", "prompt"], ["base", "prompt", "lora"])
     if "lora" in profiles:
         training_logs = (folder.parents[1] / "n12-v6-5dt9VGV0/logs") if zero else logs
         train = read(training_logs / "train_energy_summary.json")

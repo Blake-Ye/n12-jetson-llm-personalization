@@ -7,6 +7,8 @@
 |命令|用途|
 |---|---|
 |./n12 build|离线生成 v6，检查数据及评测代码|
+|./n12 rawft|从纯预训练 Qwen3-1.7B-Base 训练新 LoRA，按验证分选权重，仅测试短提示词 LoRA|
+|./n12 audit n12-v6-rawftDStoxhSX|复核纯预训练底座 LoRA 的能耗、全部回放及评分|
 |./n12 detailed|仅用已有 n12-v6-preNJE894XR/backbone 运行 Detailed 提示词，在新目录保存预测和首批 token ID|
 |./n12 audit n12-v6-detailzI7zUePO|本地复算 Detailed 实验|
 |./n12 pretrained|只推理 Qwen3-1.7B-Base：Zero、Minimal、Full；固定后训练模型的输入协议，使用新目录|
@@ -26,6 +28,16 @@
 无提示词实验复用 n12-v6-5dt9VGV0/model/merged 和 n12-v6-4b-8gFQKlVV/backbone。small 和 large 独立记日志；input_*.txt 是首题模板渲染结果。仅移除项目系统消息，保留原生工具协议；无重试、无格式提醒。诊断和严格成功指标依赖指定 JSON，跨提示词比较时请先看调用计划。
 
 ## 设计
+
+两条 LoRA 路线使用同一 v6、短提示词、词表和对话模板。rawft 只从 Frigg 上的 n12-v6-preNJE894XR/backbone 加载模型权重（Qwen/Qwen3-1.7B-Base，版本 ea980cb0a6c2ae4b936e82123acc929f1cec04c1），Qwen/Qwen3-1.7B 只提供分词器和停止符。不要将两种适配器互换底座。将 rawft 适配器移到其他机器时需显式指定上述纯预训练底座；Frigg 的合并模型位于该运行目录的 model/merged。
+
+复算配对对照（在项目根目录）：
+
+```bash
+Jetson/.venv/bin/python references/llm-tool-use-ft/compare_lora.py results/n12-v6-rawftDStoxhSX results/n12-v6-5dt9VGV0
+# 在 Frigg 保留两组已合并权重时核验标记向量
+ssh frigg 'projects/Lora_Training/.venv/bin/python - projects/Lora_Training/outputs/n12-v6-rawftDStoxhSX' < references/llm-tool-use-ft/check_protocol.py
+```
 
 - [生成器](references/llm-tool-use-ft/build.py) 从已清理的教师轨迹和六工具规则回放取样，不请求教师 API。保留旧版 sft_qwen3 目录，新版独立存放在 data/v6。训练 1600、验证 200、测试 400，四类各占 25%。测试 244 种不同用户文本、52 个场景组，双/三工具各 50 题，条件继续/停止各 50 题，拒绝写操作/不支持各 50 题。包含 7 个训练未见并行组合的样本，涉及 3 种组合。分组、完整问题文本及快照跨集查重；同一模板的变体仍可能相似。题型均衡不等于七个诊断状态等量或真实流量。
 - [训练](references/llm-tool-use-ft/train_scripts/train_lora.py)：Qwen3-1.7B BF16，r=16、alpha=32、dropout=0.05、学习率 2e-4、2 轮、8×2 有效批量 16、种子 42。仅监督助手回合，共 3000 个，无截断。以验证集每类计划准确率与严格成功率的平均值再取四类平均，选择第 376 步（0.825，第一轮 0.810）。测试不参与选优。

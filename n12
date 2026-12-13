@@ -23,8 +23,14 @@ prepare() {
   rsync -azL --exclude __pycache__ train_scripts prompts data/v6 "frigg:$path/"
 }
 train() {
-  prepare
-  ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/train_lora.py --gpu-index 1 --data-dir v6 --output-dir model --batch-size 8 --grad-accum 2 --max-length 4096"
+  local options=
+  if [[ "${1:-}" == rawft ]]; then
+    prepare rawft
+    options="--model-id ../n12-v6-preNJE894XR/backbone --protocol-model Qwen/Qwen3-1.7B"
+  else
+    prepare
+  fi
+  ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/train_lora.py --gpu-index 1 --data-dir v6 --output-dir model --batch-size 8 --grad-accum 2 --max-length 4096 $options"
 }
 collect() {
   local dst="$root/results/${run_id:?missing run id}"
@@ -58,10 +64,15 @@ evaluate() {
   [[ "$run_id" != n12-v6-zero* ]] || { echo 'Use ./n12 zero' >&2; exit 2; }
   [[ "$run_id" != n12-v6-4b-* ]] || { echo 'Use ./n12 base4b' >&2; exit 2; }
   local path="$remote/${run_id:?missing run id}"
-  ssh frigg "cd $path && test ! -f model/logs/eval_summary.json && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --lora-merged model/merged --logs-dir model/logs --eval-batch-size 16"
+  local options=
+  if [[ "$run_id" == n12-v6-rawft* ]]; then
+    options="--profiles lora --base-model ../n12-v6-preNJE894XR/backbone --protocol-model Qwen/Qwen3-1.7B"
+  fi
+  ssh frigg "cd $path && test ! -f model/logs/eval_summary.json && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --lora-merged model/merged --logs-dir model/logs --eval-batch-size 16 $options"
   collect
 }
 case "${1:-}" in
+  rawft) train rawft; evaluate ;;
   detailed)
     prepare detail
     ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model ../n12-v6-preNJE894XR/backbone --protocol-model Qwen/Qwen3-1.7B --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles prompt --long-prompt prompts/detailed.md --logs-dir logs"
@@ -96,5 +107,5 @@ case "${1:-}" in
     else
       "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"
     fi ;;
-  *) echo 'Usage: ./n12 run | detailed | pretrained | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
+  *) echo 'Usage: ./n12 run | rawft | detailed | pretrained | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
 esac
