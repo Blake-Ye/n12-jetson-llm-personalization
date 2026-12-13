@@ -1,1 +1,2 @@
 *.csv text eol=lf
+results/**/input_*.txt -text whitespace=-blank-at-eof

@@ -37,11 +37,17 @@ def main(folder):
     manifest = read(data / "manifest.json")
     test = read(logs / "eval_summary.json")
     profiles = test["config"]["profiles"]
-    assert profiles in (["base", "prompt"], ["base", "prompt", "lora"])
+    zero = test["config"].get("no_system_prompt", False)
+    if zero:
+        assert profiles in (["base"], ["base", "lora"])
+        assert test["config"]["max_retries"] == 0
+    else:
+        assert profiles in (["base", "prompt"], ["base", "prompt", "lora"])
     if "lora" in profiles:
-        train = read(logs / "train_energy_summary.json")
+        training_logs = (folder.parents[1] / "n12-v6-5dt9VGV0/logs") if zero else logs
+        train = read(training_logs / "train_energy_summary.json")
         assert train["dataset_sha256"] == manifest["sha256"]
-        check_power(lines(logs / "train_power_samples.jsonl"), train["energy"])
+        check_power(lines(training_logs / "train_power_samples.jsonl"), train["energy"])
     for split, sha in manifest["sha256"].items():
         assert hashlib.sha256((data / f"{split}.jsonl").read_bytes()).hexdigest() == sha
     assert test["dataset_sha256"] == manifest["sha256"]["test"]
@@ -51,7 +57,16 @@ def main(folder):
     predictions = {}
     for name in profiles:
         profile = test["profiles"][name]
-        prompt = (root / "prompts" / ("prompt.md" if name == "prompt" else "base.md")).read_text()
+        if zero:
+            prompt = ""
+            assert profile["system_prompt_chars"] == 0
+            rendered = (logs / f"input_{name}.txt").read_text()
+            assert rendered.startswith("<|im_start|>system\n# Tools\n")
+            assert cases[0]["messages"][1]["content"] in rendered
+            assert "action_code" not in rendered and "evidence_ids" not in rendered
+            assert all(t["function"]["name"] in rendered for t in cases[0]["tools"])
+        else:
+            prompt = (root / "prompts" / ("prompt.md" if name == "prompt" else "base.md")).read_text()
         assert hashlib.sha256(prompt.encode()).hexdigest() == profile["system_prompt_sha256"]
         rows = lines(logs / f"eval_predictions_{name}.jsonl")
         predictions[name] = rows

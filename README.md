@@ -10,12 +10,16 @@
 |./n12 audit|本地重放 1.7B 的三组输出，核对得分和电量，不需要 GPU|
 |./n12 audit n12-v6-4b-8gFQKlVV|重放 4B 的两组输出|
 |./n12 base4b|创建新目录，只测试 Qwen3-4B Base 和 Prompt|
+|./n12 zero|使用 Frigg 已有的 1.7B、1.7B 合并 LoRA 和 4B 权重，在新目录评测无 N12 提示词组，不训练|
+|./n12 audit n12-v6-zerolPK5l4uI|本地核对无提示词组的输入、预测和能耗|
 |./n12 run|创建新目录，1.7B 训练、三组测试、取回、核验|
 |./n12 train|只训练 1.7B，输出运行 ID|
 |./n12 eval ID|对已训练的 1.7B 做首次测试|
 |./n12 collect ID|重新取回该次日志并核验|
 
 每个实验独立保存在 Frigg 的 projects/Lora_Training/outputs/ID 和本地 results/ID。仅 1.7B 有 model/adapter 和 model/merged；本地取回 adapter，权重不入 Git。Jetson 仓库的本地备份在 results/n12-v6-5dt9VGV0/jetson.bundle，未推送时可以从该文件克隆子模块。
+
+无提示词实验复用 n12-v6-5dt9VGV0/model/merged 和 n12-v6-4b-8gFQKlVV/backbone。small 和 large 独立记日志；input_*.txt 是首题模板渲染结果。仅移除项目系统消息，保留原生工具协议；无重试、无格式提醒。诊断和严格成功指标依赖指定 JSON，跨提示词比较时请先看调用计划。
 
 ## 设计
 

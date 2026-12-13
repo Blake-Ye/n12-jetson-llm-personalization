@@ -1,0 +1,13 @@
+profile,subset,count,tool_set_accuracy,plan_accuracy,batch_match_accuracy,diagnosis_accuracy,e2e_strict_accuracy,avg_tool_calls,avg_llm_turns,avg_latency_ms
+base,overall,400,0.7925,0.7375,0.7375,0.0,0.0,1.25,1.79,3825.83
+base,complex,200,0.605,0.495,0.495,0.0,0.0,2.02,2.1,4775.83
+base,conditional,100,0.4,0.24,0.24,0.0,0.0,1.46,2.22,5109.22
+base,no_tool,100,1.0,1.0,1.0,0.0,0.0,0.0,1.0,1324.19
+base,parallel,100,0.81,0.75,0.75,0.0,0.0,2.59,1.97,4442.44
+base,single,100,0.96,0.96,0.96,0.0,0.0,0.96,1.96,4427.46
+lora,overall,400,0.9125,0.88,0.88,0.0,0.0,1.28,1.89,3361.14
+lora,complex,200,0.89,0.84,0.84,0.0,0.0,2.01,2.23,4112.72
+lora,conditional,100,0.79,0.72,0.72,0.0,0.0,1.51,2.45,4310.94
+lora,no_tool,100,0.87,0.87,0.87,0.0,0.0,0.11,1.11,1495.08
+lora,parallel,100,0.99,0.96,0.96,0.0,0.0,2.51,2.0,3914.5
+lora,single,100,1.0,0.97,0.97,0.0,0.0,1.0,2.0,3724.02

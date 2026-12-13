@@ -8,13 +8,26 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "train_scripts")]
 from plan import compare, evidence_matches, expected_batches, summary_matches
-from eval_sft import ReplayExecutor, _score_rollout
+from eval_sft import ReplayExecutor, _score_rollout, _case_steps
 from utils.data_prep import derive_ground_truth, N12_DAG_DRILLDOWN_EDGES
 from build import split_rows
 
 A, B, C = "get_service_health", "get_process_memory_history", "get_jetson_status"
 a, b, c = (A, {}), (B, {}), (C, {})
 ab = [{"tool": A}, {"tool": B, "args": {"samples": 5}}]
+
+
+def test_zero_prompt_omits_instructions_and_gold_after_tool_return():
+    row = json.loads(next((ROOT / "data/v6/test.jsonl").open()))
+    row["messages"][0]["content"] = "hidden instructions"
+    row["messages"].append({"role": "assistant", "content": "hidden answer"})
+    steps = _case_steps(row, 0, "")
+    assert next(steps) == [row["messages"][1]]
+    call = '<tool_call>{"name":"get_jetson_status","arguments":{}}</tool_call>'
+    history = steps.send((call, 1, 1, 0))
+    assert [m["role"] for m in history] == ["user", "assistant", "tool"]
+    assert "hidden" not in json.dumps(history)
+    assert next(_case_steps(row, 0, "minimal"))[0] == {"role": "system", "content": "minimal"}
 
 
 def test_set_equality_and_budget():

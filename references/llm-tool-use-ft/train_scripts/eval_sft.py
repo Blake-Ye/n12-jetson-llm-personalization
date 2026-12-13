@@ -1003,12 +1003,16 @@ def _generate_one_turn(
     return gen_text, in_toks, out_toks, latency_ms
 
 
+def _initial_messages(row, system_prompt):
+    messages = [{"role": "user", "content": row["messages"][1]["content"]}]
+    if system_prompt:
+        messages.insert(0, {"role": "system", "content": system_prompt})
+    return messages
+
+
 def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0):
     """One independent replay; yield only the messages required for its next turn."""
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": system_prompt},
-        {"role": "user", "content": row["messages"][1]["content"]},
-    ]
+    messages = _initial_messages(row, system_prompt)
     executor = ReplayExecutor(
         row.get("telemetry_snapshot"),
         scenario=str(row.get("scenario") or "healthy"),
@@ -1244,10 +1248,13 @@ def _eval_one_profile(
         warm_cap = min(64, max_new_tokens)
         for w_idx in range(warmup_queries):
             w_row = test_rows[w_idx % len(test_rows)]
-            w_msgs = [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": w_row["messages"][1]["content"]},
-            ]
+            w_msgs = _initial_messages(w_row, system_prompt)
+            if not system_prompt and w_idx == 0:
+                rendered = tokenizer.apply_chat_template(
+                    w_msgs, tools=w_row["tools"], tokenize=False,
+                    add_generation_prompt=True, enable_thinking=False,
+                )
+                (logs_dir / f"input_{profile_name}.txt").write_text(rendered)
             _generate_one_turn(
                 model=model,
                 tokenizer=tokenizer,
@@ -1328,6 +1335,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--test-jsonl", type=Path, default=Path("data/sft_qwen3/test.jsonl")
     )
     parser.add_argument("--base-prompt", type=Path, default=Path("prompts/base.md"))
+    parser.add_argument("--no-system-prompt", action="store_true",
+                        help="Omit N12 instructions; retain native tool schemas and chat template")
     parser.add_argument("--long-prompt", type=Path, default=Path("prompts/prompt.md"))
     parser.add_argument(
         "--logs-dir", type=Path, default=Path("outputs/qwen3-1.7b-n12-lora/logs")
@@ -1351,6 +1360,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error(f"--max-tool-calls must be >= 1, got {args.max_tool_calls}")
     if args.warmup_queries < 0:
         parser.error(f"--warmup-queries must be >= 0, got {args.warmup_queries}")
+    if args.no_system_prompt and ("prompt" in args.profiles or args.max_retries or args.expected_base_sha256):
+        parser.error("No-system runs require base/lora only, no prompt hash and zero retries")
     if args.max_retries < 0:
         parser.error(f"--max-retries must be >= 0, got {args.max_retries}")
     return args
@@ -1408,7 +1419,9 @@ def main(argv: list[str] | None = None) -> int:
 
     base_sys: str | None = None
     long_sys: str | None = None
-    if "base" in selected_profiles or "lora" in selected_profiles:
+    if args.no_system_prompt:
+        base_sys = ""
+    elif "base" in selected_profiles or "lora" in selected_profiles:
         base_sys = args.base_prompt.read_text(encoding="utf-8")
         if args.expected_base_sha256 is not None:
             actual_sha = hashlib.sha256(base_sys.encode("utf-8")).hexdigest()
@@ -1421,6 +1434,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if (
         manifest_path.exists()
+        and not args.no_system_prompt
         and base_sys is not None
         and any(r["messages"][0]["content"] != base_sys for r in test_rows)
     ):
@@ -1505,6 +1519,7 @@ def main(argv: list[str] | None = None) -> int:
         "dataset_sha256": hashlib.sha256(args.test_jsonl.read_bytes()).hexdigest(),
         "config": {
             "profiles": selected_profiles,
+            "no_system_prompt": args.no_system_prompt,
             "eval_batch_size": args.eval_batch_size,
             "warmup_queries": args.warmup_queries,
             "max_tool_calls": args.max_tool_calls,
