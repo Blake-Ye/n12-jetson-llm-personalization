@@ -7,6 +7,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root / "train_scripts"))
+import paper_prompts as paper
 from eval_sft import _case_steps, _aggregate
 
 def read(path):
@@ -41,6 +42,8 @@ def main(folder):
     if zero:
         assert profiles in (["base"], ["base", "lora"])
         assert test["config"]["max_retries"] == 0
+    elif set(profiles) <= set(paper.METHODS):
+        assert profiles and test["config"]["max_retries"] == 0
     else:
         assert profiles in (["staged"], ["base", "prompt"], ["base", "prompt", "lora"])
     if "lora" in profiles:
@@ -58,7 +61,18 @@ def main(folder):
     for name in profiles:
         profile = test["profiles"][name]
         diagnosis = None
-        if name == "staged":
+        if name in paper.METHODS:
+            prompt = paper.system_for(name)
+            rendered = (logs / f"input_{name}.txt").read_text()
+            assert cases[0]["messages"][1]["content"] in rendered
+            assert "{available_functions}" not in rendered
+            for tool in paper.tools_for(name, cases[0]["tools"]):
+                assert json.dumps(tool["function"]["description"]) in rendered
+            assert rendered.startswith("<|im_start|>tools") == (name in ("tools_role", "pfc_role"))
+            if name in paper.ARRAY:
+                diagnosis = (root / "prompts/diagnosis.md").read_text()
+                assert hashlib.sha256(diagnosis.encode()).hexdigest() == profile["diagnosis_sha256"]
+        elif name == "staged":
             assert test["config"]["max_retries"] == 0
             prompt = (root / "prompts/router.md").read_text()
             diagnosis = (root / "prompts/diagnosis.md").read_text()
@@ -77,7 +91,7 @@ def main(folder):
         rows = lines(logs / f"eval_predictions_{name}.jsonl")
         predictions[name] = rows
         for i, (c, r) in enumerate(zip(cases, rows, strict=True)):
-            case = _case_steps(c, i, prompt, diagnosis=diagnosis, max_tool_calls=test["config"]["max_tool_calls"],
+            case = _case_steps(c, i, prompt, diagnosis=diagnosis, method=name, max_tool_calls=test["config"]["max_tool_calls"],
                                max_retries=test["config"]["max_retries"])
             next(case)
             for turn, output in enumerate(r["turn_outputs"], 1):

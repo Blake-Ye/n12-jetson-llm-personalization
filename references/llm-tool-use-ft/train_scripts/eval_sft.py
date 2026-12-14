@@ -14,6 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import paper_prompts as paper
 from plan import DEFAULTS, summary_matches, compare, expected_batches, evidence_matches
 from data_prep import derive_ground_truth
 from energy_monitor import (
@@ -972,14 +973,9 @@ def _generate_one_turn(
     tools: list[dict[str, Any]],
     max_new_tokens: int,
     torch_mod: Any,
+    method=None,
 ) -> tuple[str, int, int, float]:
-    rendered = tokenizer.apply_chat_template(
-        messages,
-        tools=tools,
-        tokenize=False,
-        add_generation_prompt=True,
-        enable_thinking=False,
-    )
+    rendered = paper.render(tokenizer, messages, tools, method)
     inputs = tokenizer(rendered, return_tensors="pt").to(model.device)
     in_toks = int(inputs["input_ids"].shape[1])
     pad_token_id = (
@@ -1014,7 +1010,7 @@ class DiagnosisMessages(list):
     """Final turn with no callable tools or planner history."""
 
 
-def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0, diagnosis=None):
+def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0, diagnosis=None, method=None):
     """One independent replay; yield only the messages required for its next turn."""
     messages = _initial_messages(row, system_prompt)
     executor = ReplayExecutor(
@@ -1044,7 +1040,15 @@ def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0, dia
         total_latency_ms += latency_ms
         turn_outputs.append(gen_text)
 
-        parsed_calls = _parse_qwen3_tool_calls(gen_text)
+        if method in paper.ARRAY + paper.TEXT:
+            try:
+                parsed_calls, gen_text = paper.parse(method, _strip_special_tokens(gen_text))
+            except ValueError:
+                malformed = True
+                final_raw_text = ""
+                break
+        else:
+            parsed_calls = _parse_qwen3_tool_calls(gen_text)
         if llm_turns == 1:
             turn1_calls = parsed_calls
 
@@ -1090,10 +1094,13 @@ def _case_steps(row, idx, system_prompt, *, max_tool_calls=6, max_retries=0, dia
                         "content": json.dumps(obs, ensure_ascii=False),
                     }
                 )
-            messages.append(
-                {"role": "assistant", "content": "", "tool_calls": asst_tcs}
-            )
-            messages.extend(tool_msgs)
+            if method in paper.ARRAY + paper.TEXT:
+                messages.append({"role": "assistant", "content": _strip_special_tokens(turn_outputs[-1])})
+                results = [json.loads(m["content"]) for m in tool_msgs]
+                messages.append({"role": "user", "content": "Tool observations: " + json.dumps(results)})
+            else:
+                messages.append({"role": "assistant", "content": "", "tool_calls": asst_tcs})
+                messages.extend(tool_msgs)
             continue
 
         if diagnosis:
@@ -1192,11 +1199,11 @@ def _run_closed_loop_case(row, idx, system_prompt, model, tokenizer, torch_mod,
 
 
 def rollouts(rows, system, model, tokenizer, torch_mod, *, batch_size=1,
-             max_new_tokens=256, **limits):
+             max_new_tokens=256, method=None, **limits):
     """Left-pad active requests and remove completed cases between rounds."""
     if batch_size < 1:
         raise ValueError("batch_size must be positive")
-    if batch_size == 1:
+    if batch_size == 1 and not method:
         for i, row in enumerate(rows):
             yield _run_closed_loop_case(row, i, system, model, tokenizer, torch_mod,
                                         max_new_tokens=max_new_tokens, **limits)
@@ -1208,14 +1215,14 @@ def rollouts(rows, system, model, tokenizer, torch_mod, *, batch_size=1,
     stops = set(eos if isinstance(eos, list) else [eos])
     for start in range(0, len(rows), batch_size):
         chunk = rows[start:start+batch_size]
-        steps = [_case_steps(row, start+i, system, **limits) for i, row in enumerate(chunk)]
+        steps = [_case_steps(row, start+i, system, method=method, **limits) for i, row in enumerate(chunk)]
         active = {i: next(step) for i, step in enumerate(steps)}
         results = [None] * len(chunk)
         first_ids = {}
         while active:
-            texts = [tokenizer.apply_chat_template(msgs, tools=None if isinstance(msgs, DiagnosisMessages) else chunk[i]["tools"],
-                     tokenize=False, add_generation_prompt=True, enable_thinking=False)
-                     for i, msgs in active.items()]
+            texts = [paper.render(tokenizer, msgs,
+                                  None if isinstance(msgs, DiagnosisMessages) else chunk[i]["tools"],
+                                  method) for i, msgs in active.items()]
             inputs = tokenizer(texts, padding=True, padding_side="left",
                                return_tensors="pt").to(model.device)
             width = inputs["input_ids"].shape[1]
@@ -1256,7 +1263,10 @@ def _eval_one_profile(
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    diagnosis = Path("prompts/diagnosis.md").read_text() if profile_name == "staged" else None
+    diagnosis = Path("prompts/diagnosis.md").read_text() if profile_name in ("staged", *paper.ARRAY) else None
+    method = profile_name if profile_name in paper.METHODS else None
+    if method:
+        test_rows = [dict(r, tools=paper.tools_for(method, r["tools"])) for r in test_rows]
     monitor.set_phase(f"load_{profile_name}")
     tokenizer = AutoTokenizer.from_pretrained(model_path)
     model = AutoModelForCausalLM.from_pretrained(
@@ -1264,6 +1274,10 @@ def _eval_one_profile(
     )
     model.eval()
 
+    if method:
+        sample = paper.render(tokenizer, _initial_messages(test_rows[0], system_prompt),
+                              test_rows[0]["tools"], method)
+        (logs_dir / f"input_{profile_name}.txt").write_text(sample)
     if warmup_queries > 0 and test_rows:
         monitor.set_phase(f"warmup_{profile_name}")
         warm_cap = min(64, max_new_tokens)
@@ -1281,7 +1295,7 @@ def _eval_one_profile(
                 tokenizer=tokenizer,
                 messages=w_msgs,
                 tools=w_row["tools"],
-                max_new_tokens=warm_cap,
+                max_new_tokens=warm_cap, method=method,
                 torch_mod=torch,
             )
 
@@ -1292,7 +1306,7 @@ def _eval_one_profile(
 
     with pred_path.open("w", encoding="utf-8") as fh:
         cases = rollouts(test_rows, system_prompt, model, tokenizer, torch,
-                         batch_size=batch_size, max_tool_calls=max_tool_calls, diagnosis=diagnosis,
+                         batch_size=batch_size, max_tool_calls=max_tool_calls, diagnosis=diagnosis, method=method,
                          max_retries=max_retries, max_new_tokens=max_new_tokens)
         for idx, rec in enumerate(cases):
             row = test_rows[idx]
@@ -1366,7 +1380,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--profiles",
         nargs="+",
-        choices=("base", "prompt", "lora", "staged"),
+        choices=("base", "prompt", "lora", "staged", *paper.METHODS),
         default=["base", "prompt", "lora"],
         help="Evaluation profiles to run sequentially in one thermally warmed session (default: base prompt lora)",
     )
@@ -1382,6 +1396,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error(f"--max-tool-calls must be >= 1, got {args.max_tool_calls}")
     if args.warmup_queries < 0:
         parser.error(f"--warmup-queries must be >= 0, got {args.warmup_queries}")
+    if set(args.profiles).intersection(paper.METHODS) and (args.max_retries or args.no_system_prompt):
+        parser.error("Paper runs use fixed prompts and zero retries")
     if "staged" in args.profiles and (args.max_retries or args.no_system_prompt):
         parser.error("Staged runs require both prompts and zero retries")
     if args.no_system_prompt and ("prompt" in args.profiles or args.max_retries or args.expected_base_sha256):
@@ -1488,6 +1504,8 @@ def main(argv: list[str] | None = None) -> int:
             system = long_sys if name == "prompt" else base_sys
             if name == "staged":
                 system = Path("prompts/router.md").read_text()
+            if name in paper.METHODS:
+                system = paper.system_for(name)
             assert system is not None
             profiles[name] = _eval_one_profile(
                 name,

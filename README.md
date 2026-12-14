@@ -2,12 +2,14 @@
 
 [Prompt 工程与小模型工具调用研究](PROMPT_RESEARCH.md) · Baseline 指官方后训练模型加短提示词，日志沿用 `base`。
 
-[对照报告](RESULTS.md) · [1.7B 日志](results/n12-v6-5dt9VGV0/logs/) · [4B 日志](results/n12-v6-4b-8gFQKlVV/logs/) · [v6 清单](references/llm-tool-use-ft/data/v6/manifest.json)
+[论文方法实测](PAPER_RESULTS.md) · [对照报告](RESULTS.md) · [1.7B 日志](results/n12-v6-5dt9VGV0/logs/) · [4B 日志](results/n12-v6-4b-8gFQKlVV/logs/) · [v6 清单](references/llm-tool-use-ft/data/v6/manifest.json)
 
 在项目根目录运行。Jetson 是独立 Git 子模块，使用本次记录的提交。在 Jetson 目录执行 uv sync --frozen --group dev 准备本地 Python。Frigg 使用 projects/Lora_Training/.venv，环境锁在 references/llm-tool-use-ft/frigg/。需要物理 GPU 1、已缓存的 Qwen/Qwen3-1.7B；4B 命令从官方仓库下载固定版本。
 
 |命令|用途|
 |---|---|
+|./n12 papers|在 Frigg 为两款模型各跑十种论文方法的提示词适配，共 8,000 题次|
+|./n12 audit n12-v6-paper7w0Gziax|回放论文方法实验，复算能耗、分组成绩和配对区间|
 |./n12 staged|在 Frigg 依次测试 1.7B、4B 的工具选择和独立诊断，复用已缓存的官方权重|
 |./n12 audit n12-v6-stageNPPpNaPI|重放两种尺寸的分阶段输出，并复算 GPU 电量|
 |./n12 build|离线生成 v6，检查数据及评测代码|

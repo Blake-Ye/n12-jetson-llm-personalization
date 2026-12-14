@@ -164,3 +164,51 @@ def test_staged_no_calls_forward_no_gold():
     assert steps.send(("[]", 1, 1, 0))[-1]["content"] == (
         row["messages"][1]["content"] + "\n\nTool observations (JSON):\n[]"
     )
+
+
+def test_paper_protocols_reject_ambiguous_calls():
+    import paper_prompts as paper
+    import pytest
+    for method, invalid in [
+        ("pfc", "[]"), ("iffc", "{}"), ("iffc", '[{"name":"f","arguments":{}}]'),
+        ("decision", "[]"), ("decision", "<|answer|>[]"),
+        ("decision_scope", "<|use_tool|> FINAL []"),
+        ("pfc", '[{"name":"f","arguments":"{}"}]'),
+    ]:
+        with pytest.raises(ValueError):
+            paper.parse(method, invalid)
+
+
+def test_paper_roles_and_schema_are_isolated():
+    import paper_prompts as paper
+    row = json.loads(next((ROOT / "data/v6/test.jsonl").open()))
+    tools = row["tools"]
+    original = json.dumps(tools)
+    for method in paper.METHODS:
+        changed = paper.tools_for(method, tools)
+        for t, u in zip(tools, changed, strict=True):
+            assert t["function"]["parameters"] == u["function"]["parameters"]
+            assert t["function"]["name"] == u["function"]["name"]
+    assert original == json.dumps(tools)
+
+
+def test_paper_iffc_waits_for_observations_and_empty_array():
+    import paper_prompts as paper
+    row = json.loads(next((ROOT / "data/v6/test.jsonl").open()))
+    steps = _case_steps(row, 0, paper.IFFC, diagnosis="report", method="iffc")
+    next(steps)
+    response = '[{"function_name":"get_jetson_status","parameters":{}}]'
+    messages = steps.send((response, 1, 1, 1))
+    assert messages[-2]["content"] == response
+    assert "E001" in messages[-1]["content"]
+    final = steps.send(("[]", 1, 1, 1))
+    assert final[0]["content"] == "report" and "E001" in final[1]["content"]
+
+
+def test_decision_marker_is_removed_only_for_scoring():
+    import paper_prompts as paper
+    calls = '[{"name":"get_gpu_and_power","arguments":{}}]'
+    assert paper.parse("decision_scope", "<|use_tool|> SINGLE " + calls)[0] == [
+        ("get_gpu_and_power", {})
+    ]
+    assert paper.parse("decision", "<|answer|> {}") == ([], "{}")

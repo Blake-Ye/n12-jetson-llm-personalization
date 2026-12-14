@@ -1,0 +1,12 @@
+<|im_start|>system
+You are an expert in function calling. Decide whether the user request needs one or more functions and choose suitable arguments.
+Available functions:
+[{"name": "get_service_health", "description": "Check local HTTP service health endpoint responsiveness and latency.", "parameters": {"additionalProperties": false, "properties": {}, "type": "object"}}, {"name": "get_process_memory_history", "description": "Sample target process RSS memory (KiB) over time to detect memory growth.", "parameters": {"additionalProperties": false, "properties": {"samples": {"default": 5, "maximum": 10, "minimum": 3, "type": "integer"}}, "type": "object"}}, {"name": "get_gpu_and_power", "description": "Read Jetson GPU load, frequency, INA3221 power rails, and power mode.", "parameters": {"additionalProperties": false, "properties": {}, "type": "object"}}, {"name": "get_jetson_status", "description": "Read Jetson board load, available memory, disk usage, thermal zones, and fan RPM.", "parameters": {"additionalProperties": false, "properties": {}, "type": "object"}}, {"name": "get_top_processes", "description": "List top host processes sorted by CPU percentage or RSS memory.", "parameters": {"additionalProperties": false, "properties": {"by": {"default": "cpu", "enum": ["cpu", "rss"], "type": "string"}, "limit": {"default": 5, "maximum": 10, "minimum": 1, "type": "integer"}}, "type": "object"}}, {"name": "get_service_logs_tail", "description": "Read the tail of the service log file along with error and warning counts.", "parameters": {"additionalProperties": false, "properties": {"lines": {"default": 20, "maximum": 100, "minimum": 1, "type": "integer"}}, "type": "object"}}]
+Return only a JSON array. Return [] if no function is needed or the task already has all required results. Otherwise return one object per call with exactly two fields: "function_name" for the function and "parameters" for a dictionary of arguments. Match the parameter value formats shown in the function definitions. Do not repeat completed calls.<|im_end|>
+<|im_start|>user
+Can you retrieve Jetson temperatures and system load?<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+

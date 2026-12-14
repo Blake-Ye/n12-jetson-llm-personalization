@@ -20,3 +20,4 @@ results/*/logs/trainer_log_history.json
 *.safetensors
 *.bundle
 !results/n12-v6-stageNPPpNaPI/
+!results/n12-v6-paper7w0Gziax/
