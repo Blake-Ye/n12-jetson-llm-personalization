@@ -68,6 +68,7 @@ evaluate() {
   collect
 }
 case "${1:-}" in
+  metrics) "$py" -B main_metrics.py ;;
   papers)
     prepare paper
     for prefix in '' text_; do
@@ -113,5 +114,5 @@ case "${1:-}" in
     else
       "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"
     fi ;;
-  *) echo 'Usage: ./n12 run | papers | staged | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
+  *) echo 'Usage: ./n12 run | metrics | papers | staged | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
 esac

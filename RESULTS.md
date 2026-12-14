@@ -1,5 +1,7 @@
 # N12 v6 · 400 道相同模拟题，三十组结果
 
+[30 组七项指标主表，含每题推理耗时](MAIN_METRICS.md) · 运行 `./n12 metrics` 从日志复算。
+
 [Prompt 工程与小模型工具调用研究](PROMPT_RESEARCH.md) · Baseline 指官方后训练模型加短提示词，日志沿用 `base`。
 
 ## 三篇论文的十种提示词适配

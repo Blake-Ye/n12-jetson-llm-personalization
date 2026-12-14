@@ -1,5 +1,7 @@
 # N12 · 六工具诊断实验
 
+[30 组七项指标主表，含每题推理耗时](MAIN_METRICS.md) · 运行 `./n12 metrics` 从日志复算。
+
 [Prompt 工程与小模型工具调用研究](PROMPT_RESEARCH.md) · Baseline 指官方后训练模型加短提示词，日志沿用 `base`。
 
 [论文方法实测](PAPER_RESULTS.md) · [对照报告](RESULTS.md) · [1.7B 日志](results/n12-v6-5dt9VGV0/logs/) · [4B 日志](results/n12-v6-4b-8gFQKlVV/logs/) · [v6 清单](references/llm-tool-use-ft/data/v6/manifest.json)
