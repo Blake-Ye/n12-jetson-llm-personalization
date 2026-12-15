@@ -1,4 +1,4 @@
-"""Train Qwen3-1.7B LoRA on pure-6-tool core N12 SFT data with full GPU energy logging."""
+"""Train Qwen3 LoRA on pure-6-tool core N12 SFT data with full GPU energy logging."""
 
 from __future__ import annotations
 
@@ -189,6 +189,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Select the highest closed-loop validation score",
     )
     parser.add_argument("--idle-baseline-s", type=float, default=10.0)
+    parser.add_argument("--decision-weighting", action="store_true")
+    parser.add_argument("--eval-steps", type=int)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
     if not (0.0 <= args.warmup_ratio < 1.0):
@@ -202,6 +204,7 @@ def _load_rendered_split(
     path: Path,
     tokenizer: Any,
     max_length: int = 3072,
+    weighted: bool = False,
 ) -> tuple[list[dict[str, list[int]]], dict[str, Any]]:
     """Expand multi-turn traces into wire-faithful per-assistant-turn examples with strict -100 prompt masking.
 
@@ -302,7 +305,16 @@ def _load_rendered_split(
                     f"Zero supervised assistant tokens at {path.name} conv={num_conversations} msg={idx}"
                 )
 
-            rows.append({"input_ids": full_ids, "labels": labels})
+            row = {"input_ids": full_ids, "labels": labels}
+            if weighted:
+                from decision_loss import weights
+                target = full_text[len(prompt_text):]
+                encoded = tokenizer(target, add_special_tokens=False, return_offsets_mapping=True)
+                n = len(prompt_ids)
+                if encoded["input_ids"][:len(full_ids)-n] != full_ids[n:]:
+                    raise ValueError("Target token alignment failed")
+                row["loss_weights"] = ([0.0] * n + weights(target, encoded["offset_mapping"]))[:len(full_ids)]
+            rows.append(row)
             total_tokens += len(full_ids)
             supervised_tokens += sup_count
             if len(full_ids) > max_seq_len:
@@ -381,7 +393,17 @@ def main(argv: list[str] | None = None) -> int:
 
         from eval_sft import rollouts, _aggregate
 
-        class AgentTrainer(SFTTrainer):
+        from transformers import Trainer, set_seed
+        if args.decision_weighting:
+            from functools import partial
+            from peft import get_peft_model
+            from decision_loss import collate, decision_loss
+            set_seed(args.seed)
+
+        class AgentTrainer(Trainer if args.decision_weighting else SFTTrainer):
+            if args.decision_weighting:
+                compute_loss = staticmethod(decision_loss)
+
             def evaluate(self, *pos, **kw):
                 metrics = super().evaluate(*pos, **kw)
                 monitor.set_phase("val_rollout")
@@ -421,10 +443,10 @@ def main(argv: list[str] | None = None) -> int:
 
         monitor.set_phase("prepare_data")
         train_rows, train_data_stats = _load_rendered_split(
-            args.data_dir / "train.jsonl", tokenizer, max_length=args.max_length
+            args.data_dir / "train.jsonl", tokenizer, max_length=args.max_length, weighted=args.decision_weighting
         )
         val_rows, val_data_stats = _load_rendered_split(
-            args.data_dir / "val.jsonl", tokenizer, max_length=args.max_length
+            args.data_dir / "val.jsonl", tokenizer, max_length=args.max_length, weighted=args.decision_weighting
         )
         val_cases = [
             json.loads(line)
@@ -457,7 +479,10 @@ def main(argv: list[str] | None = None) -> int:
         # absent from Qwen3's official template; we instead pass pre-tokenized input_ids
         # and explicit labels (-100 on all non-assistant and post-EOS tokens) with
         # skip_prepare_dataset=True, which TRL's DataCollatorForLanguageModeling preserves verbatim.
+        strategy = "steps" if args.eval_steps else "epoch"
         sft_config = SFTConfig(
+            **({"eval_steps": args.eval_steps, "save_steps": args.eval_steps} if args.eval_steps else {}),
+            remove_unused_columns=not args.decision_weighting,
             output_dir=str(args.output_dir / "checkpoints"),
             num_train_epochs=args.epochs,
             learning_rate=args.lr,
@@ -468,8 +493,8 @@ def main(argv: list[str] | None = None) -> int:
             lr_scheduler_type=args.lr_scheduler_type,
             weight_decay=args.weight_decay,
             logging_steps=args.logging_steps,
-            eval_strategy="epoch",
-            save_strategy="epoch",
+            eval_strategy=strategy,
+            save_strategy=strategy,
             save_total_limit=args.save_total_limit,
             load_best_model_at_end=args.load_best_model_at_end,
             metric_for_best_model="eval_agent_score",
@@ -485,13 +510,17 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         step_cb = EnergyStepLogger(logs_dir / "train_steps.jsonl", monitor)
+        options = {"peft_config": peft_config}
+        if args.decision_weighting:
+            model = get_peft_model(model, peft_config)
+            options = {"data_collator": partial(collate, pad_id=tokenizer.pad_token_id)}
         trainer = AgentTrainer(
             model=model,
             args=sft_config,
             train_dataset=train_ds,
             eval_dataset=val_ds,
             processing_class=tokenizer,
-            peft_config=peft_config,
+            **options,
             callbacks=[step_cb],
         )
 
@@ -537,6 +566,8 @@ def main(argv: list[str] | None = None) -> int:
         "val_data_stats": val_data_stats,
         "idle_baseline": idle_baseline,
         "hyperparams": {
+            "decision_weighting": args.decision_weighting,
+            "eval_steps": args.eval_steps,
             "epochs": args.epochs,
             "lr": args.lr,
             "batch_size": args.batch_size,
@@ -550,8 +581,8 @@ def main(argv: list[str] | None = None) -> int:
             "warmup_ratio": args.warmup_ratio,
             "lr_scheduler_type": args.lr_scheduler_type,
             "logging_steps": args.logging_steps,
-            "eval_strategy": "epoch",
-            "save_strategy": "epoch",
+            "eval_strategy": strategy,
+            "save_strategy": strategy,
             "save_total_limit": args.save_total_limit,
             "load_best_model_at_end": args.load_best_model_at_end,
             "metric_for_best_model": "eval_agent_score",

@@ -33,7 +33,7 @@ def check_power(samples, report):
         assert abs(joules - report["phases"][name]["energy_j"]) < 2, name
     print(len(samples), "power samples,", round(sum(areas.values()), 2), "J")
 
-def main(folder):
+def main(folder, *, neither=False, validation=False):
     logs = folder / "logs"
     data = root / "data/v6"
     manifest = read(data / "manifest.json")
@@ -44,7 +44,7 @@ def main(folder):
                 ablation.branch_study() if test["config"].get("branch_study") else
                 ablation.refinement() if test["config"].get("refine") else
                 ablation.prompts() if test["config"].get("ablation") else {})
-    split_name = "val" if variants else "test"
+    split_name = "val" if variants or validation else "test"
     if variants:
         assert profiles == list(variants) and test["config"]["split"] == "val"
         assert test["config"]["max_retries"] == 0 and not zero
@@ -103,6 +103,9 @@ def main(folder):
             assert cases[0]["messages"][1]["content"] in rendered
             assert "action_code" not in rendered and "evidence_ids" not in rendered
             assert all(t["function"]["name"] in rendered for t in cases[0]["tools"])
+        elif neither and name == "prompt":
+            prompt = ablation.prompts()["neither"]
+            assert prompt == (root / "prompts/neither.md").read_text()
         else:
             prompt = (root / "prompts" / ("prompt.md" if name == "prompt" else "base.md")).read_text()
         assert hashlib.sha256(prompt.encode()).hexdigest() == profile["system_prompt_sha256"]
@@ -142,4 +145,9 @@ def main(folder):
               "after rejecting MW:", len(passed) - wrong_unit)
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--neither", action="store_true")
+    parser.add_argument("--validation", action="store_true")
+    main(**vars(parser.parse_args()))

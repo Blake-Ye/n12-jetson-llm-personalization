@@ -1253,3 +1253,39 @@ def test_eval_sft_rejects_legacy_collect_service_diagnostics_and_final_result(
         eval_sft.main(
             ["--gpu-index", "0", "--profiles", "lora", "--test-jsonl", str(p_call), "--base-prompt", str(base_prompt), "--logs-dir", str(tmp_path / "l3"), "--idle-baseline-s", "0", "--warmup-queries", "0"]
         )
+
+
+def test_decision_weights_limit_scope():
+    from decision_loss import weights
+    text = ('<tool_call>{"name":"one","arguments":{"limit":7}}</tool_call>\n'
+            '<tool_call>{"name":"two","arguments":{}}</tool_call>')
+    w = weights(text, [(i, i + 1) for i in range(len(text))])
+    for word in ("one", "two", "limit", "7", "{}"):
+        assert w[text.index(word)] == 2
+    assert w[0] == w[-1] == 1.5
+    assert w[text.index("name")] == 1
+    text = '{"status":"healthy","action_code":"none","summary":"healthy"}'
+    assert weights(text, [(text.index("healthy"), text.index("healthy") + 7),
+                          (text.index("none"), text.index("none") + 4),
+                          (text.rindex("healthy"), text.rindex("healthy") + 7)]) == [2, 2, 1]
+
+
+def test_decision_loss_matches_dense_reference():
+    torch = pytest.importorskip("torch")
+    from decision_loss import collate, decision_loss
+    batch = collate([
+        dict(input_ids=[1, 2, 3], labels=[-100, 2, 3], loss_weights=[0., 1.5, 2.]),
+        dict(input_ids=[1, 2, 3, 4], labels=[-100, -100, -100, 4], loss_weights=[0., 0., 0., 1.]),
+    ], 0)
+    assert batch["attention_mask"].tolist() == [[True, True, True, False], [True] * 4]
+    logits = torch.arange(40, dtype=torch.float32).reshape(2, 4, 5).requires_grad_()
+
+    def model(logits_to_keep, **kwargs):
+        return types.SimpleNamespace(logits=logits[:, logits_to_keep])
+
+    loss = decision_loss(model, batch, num_items_in_batch=6)
+    dense = torch.nn.functional.cross_entropy(
+        logits[:, :-1].transpose(1, 2), batch["labels"][:, 1:], reduction="none")
+    torch.testing.assert_close(loss, (dense * batch["loss_weights"][:, 1:]).sum() / 6)
+    loss.backward()
+    assert not logits.grad[1, :2].any()
