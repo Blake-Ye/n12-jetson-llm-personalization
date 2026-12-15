@@ -212,3 +212,23 @@ def test_decision_marker_is_removed_only_for_scoring():
         ("get_gpu_and_power", {})
     ]
     assert paper.parse("decision", "<|answer|> {}") == ([], "{}")
+
+
+def test_ablation_isolates_v2_rule_lines_and_examples():
+    from ablation import prompts
+    v = prompts()
+    assert len(v) == len(set(v.values())) == 14
+    assert v["full"] == (ROOT / "prompts/prompt.md").read_text()
+    assert v["minimal"] == (ROOT / "prompts/base.md").read_text()
+    assert v["zero"] == ""
+    for k in ("swap_rules", "reverse_examples"):
+        assert sorted(v[k].splitlines()) == sorted(v["full"].splitlines())
+    for k in ("scope", "stop", "priority"):
+        assert v[k].startswith(v["full"] + "\n")
+    assert "Examples of when to stop" not in v["no_examples"]
+    assert v["no_examples"].splitlines()[-1] == v["full"].splitlines()[-1]
+    assert "Status Definitions" not in v["no_diagnosis"]
+    assert "Anti-Bias & Grounding" not in v["no_grounding"]
+    for k in ("full","no_parallel","no_conditional","neither"):
+        assert ("For explicit multi-metric" in v[k]) == (k in ("full","no_conditional"))
+        assert ("Look-Then-Decide" in v[k]) == (k in ("full","no_parallel"))

@@ -7,6 +7,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 sys.path.insert(0, str(root / "train_scripts"))
+import ablation
 import paper_prompts as paper
 from eval_sft import _case_steps, _aggregate
 
@@ -39,7 +40,12 @@ def main(folder):
     test = read(logs / "eval_summary.json")
     profiles = test["config"]["profiles"]
     zero = test["config"].get("no_system_prompt", False)
-    if zero:
+    variants = ablation.prompts() if test["config"].get("ablation") else {}
+    split_name = "val" if variants else "test"
+    if variants:
+        assert profiles == list(variants) and test["config"]["split"] == "val"
+        assert test["config"]["max_retries"] == 0 and not zero
+    elif zero:
         assert profiles in (["base"], ["base", "lora"])
         assert test["config"]["max_retries"] == 0
     elif set(profiles) <= set(paper.METHODS):
@@ -53,15 +59,24 @@ def main(folder):
         check_power(lines(training_logs / "train_power_samples.jsonl"), train["energy"])
     for split, sha in manifest["sha256"].items():
         assert hashlib.sha256((data / f"{split}.jsonl").read_bytes()).hexdigest() == sha
-    assert test["dataset_sha256"] == manifest["sha256"]["test"]
+    assert test["dataset_sha256"] == manifest["sha256"][split_name]
     check_power(lines(logs / "eval_power_samples.jsonl"), test["energy_raw"])
-    cases = lines(data / "test.jsonl")
+    cases = lines(data / f"{split_name}.jsonl")
     assert len({c["case_id"] for c in cases}) == len(cases) == test["test_cases"]
     predictions = {}
     for name in profiles:
         profile = test["profiles"][name]
         diagnosis = None
-        if name in paper.METHODS:
+        if variants:
+            prompt = variants[name]
+            rendered = (logs / f"input_{name}.txt").read_text()
+            assert cases[0]["messages"][1]["content"] in rendered
+            assert all(t["function"]["name"] in rendered for t in cases[0]["tools"])
+            if name == "zero":
+                assert rendered.startswith("<|im_start|>system\n# Tools")
+            else:
+                assert prompt in rendered
+        elif name in paper.METHODS:
             prompt = paper.system_for(name)
             rendered = (logs / f"input_{name}.txt").read_text()
             assert cases[0]["messages"][1]["content"] in rendered

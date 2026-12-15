@@ -14,6 +14,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import ablation
 import paper_prompts as paper
 from plan import DEFAULTS, summary_matches, compare, expected_batches, evidence_matches
 from data_prep import derive_ground_truth
@@ -1284,7 +1285,7 @@ def _eval_one_profile(
         for w_idx in range(warmup_queries):
             w_row = test_rows[w_idx % len(test_rows)]
             w_msgs = _initial_messages(w_row, system_prompt)
-            if not system_prompt and w_idx == 0:
+            if w_idx == 0 and not method:
                 rendered = tokenizer.apply_chat_template(
                     w_msgs, tools=w_row["tools"], tokenize=False,
                     add_generation_prompt=True, enable_thinking=False,
@@ -1362,6 +1363,7 @@ def _eval_one_profile(
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ablation", action="store_true", help="Run the frozen v6 validation prompt sweep")
     parser.add_argument("--gpu-index", type=int, default=None)
     parser.add_argument("--base-model", default="Qwen/Qwen3-1.7B")
     parser.add_argument(
@@ -1409,7 +1411,8 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    selected_profiles = list(dict.fromkeys(args.profiles))
+    variants = ablation.prompts() if args.ablation else {}
+    selected_profiles = list(variants) if variants else list(dict.fromkeys(args.profiles))
 
     if args.gpu_index is None:
         gpu_idx, gpu_name, _ = select_best_gpu()
@@ -1423,6 +1426,9 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     manifest_path = args.test_jsonl.with_name("manifest.json")
+    if variants and (not manifest_path.exists() or args.test_jsonl.name != "val.jsonl"
+                     or args.no_system_prompt or args.max_retries or not args.warmup_queries):
+        raise ValueError("Ablations require validation, warmup and zero retries")
     if manifest_path.exists():
         manifest = json.loads(manifest_path.read_text())
         actual = hashlib.sha256(args.test_jsonl.read_bytes()).hexdigest()
@@ -1506,6 +1512,8 @@ def main(argv: list[str] | None = None) -> int:
                 system = Path("prompts/router.md").read_text()
             if name in paper.METHODS:
                 system = paper.system_for(name)
+            if variants:
+                system = variants[name]
             assert system is not None
             profiles[name] = _eval_one_profile(
                 name,
@@ -1563,6 +1571,7 @@ def main(argv: list[str] | None = None) -> int:
         "dataset_sha256": hashlib.sha256(args.test_jsonl.read_bytes()).hexdigest(),
         "config": {
             "profiles": selected_profiles,
+            **({"split": "val", "ablation": True} if variants else {}),
             "no_system_prompt": args.no_system_prompt,
             "eval_batch_size": args.eval_batch_size,
             "warmup_queries": args.warmup_queries,

@@ -1,6 +1,6 @@
 # N12 · 六工具诊断实验
 
-[30 组七项指标主表，含每题推理耗时](MAIN_METRICS.md) · 运行 `./n12 metrics` 从日志复算。
+[验证集消融](ABLATION.md) · [30 组七项指标主表，含每题推理耗时](MAIN_METRICS.md) · 运行 `./n12 metrics` 从日志复算。
 
 [Prompt 工程与小模型工具调用研究](PROMPT_RESEARCH.md) · Baseline 指官方后训练模型加短提示词，日志沿用 `base`。
 
@@ -10,6 +10,8 @@
 
 |命令|用途|
 |---|---|
+|./n12 ablate|在 Frigg 上对两款模型各跑 14 组验证集提示消融|
+|./n12 audit n12-v6-ablcJ4g5R3I|重放验证集消融、复算电量和场景组配对区间|
 |./n12 papers|在 Frigg 为两款模型各跑十种论文方法的提示词适配，共 8,000 题次|
 |./n12 audit n12-v6-paper7w0Gziax|回放论文方法实验，复算能耗、分组成绩和配对区间|
 |./n12 staged|在 Frigg 依次测试 1.7B、4B 的工具选择和独立诊断，复用已缓存的官方权重|

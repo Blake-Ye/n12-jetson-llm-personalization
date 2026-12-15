@@ -2,6 +2,8 @@
 
 **有条件地能。** 同一个模型换用不同的工具描述、调用指令或示例，可能改善某些任务，也可能损害其他任务。N12 的 Prompt v2 最明确的收益是让更多最终答复通过验收。调用计划需要单独看。
 
+[后续文献及验证集消融](ABLATION.md)
+
 ## N12 的证据
 
 比较同一官方后训练权重下的 [Minimal](references/llm-tool-use-ft/prompts/base.md) 和 [Prompt v2](references/llm-tool-use-ft/prompts/prompt.md)。两者都提供六个工具和 JSON 输出要求。v2 同时增加诊断阈值、调用顺序规则和示例，无法单独识别提示长度的作用。
