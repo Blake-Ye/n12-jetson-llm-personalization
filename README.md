@@ -1,5 +1,7 @@
 # N12 · 六工具诊断实验
 
+[Orin 部署](orin/README.md) · [板端实验方案](JETSON_VALIDATION.md)
+
 [验证集消融](ABLATION.md) · [30 组七项指标主表，含每题推理耗时](MAIN_METRICS.md) · 运行 `./n12 metrics` 从日志复算。
 
 [Prompt 工程与小模型工具调用研究](PROMPT_RESEARCH.md) · Baseline 指官方后训练模型加短提示词，日志沿用 `base`。
