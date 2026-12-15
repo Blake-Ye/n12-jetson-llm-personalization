@@ -9,7 +9,7 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "runtime/renderer"), str(ROOT / "train_scripts")]
+sys.path[:0] = [str(ROOT / "runtime/renderer"), str(ROOT / "train_scripts"), str(ROOT)]
 from jinja2.sandbox import ImmutableSandboxedEnvironment
 from eval_sft import _case_steps, _aggregate
 
@@ -30,14 +30,35 @@ def power_reader():
     raise RuntimeError("Missing VDD_IN rail")
 
 
-def sample(read, done, points, complete):
+def sample(read, done, points, complete, ready):
     while True:
         watts = read()
         points.append((time.monotonic(), watts))
+        ready.set()
         if done.is_set():
             complete.set()
             return
         done.wait(0.1)
+
+
+def measured(read, action):
+    done, points, complete = threading.Event(), [], threading.Event()
+    ready = threading.Event()
+    thread = threading.Thread(target=sample, args=(read, done, points, complete, ready))
+    thread.start()
+    try:
+        if not ready.wait(2):
+            raise RuntimeError("VDD_IN sampling failed to start")
+        rec = action()
+    finally:
+        done.set()
+        thread.join()
+    if not complete.is_set() or len(points) < 2 or points[-1][0] - points[0][0] < rec.get("total_latency_ms", 0)/1000 - 0.01:
+        raise RuntimeError("Incomplete power samples")
+    rec["wall_ms"] = (points[-1][0] - points[0][0])*1000
+    rec["board_j"] = sum((b-a)*(x+y)/2 for (a,x),(b,y) in zip(points, points[1:]))
+    rec["power_samples_s_w"] = points
+    return rec
 
 
 def run_case(row, idx, system, template, args):
@@ -48,7 +69,7 @@ def run_case(row, idx, system, template, args):
         prompt = template.render(messages=messages, tools=row["tools"],
                                  add_generation_prompt=True, enable_thinking=False)
         payload = dict(prompt=prompt, temperature=0, n_predict=256,
-                       cache_prompt=args.cache, seed=42, stream=False)
+                       cache_prompt=args.cache or (getattr(args, "within", False) and bool(turns)), seed=42, stream=False)
         req = urllib.request.Request(f"http://127.0.0.1:{args.port}/completion",
             data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
         start = time.monotonic()
@@ -59,7 +80,7 @@ def run_case(row, idx, system, template, args):
             raise RuntimeError(f"Context overflow: {row['case_id']}")
         t = data["timings"]
         cached = t["cache_n"]
-        if not args.cache and cached:
+        if not payload["cache_prompt"] and cached:
             raise RuntimeError("Unexpected cache hit with caching disabled")
         turns.append(dict(timings=t, prompt_sha256=hashlib.sha256(prompt.encode()).hexdigest(),
                           stop_type=data.get("stop_type")))
@@ -80,7 +101,11 @@ def summary(rows, profile):
         pred = {o["tool"] for o in r["observations"]}
         gold = set(r["expected_all_tools"])
         f1.append(2 * len(pred & gold) / (len(pred) + len(gold)) if pred or gold else 1)
-    return dict(count=n, sample_f1=sum(f1)/n, plan_accuracy=sum(r["plan_ok"] for r in rows)/n,
+    seconds = sum(r["wall_ms"] for r in rows)/1000
+    turns = [t["timings"] for r in rows for t in r["server_turns"]]
+    return dict(count=n, mean_board_w=energy/seconds, prefill_tokens=sum(t["prompt_n"] for t in turns),
+                cached_tokens=cached, output_tokens=sum(t["predicted_n"] for t in turns),
+                prefill_ms=sum(t["prompt_ms"] for t in turns), sample_f1=sum(f1)/n, plan_accuracy=sum(r["plan_ok"] for r in rows)/n,
                 diagnosis_macro_f1=_aggregate(rows)["diagnosis_macro_f1"] if profile != "zero" else None,
                 strict_success=strict/n if profile != "zero" else None,
                 wall_ms=sum(r["wall_ms"] for r in rows)/n, board_j_per_query=energy/n,
@@ -91,10 +116,13 @@ def summary(rows, profile):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=18080)
-    p.add_argument("--profile", choices=["base", "prompt", "zero", "lora"], default="base")
+    p.add_argument("--profile", choices=["base", "prompt", "zero", "lora", "grounded", "grounded_short", "neither", "route_pair"], default="base")
     p.add_argument("--split", choices=["val", "test"], default="val")
     p.add_argument("--per-type", type=int, default=1, help="0 for complete split")
-    p.add_argument("--cache", action="store_true")
+    cache = p.add_mutually_exclusive_group()
+    cache.add_argument("--cache", action="store_true")
+    cache.add_argument("--within", action="store_true", help="Reuse only after the first turn of each task")
+    p.add_argument("--cache-pilot", action="store_true", help="Balanced validation subset and common warmup")
     p.add_argument("--model", type=Path, default=ROOT/"models/Qwen3-1.7B-Q4_K_M.gguf")
     args = p.parse_args()
     if args.per_type < 0:
@@ -114,6 +142,12 @@ def main():
         raise ValueError("Dataset hash mismatch")
     system = "" if args.profile == "zero" else (
         ROOT / "prompts" / ("prompt.md" if args.profile == "prompt" else "base.md")).read_text()
+    if args.profile in ("neither", "route_pair"):
+        import ablation
+        system = (ablation.prompts() if args.profile == "neither" else ablation.branch_study())[args.profile]
+    elif args.profile in ("grounded", "grounded_short"):
+        from n12_agent.prompts import build_system_prompt
+        system = build_system_prompt(args.profile, "")
     template = renderer()
     read = power_reader()
     read()
@@ -122,28 +156,25 @@ def main():
     (out/"metadata.json").write_text(json.dumps(dict(vars(args), model_sha256=model_sha,
         data_sha256=digest, system_sha256=hashlib.sha256(system.encode()).hexdigest(),
         build=props.get("build_info"), rail="VDD_IN", sample_period_s=0.1), default=str))
+    if args.cache_pilot:
+        if args.split != "val":
+            p.error("pilot requires val")
+        warm = json.loads(raw.splitlines()[4])
+        # A disjoint single query primes the same slot for every treatment.
+        run_case(warm, 4, system, template, argparse.Namespace(port=args.port, cache=False))
     counts = {}
     rows = []
     with (out/"predictions.jsonl").open("x") as log:
         for idx, line in enumerate(raw.splitlines()):
             row = json.loads(line)
             kind = row["query_type"]
-            if args.per_type and counts.get(kind, 0) >= args.per_type:
+            if args.cache_pilot:
+                if idx not in (0, 2, 3, 5, 6, 7, 9, 14):
+                    continue
+            elif args.per_type and counts.get(kind, 0) >= args.per_type:
                 continue
             counts[kind] = counts.get(kind, 0) + 1
-            done, points, complete = threading.Event(), [], threading.Event()
-            thread = threading.Thread(target=sample, args=(read, done, points, complete))
-            thread.start()
-            try:
-                rec = run_case(row, idx, system, template, args)
-            finally:
-                done.set()
-                thread.join()
-            if not complete.is_set() or len(points) < 2 or points[-1][0] - points[0][0] < rec["total_latency_ms"]/1000 - 0.01:
-                raise RuntimeError("Incomplete power samples")
-            rec["wall_ms"] = (points[-1][0] - points[0][0])*1000
-            rec["board_j"] = sum((b-a)*(x+y)/2 for (a,x),(b,y) in zip(points, points[1:]))
-            rec["power_samples_s_w"] = points
+            rec = measured(read, lambda: run_case(row, idx, system, template, args))
             rows.append(rec)
             print(json.dumps(rec), file=log, flush=True)
             print(out.name, kind, rec["case_id"], rec["plan_ok"], rec["e2e_strict_ok"],

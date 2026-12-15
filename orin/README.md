@@ -27,3 +27,20 @@ bash orin/start.sh
 - 返回原始文本交给 Frigg 的 _case_steps 解析和打分。固定 6 次工具预算、0 重试、每轮 256 token、温度 0、关闭思考。check.py 比较两个 split 的 SHA-256 以及 Frigg 验证集首题三种提示的 UTF-8 哈希。真实 Agent 的 PydanticAI 调用只做实机连通性检查，不能混入回放成绩。
 - 每次生成独立 outputs 目录，含 metadata.json、predictions.jsonl、summary.json。检查记录条数，只有成功结束才写汇总。每题 wall_ms 从首个功率采样到末个采样，含渲染、本地 HTTP、全部推理轮次、模拟工具与评分。total_latency_ms 仅累计 HTTP 时间。截断或功率采集失败中止该轮，不能跳题后报告结果。
 - 约每 100 ms 读取 INA3221 的 VDD_IN 电压及电流，mV × mA / 10⁶ 得 W，按单调时钟梯形积分。板端总能耗包含背景功耗，未扣空闲，排除启动、模型哈希计算和题间空档。每成功任务能耗包含失败题，零成功或 Zero 时留空。不能与 Frigg 显卡能耗作同口径比较。
+
+## 缓存对照与 Agent 验收
+
+在板端项目根目录运行。服务端单槽，测量时不要运行第二个推理客户端。以下命令各自独立。
+
+```bash
+bash orin/cache_pilot.sh
+.venv/bin/python orin/analyze_cache.py outputs/cache-实际编号
+.venv/bin/python orin/agent_check.py
+.venv/bin/python orin/agent_pilot.py
+.venv/bin/python -m n12_agent "Check GPU load and power." --backend local --model-port 18080 --cache-mode prefix --profile prompt --telemetry jetson
+```
+
+- cache_pilot.sh 走 /completion 和 v6 评分器。off、within、cache 分别表示关闭、同题后续复用、同题及跨题复用，等价开关为不传参数、--within、--cache。每种模式三轮，每轮同样的八题，先用另一道题关闭复用预热。不缓存历史答案或工具返回值。分析脚本从原始记录复算能耗，检查首轮和后续命中，另报各轮输入哈希、输出文本、token 数均一致的子集。
+- agent_check.py 通过实际 Agent 的 /v1/chat/completions 连续四次询问实时 GPU 数据，验收三种模式下的缓存范围及新鲜工具调用。check_examples.py 接受其 JSONL 文件路径，固定四个读数回放，比较 prompt 与 grounded。此检查要求实时读取过四个有效观测。
+- agent_pilot.py 通过 PydanticAI 跑每类一道固定验证题，轮换三种缓存模式，各三轮，记录功率与 token。这里的 outcome 反映框架执行情况，不能作为 v6 严格任务成功率。两套接口分表报告，避免把模板和工具定义差异计入缓存效果。
+- Agent 使用 --cache-mode off、within、prefix。开关仅控制缓存读取，关闭读取的请求仍可能更新服务槽。前缀复用适合此处单用户常驻服务，不能当成多租户隔离机制。

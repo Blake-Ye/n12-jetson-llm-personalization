@@ -40,7 +40,10 @@ def main(folder):
     test = read(logs / "eval_summary.json")
     profiles = test["config"]["profiles"]
     zero = test["config"].get("no_system_prompt", False)
-    variants = ablation.prompts() if test["config"].get("ablation") else {}
+    variants = (ablation.grounding_study() if test["config"].get("grounding_study") else
+                ablation.branch_study() if test["config"].get("branch_study") else
+                ablation.refinement() if test["config"].get("refine") else
+                ablation.prompts() if test["config"].get("ablation") else {})
     split_name = "val" if variants else "test"
     if variants:
         assert profiles == list(variants) and test["config"]["split"] == "val"

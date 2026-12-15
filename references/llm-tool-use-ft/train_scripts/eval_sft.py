@@ -1363,7 +1363,11 @@ def _eval_one_profile(
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ablation", action="store_true", help="Run the frozen v6 validation prompt sweep")
+    sweeps = parser.add_mutually_exclusive_group()
+    sweeps.add_argument("--grounding-study", action="store_true")
+    sweeps.add_argument("--branch-study", action="store_true")
+    sweeps.add_argument("--refine", action="store_true", help="Compare prompt repairs on validation only")
+    sweeps.add_argument("--ablation", action="store_true", help="Run the frozen v6 validation prompt sweep")
     parser.add_argument("--gpu-index", type=int, default=None)
     parser.add_argument("--base-model", default="Qwen/Qwen3-1.7B")
     parser.add_argument(
@@ -1411,7 +1415,9 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    variants = ablation.prompts() if args.ablation else {}
+    variants = (ablation.grounding_study() if args.grounding_study else
+                ablation.branch_study() if args.branch_study else
+                ablation.refinement() if args.refine else ablation.prompts() if args.ablation else {})
     selected_profiles = list(variants) if variants else list(dict.fromkeys(args.profiles))
 
     if args.gpu_index is None:
@@ -1571,7 +1577,7 @@ def main(argv: list[str] | None = None) -> int:
         "dataset_sha256": hashlib.sha256(args.test_jsonl.read_bytes()).hexdigest(),
         "config": {
             "profiles": selected_profiles,
-            **({"split": "val", "ablation": True} if variants else {}),
+            **({"split": "val", "ablation": True, "refine": args.refine, "branch_study": args.branch_study, "grounding_study": args.grounding_study} if variants else {}),
             "no_system_prompt": args.no_system_prompt,
             "eval_batch_size": args.eval_batch_size,
             "warmup_queries": args.warmup_queries,

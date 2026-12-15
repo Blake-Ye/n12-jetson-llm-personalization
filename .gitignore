@@ -22,3 +22,9 @@ results/*/logs/trainer_log_history.json
 !results/n12-v6-stageNPPpNaPI/
 !results/n12-v6-paper7w0Gziax/
 !results/n12-v6-ablcJ4g5R3I/
+
+!results/cache-AYIcjim2/
+!results/orin-agent/
+!results/n12-v6-refinemLyggsJ5/
+!results/n12-v6-branchmqSeg9XZ/
+!results/n12-v6-groundLT1uKE3h/

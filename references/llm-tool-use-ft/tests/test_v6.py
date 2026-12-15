@@ -232,3 +232,28 @@ def test_ablation_isolates_v2_rule_lines_and_examples():
     for k in ("full","no_parallel","no_conditional","neither"):
         assert ("For explicit multi-metric" in v[k]) == (k in ("full","no_conditional"))
         assert ("Look-Then-Decide" in v[k]) == (k in ("full","no_parallel"))
+
+
+def test_refinement_controls():
+    from ablation import refinement
+    v = refinement()
+    assert len(set(v.values())) == 6
+    assert v["full"] == (ROOT / "prompts/prompt.md").read_text()
+    for old, new in (("full", "final_only"), ("route", "both")):
+        assert v[old].replace("Output ONLY a raw JSON object",
+            "Use native tool calls during checks. Only the FINAL answer must be a raw JSON object") == v[new]
+    assert "Only independent" in v["route"] and "Only independent" not in v["full"]
+    assert "64 C" in v["paired"] and "86 C" in v["paired"]
+    assert len(v["compact"]) < len(v["full"])/2
+
+
+def test_branch_and_grounding_controls():
+    from ablation import branch_study, grounding_study, prompts
+    from n12_agent.prompts import build_system_prompt
+    v = grounding_study()
+    assert v["grounded"] == build_system_prompt("grounded", "")
+    assert v["full"] == branch_study()["full"] == prompts()["full"]
+    assert v["grounded_short"] == build_system_prompt("grounded_short", "")
+    assert "55 C" not in v["grounded_short"]
+    assert "For explicit multi-metric" not in v["grounded_short"]
+    assert "Same request," in branch_study()["route_pair"]

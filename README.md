@@ -1,6 +1,6 @@
 # N12 · 六工具诊断实验
 
-[Orin 部署](orin/README.md) · [板端实验方案](JETSON_VALIDATION.md)
+[Prompt 修订与 Orin 缓存实测](PROMPT_CACHE.md) · [Orin 部署](orin/README.md) · [板端实验方案](JETSON_VALIDATION.md)
 
 [验证集消融](ABLATION.md) · [30 组七项指标主表，含每题推理耗时](MAIN_METRICS.md) · 运行 `./n12 metrics` 从日志复算。
 
@@ -12,6 +12,9 @@
 
 |命令|用途|
 |---|---|
+|./n12 refine|在 Frigg 上复测规则、最终 JSON、示例和精简提示|
+|./n12 branch-study|在 GPU 0 保留原 JSON 规则，验证分支示例和短规则|
+|./n12 grounding-study|复测去掉并行示例读数及冗余规则的候选|
 |./n12 ablate|在 Frigg 上对两款模型各跑 14 组验证集提示消融|
 |./n12 audit n12-v6-ablcJ4g5R3I|重放验证集消融、复算电量和场景组配对区间|
 |./n12 papers|在 Frigg 为两款模型各跑十种论文方法的提示词适配，共 8,000 题次|
