@@ -1,0 +1,35 @@
+{
+  "model": "E2/bf16.gguf",
+  "bytes": 1198182240,
+  "gpu_mj": [
+    14650783650,
+    14671925755
+  ],
+  "seconds": 49.78611929505132,
+  "j_per_request": 70.47368333333333,
+  "metrics": {
+    "count": 300,
+    "format_accuracy": 1.0,
+    "tool_precision": 0.9082,
+    "tool_recall": 0.8091,
+    "tool_f1": 0.8558,
+    "diagnosis_accuracy": 0.8233,
+    "diagnosis_macro_f1": 0.7767,
+    "pass_rate": 0.47,
+    "avg_tool_calls": 1.63,
+    "avg_llm_turns": 2.14,
+    "avg_input_tokens": 2223.5,
+    "avg_output_tokens": 102.9,
+    "avg_latency_ms": 164.98,
+    "tool_set_accuracy": 0.6433,
+    "call_multiset_accuracy": 0.4967,
+    "plan_accuracy": 0.4967,
+    "batch_match_accuracy": 0.4967,
+    "e2e_strict_accuracy": 0.47,
+    "evidence_accuracy": 1.0,
+    "action_accuracy": 0.8233,
+    "summary_accuracy": 0.8567,
+    "rule_diagnosis_agreement": 0.8267,
+    "ast_accuracy": 0.57
+  }
+}

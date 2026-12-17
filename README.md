@@ -1,5 +1,13 @@
 # N12 · 六工具诊断实验
 
+[E3 条件泛化、量化与 Jetson 复测](E3_RESULTS.md) · [条件调用退化定位与 0.6B 训练消融](CONDITIONAL.md)
+
+[全指标比较、运行时长与限时成功数](N12_COMPARISON.md) · [逐题对照和八份 CSV](results/n12-comparison/)
+
+[Jetson 九组实测与能耗回本](ORIN_WEIGHTED.md) · [RTX PRO 6000 上 0.6B 的 imatrix 对照](IMATRIX_06.md)
+
+[Qwen3 加权 LoRA 对比](WEIGHTED_LORA.md) · 0.6B、1.7B、4B 在同一套 v6 测试题上的成功率、耗时和 GPU 能耗。
+
 [Prompt 修订与 Orin 缓存实测](PROMPT_CACHE.md) · [Orin 部署](orin/README.md) · [板端实验方案](JETSON_VALIDATION.md)
 
 [验证集消融](ABLATION.md) · [30 组七项指标主表，含每题推理耗时](MAIN_METRICS.md) · 运行 `./n12 metrics` 从日志复算。

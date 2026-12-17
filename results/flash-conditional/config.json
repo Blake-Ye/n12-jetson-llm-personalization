@@ -1,0 +1,7 @@
+{
+  "model": "deepseek-flash",
+  "thinking": "disabled",
+  "temperature": 0,
+  "max_tokens": 256,
+  "prompt_sha256": "f0ebf7315c0dd1dd45df36ab8648f218b10550b39441e8299b85d9c068fff4b9"
+}

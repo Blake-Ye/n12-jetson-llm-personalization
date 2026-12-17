@@ -1,0 +1,18 @@
+2026-12-16T21:26:21+01:00
+NV Power Mode: 15W
+0
+# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: generic, EABI: aarch64, DATE: Thu Sep 18 22:54:44 UTC 2025
+# KERNEL_VARIANT: oot
+TARGET_USERSPACE_LIB_DIR=nvidia
+TARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia
+b671865c7bd44c8c2d4709b5f707bd55f7f612fd
+826b07c74fe84ebc2a400e11c88417da5c4879108c809817796c48677a22a86d  train_scripts/eval_sft.py
+537640bc99cfa1dc23041d7ce5ef18cb026c646aa8c7566c6b992907febc5f7b  train_scripts/plan.py
+a03e6c20135753ed54567ec3edcad3000e9d586548178eff3d269ad90c09d194  train_scripts/ablation.py
+00e98579478b6ec6b018f01782a1ab7bc2c069bed6f041ae4bda84eb39476503  train_scripts/data_prep.py
+e24a1bf3b10ca8938ffab2bc00eed4795d0888d2f4b050223d9ed44e3baa784d  data/v6/test.jsonl
+c0b0ebd47d84ca6b9483fe12fce6959c444e32fd032afddfa271e158c00860a4  orin/replay.py
+48e70de3c654040ec4751381882cb23bc05747e98878da21fdd4d23c2134be32  orin/serve.sh
+               total        used        free      shared  buff/cache   available
+Mem:           7.4Gi       1.9Gi       2.7Gi       8.0Mi       2.8Gi       5.3Gi
+Swap:          3.7Gi       1.0Gi       2.7Gi

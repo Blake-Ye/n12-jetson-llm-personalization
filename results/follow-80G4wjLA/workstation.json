@@ -1,0 +1,477 @@
+{
+  "val": {
+    "06-E0-q4": {
+      "total": 200,
+      "strict": 154,
+      "conditional": {
+        "n": 50,
+        "plan": 35,
+        "strict": 33
+      },
+      "errors": {
+        "ok": 33,
+        "extra": 5,
+        "second": 6,
+        "stop": 3,
+        "final": 2,
+        "first": 1
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 39,
+        "strict": 32
+      },
+      "bytes": 396704608,
+      "seconds": 22.419541665003635,
+      "j_per_request": 31.325515
+    },
+    "06-E3-bf16": {
+      "total": 200,
+      "strict": 176,
+      "conditional": {
+        "n": 50,
+        "plan": 45,
+        "strict": 43
+      },
+      "errors": {
+        "ok": 43,
+        "final": 2,
+        "stop": 4,
+        "first": 1
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 45,
+        "strict": 40
+      },
+      "bytes": 1198182240,
+      "seconds": 25.842938136076555,
+      "j_per_request": 53.77659
+    },
+    "06-E3-q4": {
+      "total": 200,
+      "strict": 162,
+      "conditional": {
+        "n": 50,
+        "plan": 38,
+        "strict": 37
+      },
+      "errors": {
+        "ok": 37,
+        "second": 4,
+        "first": 3,
+        "final": 1,
+        "extra": 3,
+        "stop": 2
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 44,
+        "strict": 33
+      },
+      "bytes": 396704608,
+      "seconds": 21.862184355035424,
+      "j_per_request": 31.648915000000002
+    },
+    "06-E3-q8": {
+      "total": 200,
+      "strict": 175,
+      "conditional": {
+        "n": 50,
+        "plan": 43,
+        "strict": 42
+      },
+      "errors": {
+        "ok": 42,
+        "second": 2,
+        "stop": 4,
+        "first": 1,
+        "final": 1
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 45,
+        "strict": 40
+      },
+      "bytes": 639446880,
+      "seconds": 22.337516134954058,
+      "j_per_request": 32.018345
+    },
+    "17-E0-bf16": {
+      "total": 200,
+      "strict": 175,
+      "conditional": {
+        "n": 50,
+        "plan": 44,
+        "strict": 44
+      },
+      "errors": {
+        "ok": 44,
+        "second": 2,
+        "extra": 3,
+        "stop": 1
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 47,
+        "strict": 37
+      },
+      "bytes": 3447349088,
+      "seconds": 52.26633077894803,
+      "j_per_request": 117.034585
+    },
+    "17-E0-q4": {
+      "total": 200,
+      "strict": 158,
+      "conditional": {
+        "n": 50,
+        "plan": 32,
+        "strict": 29
+      },
+      "errors": {
+        "ok": 29,
+        "rush": 8,
+        "stop": 10,
+        "final": 3
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 47,
+        "strict": 34
+      },
+      "bytes": 1107408736,
+      "seconds": 29.71687985106837,
+      "j_per_request": 66.34415
+    },
+    "17-E3-bf16": {
+      "total": 200,
+      "strict": 175,
+      "conditional": {
+        "n": 50,
+        "plan": 45,
+        "strict": 45
+      },
+      "errors": {
+        "ok": 45,
+        "stop": 2,
+        "second": 2,
+        "extra": 1
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 47,
+        "strict": 37
+      },
+      "bytes": 3447349088,
+      "seconds": 50.198181082028896,
+      "j_per_request": 112.85361999999999
+    },
+    "17-E3-q4": {
+      "total": 200,
+      "strict": 171,
+      "conditional": {
+        "n": 50,
+        "plan": 41,
+        "strict": 39
+      },
+      "errors": {
+        "ok": 39,
+        "final": 2,
+        "stop": 8,
+        "second": 1
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 48,
+        "strict": 39
+      },
+      "bytes": 1107408736,
+      "seconds": 28.44953208998777,
+      "j_per_request": 63.739920000000005
+    },
+    "17-E3-q8": {
+      "total": 200,
+      "strict": 175,
+      "conditional": {
+        "n": 50,
+        "plan": 45,
+        "strict": 45
+      },
+      "errors": {
+        "ok": 45,
+        "second": 2,
+        "extra": 2,
+        "stop": 1
+      },
+      "parallel": {
+        "n": 50,
+        "plan": 48,
+        "strict": 37
+      },
+      "bytes": 1834426208,
+      "seconds": 36.115711577935144,
+      "j_per_request": 69.04895499999999
+    }
+  },
+  "holdout": {
+    "06-E0-q4": {
+      "total": 300,
+      "strict": 122,
+      "conditional": {
+        "n": 200,
+        "plan": 84,
+        "strict": 71
+      },
+      "errors": {
+        "first": 90,
+        "stop": 20,
+        "ok": 71,
+        "final": 13,
+        "extra": 3,
+        "second": 3
+      },
+      "pairs": {
+        "plan_ok": 29,
+        "e2e_strict_ok": 18
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 57,
+        "strict": 51
+      },
+      "bytes": 396704608,
+      "seconds": 40.830857516033575,
+      "j_per_request": 39.86777
+    },
+    "06-E3-bf16": {
+      "total": 300,
+      "strict": 174,
+      "conditional": {
+        "n": 200,
+        "plan": 114,
+        "strict": 112
+      },
+      "errors": {
+        "first": 74,
+        "stop": 5,
+        "second": 6,
+        "ok": 112,
+        "final": 2,
+        "extra": 1
+      },
+      "pairs": {
+        "plan_ok": 51,
+        "e2e_strict_ok": 50
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 67,
+        "strict": 62
+      },
+      "bytes": 1198182240,
+      "seconds": 47.70201902999543,
+      "j_per_request": 67.37439333333333
+    },
+    "06-E3-q4": {
+      "total": 300,
+      "strict": 149,
+      "conditional": {
+        "n": 200,
+        "plan": 112,
+        "strict": 94
+      },
+      "errors": {
+        "first": 58,
+        "stop": 4,
+        "second": 19,
+        "ok": 94,
+        "final": 18,
+        "extra": 7
+      },
+      "pairs": {
+        "plan_ok": 45,
+        "e2e_strict_ok": 30
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 67,
+        "strict": 55
+      },
+      "bytes": 396704608,
+      "seconds": 40.75502189598046,
+      "j_per_request": 39.79086
+    },
+    "06-E3-q8": {
+      "total": 300,
+      "strict": 168,
+      "conditional": {
+        "n": 200,
+        "plan": 114,
+        "strict": 112
+      },
+      "errors": {
+        "first": 74,
+        "stop": 5,
+        "second": 6,
+        "ok": 112,
+        "final": 2,
+        "extra": 1
+      },
+      "pairs": {
+        "plan_ok": 51,
+        "e2e_strict_ok": 49
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 65,
+        "strict": 56
+      },
+      "bytes": 639446880,
+      "seconds": 41.77669666497968,
+      "j_per_request": 40.92218333333334
+    },
+    "17-E0-bf16": {
+      "total": 300,
+      "strict": 192,
+      "conditional": {
+        "n": 200,
+        "plan": 106,
+        "strict": 104
+      },
+      "errors": {
+        "second": 7,
+        "ok": 104,
+        "stop": 16,
+        "rush": 32,
+        "extra": 5,
+        "first": 34,
+        "final": 2
+      },
+      "pairs": {
+        "plan_ok": 42,
+        "e2e_strict_ok": 41
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 92,
+        "strict": 88
+      },
+      "bytes": 3447349088,
+      "seconds": 97.9149523639353,
+      "j_per_request": 146.80591333333334
+    },
+    "17-E0-q4": {
+      "total": 300,
+      "strict": 154,
+      "conditional": {
+        "n": 200,
+        "plan": 81,
+        "strict": 70
+      },
+      "errors": {
+        "stop": 56,
+        "ok": 70,
+        "rush": 26,
+        "final": 11,
+        "first": 34,
+        "second": 3
+      },
+      "pairs": {
+        "plan_ok": 11,
+        "e2e_strict_ok": 11
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 95,
+        "strict": 84
+      },
+      "bytes": 1107408736,
+      "seconds": 54.07601294305641,
+      "j_per_request": 80.65846
+    },
+    "17-E3-bf16": {
+      "total": 300,
+      "strict": 254,
+      "conditional": {
+        "n": 200,
+        "plan": 172,
+        "strict": 170
+      },
+      "errors": {
+        "ok": 170,
+        "second": 5,
+        "extra": 9,
+        "first": 14,
+        "final": 2
+      },
+      "pairs": {
+        "plan_ok": 79,
+        "e2e_strict_ok": 78
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 90,
+        "strict": 84
+      },
+      "bytes": 3447349088,
+      "seconds": 92.61477271898184,
+      "j_per_request": 138.61009
+    },
+    "17-E3-q4": {
+      "total": 300,
+      "strict": 218,
+      "conditional": {
+        "n": 200,
+        "plan": 144,
+        "strict": 144
+      },
+      "errors": {
+        "ok": 144,
+        "stop": 30,
+        "second": 8,
+        "first": 18
+      },
+      "pairs": {
+        "plan_ok": 53,
+        "e2e_strict_ok": 53
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 85,
+        "strict": 74
+      },
+      "bytes": 1107408736,
+      "seconds": 50.857430216972716,
+      "j_per_request": 75.83364666666667
+    },
+    "17-E3-q8": {
+      "total": 300,
+      "strict": 252,
+      "conditional": {
+        "n": 200,
+        "plan": 171,
+        "strict": 169
+      },
+      "errors": {
+        "ok": 169,
+        "second": 6,
+        "extra": 9,
+        "first": 14,
+        "final": 2
+      },
+      "pairs": {
+        "plan_ok": 78,
+        "e2e_strict_ok": 77
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 90,
+        "strict": 83
+      },
+      "bytes": 1834426208,
+      "seconds": 67.49901243601926,
+      "j_per_request": 91.40259999999999
+    }
+  },
+  "select17": true
+}

@@ -1289,3 +1289,20 @@ def test_decision_loss_matches_dense_reference():
     torch.testing.assert_close(loss, (dense * batch["loss_weights"][:, 1:]).sum() / 6)
     loss.backward()
     assert not logits.grad[1, :2].any()
+
+
+def test_branch_weights_respect_decision_boundaries():
+    from decision_loss import weights
+
+    call = '<tool_call>\n{"name":"a","arguments":{}}\n</tool_call>'
+    end = '<|im_end|>'
+    text = call + '\n' + call + end
+    pos = len(call)
+    offsets = [(0, 11), (pos, pos + 1), (pos + 1, pos + 12),
+               (len(text) - len(end), len(text))]
+    assert weights(text, offsets, kind='parallel', first=True) == [1.5, 3, 3, 1]
+    assert weights(text, offsets) == [1.5, 1, 1.5, 1]
+    assert weights(call + end, [(pos, pos + len(end))], kind='conditional', first=True) == [3]
+    for response in (call, '{"status":"healthy"}'):
+        assert weights(response, [(0, 2)], kind='conditional', after_first=True) == [3]
+        assert weights(response, [(0, 2)], kind='conditional') == weights(response, [(0, 2)])

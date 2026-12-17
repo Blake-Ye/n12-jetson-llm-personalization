@@ -123,6 +123,9 @@ def main():
     cache.add_argument("--cache", action="store_true")
     cache.add_argument("--within", action="store_true", help="Reuse only after the first turn of each task")
     p.add_argument("--cache-pilot", action="store_true", help="Balanced validation subset and common warmup")
+    p.add_argument("--warm-val", action="store_true", help="Prime the slot on validation case 4 before test")
+    p.add_argument("--paced", action="store_true", help="Cool between blocks without clearing prefix cache")
+    p.add_argument("--output", type=Path, help="New directory for this run")
     p.add_argument("--model", type=Path, default=ROOT/"models/Qwen3-1.7B-Q4_K_M.gguf")
     args = p.parse_args()
     if args.per_type < 0:
@@ -151,9 +154,18 @@ def main():
     template = renderer()
     read = power_reader()
     read()
-    out = ROOT/"outputs"/f"{args.profile}-{args.split}-{time.time_ns()}"
+    if args.warm_val:
+        if args.split != "test" or not args.cache:
+            p.error("--warm-val requires --split test --cache")
+        val = (folder/"val.jsonl").read_bytes()
+        if hashlib.sha256(val).hexdigest() != json.loads((folder/"manifest.json").read_text())["sha256"]["val"]:
+            raise ValueError("Validation hash mismatch")
+        warm = json.loads(val.splitlines()[4])
+        run_case(warm, 4, system, template, argparse.Namespace(port=args.port, cache=False))
+    out = args.output or ROOT/"outputs"/f"{args.profile}-{args.split}-{time.time_ns()}"
     out.mkdir()
-    (out/"metadata.json").write_text(json.dumps(dict(vars(args), model_sha256=model_sha,
+    pause_s = 5 if args.paced else 0
+    (out/"metadata.json").write_text(json.dumps(dict(vars(args), model_sha256=model_sha, pause_s=pause_s,
         data_sha256=digest, system_sha256=hashlib.sha256(system.encode()).hexdigest(),
         build=props.get("build_info"), rail="VDD_IN", sample_period_s=0.1), default=str))
     if args.cache_pilot:
@@ -174,6 +186,17 @@ def main():
             elif args.per_type and counts.get(kind, 0) >= args.per_type:
                 continue
             counts[kind] = counts.get(kind, 0) + 1
+            if args.paced:
+                from guard import snapshot
+                if rows and (len(rows) == 5 or len(rows) % 25 == 0):
+                    time.sleep(pause_s)
+                if snapshot()["tj"] >= 62:
+                    for _ in range(60):
+                        time.sleep(5)
+                        if snapshot()["tj"] < 56:
+                            break
+                    else:
+                        raise RuntimeError("Cooldown timeout")
             rec = measured(read, lambda: run_case(row, idx, system, template, args))
             rows.append(rec)
             print(json.dumps(rec), file=log, flush=True)

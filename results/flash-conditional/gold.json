@@ -1,0 +1,4902 @@
+[
+ {
+  "split": "test",
+  "case_id": "test-3-1-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-5-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-6-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-6-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-25-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-7-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-6-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-3-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-0-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-9",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-0-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-0",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-29-1-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-23",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-9",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-20",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-29",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-2-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-0-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-7-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-35-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-16",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-13-2-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-3-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-31-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-5-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-1-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-28",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-6-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-10-0-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-0-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-15",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-2-below",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-4-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-10",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-29",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-2-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-2-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-5",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-22",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-6-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-10-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-7-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-2-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-2-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-29",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-5-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-20-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-2",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-6-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-24",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-3-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-26",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-5-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-3-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-11-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-13-2-above",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-2-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-14",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-7-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-16-2-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-40-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-3",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-10",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-4-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-11-2-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-15-2-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-9",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-4-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-22-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-5-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-20-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-4-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-24",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-7-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-0-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-23",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-0-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-7-below",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-4-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-6",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-19",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-1-below",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-13",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-4-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-23",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-27",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-7-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-1-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-39-0-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-21-1-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-2",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-1-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-4-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-2-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-6",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-35-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-2-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-3-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-6-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-31-1-above",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-3-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-29-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-14-2-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-33-1-above",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-9-2-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-35-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-2-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-7",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-19",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-5-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-1-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-5-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-15",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-5-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-7-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-26",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-10-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-3",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-4-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-0-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-9-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-2-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-8",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-2-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-0-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-10",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-2-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-1-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-27-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-7-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-5-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-0-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-7-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-5-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-10",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-6-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-1-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-17-2-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-0-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-0-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-3-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-40-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-3-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-3-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-8-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-4-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-0-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-9-1-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-1-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-18-0-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-5-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-25-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-24-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-14",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-5",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-26-2-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-1-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-3-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-1-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-8",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-4-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-12",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-11-0-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-19-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-3-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-13-0-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-18",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-4-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-15-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-8",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-3-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-1-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-37-0-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-18-2-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-19-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-7-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-8-1-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-31-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-1",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-4-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-6-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-21",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-11",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-4-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-7-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-6-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-3-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-0-below",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-7-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-5-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-1-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-29-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-39-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-30-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-20",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-34-0-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-37-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-18",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-15",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-6-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-5-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-27",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-6-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-0-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-12-2-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-4-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-3-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-4-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-3-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-4-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-2",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-3-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-7-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-24-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-2-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-0-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-3",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-23",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-26",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-15",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-7-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-28",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-11-1-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-17",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-24",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-12-1-above",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-27-2-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-5-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-33-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-1-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-34-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-7-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-0-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-2-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-4-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-36-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-27-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-7",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-0-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-5-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-1-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-9-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-0",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-16",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-7-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-5-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-7-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-32-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-14-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-18-2-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-22",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-6-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-6-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-5-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-2-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-0-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-0-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-1-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-5-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-22",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-18",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-4-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-19",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-3-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-4-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-26-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-5-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-3-below",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-33-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-4-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-18-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-2-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-28",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-4-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-21",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-0",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-6-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-19-2-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-4-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-5",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-6-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-7",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-34-1-above",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-0-second_failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-16-0-above",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-22-0-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-30-1-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-0-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-9",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-3-7-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-4",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-17",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-11",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-23-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-6-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-7-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-2",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-5-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-3-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-2-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-4-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-20",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-1-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-7-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-23-2-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-15",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-21",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-7-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-21",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-1-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-4",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-38-1-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-28-2-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-7-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-6-1-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-1-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-0",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-6",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-4-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-6-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-2-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-32-0-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-3-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-12-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-6-below",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-6-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-22",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-6-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-1-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-4-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-1-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-3-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-2-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-24-1-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-6-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-16-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-4-above",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-14",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-46-2-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-1-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-38-0-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-6-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-11",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-2-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-4-equal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-0-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-17-2-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-6-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-2-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-1-2-above",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-12",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-40-0-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-7-2-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-1-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-3-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-1",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-2-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-20",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-13",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-4-3-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-20-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-7-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-27",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-19",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-1-26",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-0-equal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-15-1-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-8-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-3",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-11",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-1-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-7-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-44-5-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-22-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-7-1-below",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-4-23",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-1-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-36-1-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-5-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-1",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-3-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-0-22",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-45-5-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-4-normal",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-28-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-2-28",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-0-4-fault",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-no-3-17",
+  "kind": "no_tool",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-42-2-normal",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-6-1-equal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-1-fault",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-14-2-above",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-2-6-below",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-23-1-failed",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-17-0-fault",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-5-7-failed",
+  "kind": "single",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-43-6-below",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-21-2-normal",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "test",
+  "case_id": "test-41-2-failed",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-70-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-52-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-22-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-73",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-97-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-90-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-72-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-75-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-2",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-27",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-65",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-80-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-28",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-63",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-33-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-0-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-61",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-95",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-87",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-36-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-17-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-74-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-68-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-71",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-97",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-43-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-83-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-58-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-57-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-13-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-89-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-15-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-9-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-81-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-8-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-23-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-76",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-67-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-62",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-53-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-8",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-56-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-32-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-24-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-5-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-89-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-79-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-6-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-68-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-75-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-91",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-97-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-56-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-26",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-58-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-82-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-34",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-43",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-37",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-65-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-9-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-57",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-29-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-96",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-29",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-16-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-21",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-1",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-41-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-96-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-49",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-30",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-69-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-99-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-82-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-62-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-60-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-23",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-19",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-35-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-63-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-32-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-35",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-66-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-91-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-84",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-83-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-25",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-19-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-24",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-15",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-60",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-1-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-14",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-54",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-40-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-46",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-6",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-5-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-33",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-53-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-42-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-94-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-34-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-31",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-96-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-93-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-26-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-51-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-55",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-93",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-48-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-74-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-37-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-14-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-93-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-84-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-28-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-89",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-45",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-75",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-0",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-98",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-53",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-12-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-91-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-52",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-74",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-82",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-59-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-83",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-44",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-73-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-7",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-52-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-78",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-50",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-88-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-46-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-60-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-69-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-70-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-61-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-61-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-1-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-66",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-41-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-85-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-42",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-4",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-64-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-88",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-39-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-47-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-10-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-16",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-49-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-59",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-51",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-30-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-24-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-84-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-62-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-90",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-3",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-54-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-20",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-38-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-86-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-80",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-94",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-21-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-33-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-87-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-95-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-66-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-25-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-39",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-17",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-5",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-99",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-12-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-95-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-77-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-38-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-31-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-80-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-9",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-48",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-38",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-85",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-34-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-22-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-3-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-71-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-21-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-79-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-77-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-51-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-13",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-11",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-2-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-13-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-46-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-7-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-23-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-25-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-99-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-42-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-92-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-47-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-4-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-67-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-67",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-78-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-81",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-98-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-26-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-68",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-44-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-86",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-36-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-94-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-12",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-50-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-19-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-45-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-86-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-47",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-15-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-88-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-32",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-27-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-39-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-58",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-64-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-11-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-37-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-54-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-41",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-71-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-69",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-44-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-2-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-55-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-27-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-85-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-20-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-48-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-76-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-28-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-8-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-10",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-36",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-87-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-14-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-40-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-45-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-92",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-65-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-90-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-79",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-98-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-3-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-56",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-4-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-35-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-43-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-22",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-17-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-50-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-29-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-6-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-0-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-10-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-18-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-55-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-31-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-18-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-72",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-78-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-73-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-11-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-16-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-92-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-7-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-18",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-30-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-57-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-70",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-63-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-77",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-72-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-20-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-40",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "control-64",
+  "kind": "parallel",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-49-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-81-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-76-1",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ },
+ {
+  "split": "holdout",
+  "case_id": "novel-59-0",
+  "kind": "conditional",
+  "plan": true,
+  "strict": true
+ }
+]

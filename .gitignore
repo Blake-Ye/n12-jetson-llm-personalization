@@ -30,3 +30,13 @@ results/*/logs/trainer_log_history.json
 !results/n12-v6-groundLT1uKE3h/
 
 !results/n12-v7-06bmlHU0hrz/
+!results/n12-weighted-17b8nkWam7F/
+!results/n12-weighted-4bB6mqWuig/
+!results/orin-weighted-v6/
+!results/frigg-imatrix-06/
+!results/n12-comparison/
+!results/conditional-F95MKzQx/
+!results/follow-80G4wjLA/
+
+results/follow-80G4wjLA/orin/*.sh
+!results/flash-conditional/

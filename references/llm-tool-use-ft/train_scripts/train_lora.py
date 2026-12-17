@@ -190,9 +190,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument("--idle-baseline-s", type=float, default=10.0)
     parser.add_argument("--decision-weighting", action="store_true")
+    parser.add_argument("--branch-weighting", action="store_true")
     parser.add_argument("--eval-steps", type=int)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
+    if args.branch_weighting and not args.decision_weighting:
+        parser.error("--branch-weighting requires --decision-weighting")
     if not (0.0 <= args.warmup_ratio < 1.0):
         parser.error(
             f"--warmup-ratio must satisfy 0.0 <= warmup_ratio < 1.0, got {args.warmup_ratio}"
@@ -205,6 +208,7 @@ def _load_rendered_split(
     tokenizer: Any,
     max_length: int = 3072,
     weighted: bool = False,
+    roles: list[str] | None = None,
 ) -> tuple[list[dict[str, list[int]]], dict[str, Any]]:
     """Expand multi-turn traces into wire-faithful per-assistant-turn examples with strict -100 prompt masking.
 
@@ -236,6 +240,7 @@ def _load_rendered_split(
             continue
         num_conversations += 1
         item = json.loads(line)
+        kind = roles[num_conversations - 1] if roles else None
         messages = item["messages"]
         tools = item["tools"]
         _validate_tools_schema(tools, context=f"{path.name} conv={num_conversations}")
@@ -313,7 +318,10 @@ def _load_rendered_split(
                 n = len(prompt_ids)
                 if encoded["input_ids"][:len(full_ids)-n] != full_ids[n:]:
                     raise ValueError("Target token alignment failed")
-                row["loss_weights"] = ([0.0] * n + weights(target, encoded["offset_mapping"]))[:len(full_ids)]
+                previous = sum(m["role"] == "assistant" for m in messages[:idx])
+                w = weights(target, encoded["offset_mapping"], kind=kind,
+                            first=previous == 0, after_first=previous == 1)
+                row["loss_weights"] = ([0.0] * n + w)[:len(full_ids)]
             rows.append(row)
             total_tokens += len(full_ids)
             supervised_tokens += sup_count
@@ -339,6 +347,14 @@ def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
 
     manifest = json.loads((args.data_dir / "manifest.json").read_text())
+    roles = None
+    if args.branch_weighting:
+        raw = (args.data_dir / "roles.jsonl").read_bytes()
+        if hashlib.sha256(raw).hexdigest() != manifest["sha256"]["roles"]:
+            raise ValueError("roles digest mismatch")
+        roles = [json.loads(line)["kind"] for line in raw.splitlines()]
+        if len(roles) != len((args.data_dir/"train.jsonl").read_text().splitlines()):
+            raise ValueError("Misaligned training labels")
     for split in ("train", "val"):
         if (
             hashlib.sha256((args.data_dir / f"{split}.jsonl").read_bytes()).hexdigest()
@@ -423,6 +439,11 @@ def main(argv: list[str] | None = None) -> int:
                 metrics["eval_agent_score"] = sum(by_type.values()) / len(by_type)
                 metrics["eval_plan_accuracy"] = scores["plan_accuracy"]
                 metrics["eval_strict_success"] = scores["e2e_strict_accuracy"]
+                for kind in ("parallel", "conditional"):
+                    subset = [r for r in results if r["query_type"] == kind]
+                    if subset:
+                        for flag in ("plan_ok", "e2e_strict_ok"):
+                            metrics[f"eval_{kind}_{flag}"] = sum(r[flag] for r in subset) / len(subset)
                 self.log({k: v for k, v in metrics.items() if k.startswith("eval_")})
                 monitor.set_phase("checkpoint_save")
                 return metrics
@@ -443,7 +464,8 @@ def main(argv: list[str] | None = None) -> int:
 
         monitor.set_phase("prepare_data")
         train_rows, train_data_stats = _load_rendered_split(
-            args.data_dir / "train.jsonl", tokenizer, max_length=args.max_length, weighted=args.decision_weighting
+            args.data_dir / "train.jsonl", tokenizer, max_length=args.max_length, weighted=args.decision_weighting,
+            roles=roles,
         )
         val_rows, val_data_stats = _load_rendered_split(
             args.data_dir / "val.jsonl", tokenizer, max_length=args.max_length, weighted=args.decision_weighting
@@ -567,6 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         "idle_baseline": idle_baseline,
         "hyperparams": {
             "decision_weighting": args.decision_weighting,
+            **({"branch_weighting": True} if args.branch_weighting else {}),
             "eval_steps": args.eval_steps,
             "epochs": args.epochs,
             "lr": args.lr,

@@ -1,0 +1,36 @@
+{
+  "model": "../orin-q4-v6/Qwen3-1.7B-lora-Q4_K_M.gguf",
+  "bytes": 1107408736,
+  "gpu_mj": [
+    15649090256,
+    15662359086
+  ],
+  "seconds": 29.71687985106837,
+  "j_per_request": 66.34415,
+  "metrics": {
+    "count": 200,
+    "format_accuracy": 1.0,
+    "tool_precision": 0.9835,
+    "tool_recall": 0.952,
+    "tool_f1": 0.9675,
+    "diagnosis_accuracy": 0.955,
+    "diagnosis_macro_f1": 0.9495,
+    "pass_rate": 0.79,
+    "avg_tool_calls": 1.21,
+    "avg_llm_turns": 1.8,
+    "avg_input_tokens": 1792.1,
+    "avg_output_tokens": 83.7,
+    "avg_latency_ms": 147.75,
+    "tool_set_accuracy": 0.92,
+    "call_multiset_accuracy": 0.915,
+    "plan_accuracy": 0.895,
+    "batch_match_accuracy": 0.895,
+    "e2e_strict_accuracy": 0.79,
+    "evidence_accuracy": 1.0,
+    "action_accuracy": 0.955,
+    "summary_accuracy": 0.9,
+    "rule_diagnosis_agreement": 0.98,
+    "ast_accuracy": 0.9267,
+    "irrelevance_accuracy": 1.0
+  }
+}

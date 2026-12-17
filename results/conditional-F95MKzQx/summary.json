@@ -1,0 +1,499 @@
+{
+  "probe17": {
+    "hf": {
+      "total": 400,
+      "strict": 344,
+      "conditional": {
+        "n": 100,
+        "plan": 78,
+        "strict": 73
+      },
+      "errors": {
+        "ok": 73,
+        "rush": 6,
+        "first": 12,
+        "extra": 1,
+        "final": 5,
+        "stop": 3
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 98,
+        "strict": 83
+      }
+    },
+    "bf16": {
+      "total": 400,
+      "strict": 341,
+      "conditional": {
+        "n": 100,
+        "plan": 77,
+        "strict": 72
+      },
+      "errors": {
+        "ok": 72,
+        "rush": 6,
+        "first": 12,
+        "extra": 2,
+        "final": 5,
+        "stop": 3
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 99,
+        "strict": 81
+      }
+    },
+    "q4": {
+      "total": 400,
+      "strict": 321,
+      "conditional": {
+        "n": 100,
+        "plan": 59,
+        "strict": 54
+      },
+      "errors": {
+        "ok": 54,
+        "rush": 9,
+        "extra": 2,
+        "stop": 21,
+        "first": 9,
+        "final": 5
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 99,
+        "strict": 79
+      }
+    },
+    "orin": {
+      "total": 400,
+      "strict": 324,
+      "conditional": {
+        "n": 100,
+        "plan": 60,
+        "strict": 54
+      },
+      "errors": {
+        "ok": 54,
+        "rush": 9,
+        "extra": 2,
+        "final": 6,
+        "stop": 19,
+        "first": 10
+      },
+      "parallel": {
+        "n": 100,
+        "plan": 99,
+        "strict": 80
+      }
+    },
+    "forced": {
+      "follow_n": 50,
+      "flips": {
+        "<tool_call> -> <tool_call>": 29,
+        "<tool_call> -> {\"": 18,
+        "{\" -> {\"": 3
+      },
+      "median_margin": [
+        4.13969149813056,
+        0.41259485483169556
+      ],
+      "false_continue": [
+        2,
+        2
+      ]
+    }
+  },
+  "ablation": {
+    "val-q4": {
+      "E0": {
+        "total": 200,
+        "strict": 154,
+        "conditional": {
+          "n": 50,
+          "plan": 35,
+          "strict": 33
+        },
+        "errors": {
+          "ok": 33,
+          "extra": 5,
+          "second": 6,
+          "stop": 3,
+          "final": 2,
+          "first": 1
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 39,
+          "strict": 32
+        }
+      },
+      "E1": {
+        "total": 200,
+        "strict": 142,
+        "conditional": {
+          "n": 50,
+          "plan": 26,
+          "strict": 24
+        },
+        "errors": {
+          "extra": 16,
+          "final": 2,
+          "second": 5,
+          "ok": 24,
+          "rush": 2,
+          "first": 1
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 39,
+          "strict": 29
+        }
+      },
+      "E2": {
+        "total": 200,
+        "strict": 136,
+        "conditional": {
+          "n": 50,
+          "plan": 33,
+          "strict": 30
+        },
+        "errors": {
+          "ok": 30,
+          "extra": 6,
+          "rush": 6,
+          "final": 3,
+          "none": 2,
+          "second": 2,
+          "stop": 1
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 30,
+          "strict": 21
+        }
+      },
+      "E3": {
+        "total": 200,
+        "strict": 162,
+        "conditional": {
+          "n": 50,
+          "plan": 38,
+          "strict": 37
+        },
+        "errors": {
+          "ok": 37,
+          "second": 4,
+          "first": 3,
+          "final": 1,
+          "extra": 3,
+          "stop": 2
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 44,
+          "strict": 33
+        }
+      }
+    },
+    "val-bf16": {
+      "E0": {
+        "total": 200,
+        "strict": 163,
+        "conditional": {
+          "n": 50,
+          "plan": 43,
+          "strict": 41
+        },
+        "errors": {
+          "ok": 41,
+          "final": 2,
+          "extra": 3,
+          "stop": 2,
+          "second": 1,
+          "first": 1
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 40,
+          "strict": 31
+        }
+      },
+      "E1": {
+        "total": 200,
+        "strict": 166,
+        "conditional": {
+          "n": 50,
+          "plan": 40,
+          "strict": 37
+        },
+        "errors": {
+          "ok": 37,
+          "extra": 8,
+          "final": 3,
+          "stop": 2
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 48,
+          "strict": 39
+        }
+      },
+      "E2": {
+        "total": 200,
+        "strict": 170,
+        "conditional": {
+          "n": 50,
+          "plan": 44,
+          "strict": 43
+        },
+        "errors": {
+          "ok": 43,
+          "second": 3,
+          "first": 1,
+          "final": 1,
+          "extra": 1,
+          "stop": 1
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 40,
+          "strict": 34
+        }
+      },
+      "E3": {
+        "total": 200,
+        "strict": 176,
+        "conditional": {
+          "n": 50,
+          "plan": 45,
+          "strict": 43
+        },
+        "errors": {
+          "ok": 43,
+          "final": 2,
+          "stop": 4,
+          "first": 1
+        },
+        "parallel": {
+          "n": 50,
+          "plan": 45,
+          "strict": 40
+        }
+      }
+    },
+    "holdout-q4": {
+      "E0": {
+        "total": 300,
+        "strict": 122,
+        "conditional": {
+          "n": 200,
+          "plan": 84,
+          "strict": 71
+        },
+        "errors": {
+          "first": 90,
+          "stop": 20,
+          "ok": 71,
+          "final": 13,
+          "extra": 3,
+          "second": 3
+        },
+        "pairs": {
+          "plan_ok": 29,
+          "e2e_strict_ok": 18
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 57,
+          "strict": 51
+        }
+      },
+      "E1": {
+        "total": 300,
+        "strict": 98,
+        "conditional": {
+          "n": 200,
+          "plan": 71,
+          "strict": 69
+        },
+        "errors": {
+          "first": 66,
+          "second": 16,
+          "ok": 69,
+          "extra": 37,
+          "rush": 10,
+          "final": 2
+        },
+        "pairs": {
+          "plan_ok": 23,
+          "e2e_strict_ok": 23
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 39,
+          "strict": 29
+        }
+      },
+      "E2": {
+        "total": 300,
+        "strict": 122,
+        "conditional": {
+          "n": 200,
+          "plan": 83,
+          "strict": 80
+        },
+        "errors": {
+          "first": 100,
+          "stop": 6,
+          "ok": 80,
+          "second": 10,
+          "final": 3,
+          "extra": 1
+        },
+        "pairs": {
+          "plan_ok": 33,
+          "e2e_strict_ok": 31
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 47,
+          "strict": 42
+        }
+      },
+      "E3": {
+        "total": 300,
+        "strict": 149,
+        "conditional": {
+          "n": 200,
+          "plan": 112,
+          "strict": 94
+        },
+        "errors": {
+          "first": 58,
+          "stop": 4,
+          "second": 19,
+          "ok": 94,
+          "final": 18,
+          "extra": 7
+        },
+        "pairs": {
+          "plan_ok": 45,
+          "e2e_strict_ok": 30
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 67,
+          "strict": 55
+        }
+      }
+    },
+    "holdout-bf16": {
+      "E0": {
+        "total": 300,
+        "strict": 131,
+        "conditional": {
+          "n": 200,
+          "plan": 67,
+          "strict": 64
+        },
+        "errors": {
+          "first": 116,
+          "stop": 11,
+          "ok": 64,
+          "final": 3,
+          "second": 5,
+          "extra": 1
+        },
+        "pairs": {
+          "plan_ok": 26,
+          "e2e_strict_ok": 24
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 71,
+          "strict": 67
+        }
+      },
+      "E1": {
+        "total": 300,
+        "strict": 151,
+        "conditional": {
+          "n": 200,
+          "plan": 97,
+          "strict": 94
+        },
+        "errors": {
+          "ok": 94,
+          "second": 13,
+          "extra": 37,
+          "stop": 5,
+          "first": 48,
+          "final": 3
+        },
+        "pairs": {
+          "plan_ok": 32,
+          "e2e_strict_ok": 32
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 68,
+          "strict": 57
+        }
+      },
+      "E2": {
+        "total": 300,
+        "strict": 141,
+        "conditional": {
+          "n": 200,
+          "plan": 76,
+          "strict": 74
+        },
+        "errors": {
+          "first": 102,
+          "stop": 12,
+          "ok": 74,
+          "second": 10,
+          "final": 2
+        },
+        "pairs": {
+          "plan_ok": 27,
+          "e2e_strict_ok": 25
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 73,
+          "strict": 67
+        }
+      },
+      "E3": {
+        "total": 300,
+        "strict": 174,
+        "conditional": {
+          "n": 200,
+          "plan": 114,
+          "strict": 112
+        },
+        "errors": {
+          "first": 74,
+          "stop": 5,
+          "second": 6,
+          "ok": 112,
+          "final": 2,
+          "extra": 1
+        },
+        "pairs": {
+          "plan_ok": 51,
+          "e2e_strict_ok": 50
+        },
+        "parallel": {
+          "n": 100,
+          "plan": 67,
+          "strict": 62
+        }
+      }
+    },
+    "transfer": false
+  }
+}

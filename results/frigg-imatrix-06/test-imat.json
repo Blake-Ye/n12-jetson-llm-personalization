@@ -1,0 +1,36 @@
+{
+  "model": "Qwen3-0.6B-lora-imat-Q4_K_M.gguf",
+  "bytes": 396704800,
+  "gpu_mj": [
+    13166303369,
+    13177819509
+  ],
+  "seconds": 43.465474422089756,
+  "j_per_request": 28.79035,
+  "metrics": {
+    "count": 400,
+    "format_accuracy": 1.0,
+    "tool_precision": 0.9498,
+    "tool_recall": 0.908,
+    "tool_f1": 0.9284,
+    "diagnosis_accuracy": 0.8825,
+    "diagnosis_macro_f1": 0.8571,
+    "pass_rate": 0.7325,
+    "avg_tool_calls": 1.2,
+    "avg_llm_turns": 1.78,
+    "avg_input_tokens": 1768.4,
+    "avg_output_tokens": 83.6,
+    "avg_latency_ms": 108.05,
+    "tool_set_accuracy": 0.86,
+    "call_multiset_accuracy": 0.8375,
+    "plan_accuracy": 0.8275,
+    "batch_match_accuracy": 0.8275,
+    "e2e_strict_accuracy": 0.7325,
+    "evidence_accuracy": 0.995,
+    "action_accuracy": 0.8825,
+    "summary_accuracy": 0.8975,
+    "rule_diagnosis_agreement": 0.9267,
+    "ast_accuracy": 0.8267,
+    "irrelevance_accuracy": 1.0
+  }
+}

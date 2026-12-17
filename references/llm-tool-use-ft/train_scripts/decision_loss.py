@@ -5,9 +5,19 @@ import re
 FIELDS = re.compile(r'"(?:name|arguments|status|action_code)"\s*:\s*("(?:[^"\\]|\\.)*"|\{[^{}]*\})')
 
 
-def weights(text, offsets):
+def weights(text, offsets, *, kind=None, first=False, after_first=False):
     spans = [(m.start(), m.end(), 1.5) for m in re.finditer(r"</?tool_call>", text)]
     spans.extend((*m.span(1), 2.0) for m in FIELDS.finditer(text))
+    if kind == "conditional" and first:
+        # Choose the prerequisite, then yield to the executor.
+        spans.extend((*m.span(1), 3.0) for m in FIELDS.finditer(text))
+        spans.extend((m.start(), m.end(), 3.0) for m in re.finditer(r"<\|im_end\|>", text))
+    if kind == "conditional" and after_first:
+        # First generated token distinguishes the final JSON from another call.
+        spans.append((0, 1, 3.0))
+    if kind == "parallel" and first:
+        # The newline before the next call is the first divergence from EOS.
+        spans.extend((m.start(), m.end(), 3.0) for m in re.finditer(r"(?<=</tool_call>)\s*<tool_call>", text))
     return [max((w for a, b, w in spans if i < b and j > a), default=1.0)
             for i, j in offsets]
 

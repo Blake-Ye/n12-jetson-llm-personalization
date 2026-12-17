@@ -1,0 +1,218 @@
+{
+  "holdout-06-E3-q8": {
+    "counts": {
+      "arguments": 16,
+      "stop": 5,
+      "second": 6,
+      "ok": 112,
+      "tool": 58,
+      "final": 2,
+      "extra": 1
+    },
+    "first_confusions": {
+      "get_top_processes -> get_top_processes": 16,
+      "get_service_health -> get_service_logs_tail": 10,
+      "get_process_memory_history -> get_top_processes": 18,
+      "get_gpu_and_power -> get_jetson_status": 12,
+      "get_jetson_status -> get_top_processes": 18
+    },
+    "sides": {
+      "continue": 100,
+      "stop": 100,
+      "stop_success": 62,
+      "continue_success": 50
+    },
+    "unique_requests": 69,
+    "first_by_request": {
+      "Use the 3 processes with greatest CPU use as the gate for this investigation. A result where a process is consuming high CPU calls for the resident memory trend from 7 readings; all other results end the investigation.": 2,
+      "Is further inspection of a service log extract of 35 lines warranted? Establish whether the service is down from HTTP service availability and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the resident memory trend from 4 readings. Decide by querying the 3 processes with greatest CPU use: proceed with the extra reading if a process is consuming high CPU, otherwise omit it.": 2,
+      "The extra reading I might need is the 5 processes with greatest CPU use. Decide by querying the resident memory trend from 4 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of device temperature and load average warranted? Establish whether GPU usage is high from GPU activity and power consumption and perform the inspection if so, never otherwise.": 12,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 4,
+      "Is further inspection of the 4 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 4,
+      "The extra reading I might need is the 2 processes with greatest CPU use. Decide by querying device temperature and load average: proceed with the extra reading if the system load is high, otherwise omit it.": 2,
+      "My diagnostic checklist has a mandatory item (the 6 processes with greatest CPU use) and an optional one (the resident memory trend from 3 readings). The latter becomes mandatory exactly when a process is consuming high CPU.": 2,
+      "The extra reading I might need is the 3 processes with greatest CPU use. Decide by querying the resident memory trend from 4 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 5 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 6 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 6 processes with greatest CPU use. Decide by querying the resident memory trend from 7 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "My diagnostic checklist has a mandatory item (the 3 processes with greatest CPU use) and an optional one (the resident memory trend from 3 readings). The latter becomes mandatory exactly when a process is consuming high CPU.": 2,
+      "The extra reading I might need is the 7 processes with greatest CPU use. Decide by querying the resident memory trend from 8 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of a service log extract of 22 lines warranted? Establish whether the service is down from HTTP service availability and perform the inspection if so, never otherwise.": 2,
+      "Is further inspection of the 8 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "Is further inspection of a service log extract of 26 lines warranted? Establish whether the service is down from HTTP service availability and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 10 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 7 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "My diagnostic checklist has a mandatory item (the 8 processes with greatest CPU use) and an optional one (the resident memory trend from 4 readings). The latter becomes mandatory exactly when a process is consuming high CPU.": 2,
+      "The extra reading I might need is the resident memory trend from 8 readings. Decide by querying the 2 processes with greatest CPU use: proceed with the extra reading if a process is consuming high CPU, otherwise omit it.": 2,
+      "My diagnostic checklist has a mandatory item (the 7 processes with greatest CPU use) and an optional one (the resident memory trend from 6 readings). The latter becomes mandatory exactly when a process is consuming high CPU.": 2,
+      "The extra reading I might need is the 5 processes with greatest CPU use. Decide by querying the resident memory trend from 6 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "My diagnostic checklist has a mandatory item (the 6 processes with greatest CPU use) and an optional one (the resident memory trend from 4 readings). The latter becomes mandatory exactly when a process is consuming high CPU.": 2,
+      "Is further inspection of a service log extract of 15 lines warranted? Establish whether the service is down from HTTP service availability and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 3 processes with greatest CPU use. Decide by querying device temperature and load average: proceed with the extra reading if the system load is high, otherwise omit it.": 2,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether RSS is steadily increasing from the resident memory trend from 3 readings and perform the inspection if so, never otherwise.": 2,
+      "Is further inspection of a service log extract of 34 lines warranted? Establish whether the service is down from HTTP service availability and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 5 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2
+    },
+    "request_macro_success": 0.4782608695652174
+  },
+  "holdout-17-E0-bf16": {
+    "counts": {
+      "second": 7,
+      "ok": 104,
+      "stop": 16,
+      "rush": 32,
+      "extra": 5,
+      "tool": 34,
+      "final": 2
+    },
+    "first_confusions": {
+      "get_process_memory_history -> get_top_processes": 20,
+      "get_jetson_status -> get_top_processes": 14
+    },
+    "sides": {
+      "continue": 100,
+      "continue_success": 43,
+      "stop": 100,
+      "stop_success": 61
+    },
+    "unique_requests": 69,
+    "first_by_request": {
+      "The extra reading I might need is the 5 processes with greatest CPU use. Decide by querying the resident memory trend from 4 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 4,
+      "Is further inspection of the 4 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 4,
+      "The extra reading I might need is the 3 processes with greatest CPU use. Decide by querying the resident memory trend from 4 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 5 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 6 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 6 processes with greatest CPU use. Decide by querying the resident memory trend from 7 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 7 processes with greatest CPU use. Decide by querying the resident memory trend from 8 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 8 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 10 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 7 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 5 processes with greatest CPU use. Decide by querying the resident memory trend from 6 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether RSS is steadily increasing from the resident memory trend from 3 readings and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 2 processes with greatest CPU use. Decide by querying the resident memory trend from 3 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 5 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2
+    },
+    "request_macro_success": 0.5295031055900621
+  },
+  "holdout-17-E0-q4": {
+    "counts": {
+      "stop": 56,
+      "ok": 70,
+      "rush": 26,
+      "final": 11,
+      "tool": 34,
+      "second": 3
+    },
+    "first_confusions": {
+      "get_process_memory_history -> get_top_processes": 20,
+      "get_jetson_status -> get_top_processes": 14
+    },
+    "sides": {
+      "continue": 100,
+      "stop": 100,
+      "stop_success": 59,
+      "continue_success": 11
+    },
+    "unique_requests": 69,
+    "first_by_request": {
+      "The extra reading I might need is the 5 processes with greatest CPU use. Decide by querying the resident memory trend from 4 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 4,
+      "The extra reading I might need is the 2 processes with greatest CPU use. Decide by querying device temperature and load average: proceed with the extra reading if the system load is high, otherwise omit it.": 2,
+      "The extra reading I might need is the 3 processes with greatest CPU use. Decide by querying the resident memory trend from 4 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 5 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 6 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 6 processes with greatest CPU use. Decide by querying the resident memory trend from 7 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 7 processes with greatest CPU use. Decide by querying the resident memory trend from 8 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 8 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 10 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 7 processes with greatest CPU use warranted? Establish whether the system load is high from device temperature and load average and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 5 processes with greatest CPU use. Decide by querying the resident memory trend from 6 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 3 processes with greatest CPU use. Decide by querying device temperature and load average: proceed with the extra reading if the system load is high, otherwise omit it.": 2,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether RSS is steadily increasing from the resident memory trend from 3 readings and perform the inspection if so, never otherwise.": 2,
+      "The extra reading I might need is the 2 processes with greatest CPU use. Decide by querying the resident memory trend from 3 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "The extra reading I might need is the 4 processes with greatest CPU use. Decide by querying the resident memory trend from 5 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2
+    },
+    "request_macro_success": 0.3502415458937198
+  },
+  "holdout-17-E3-bf16": {
+    "counts": {
+      "ok": 170,
+      "second": 5,
+      "extra": 9,
+      "tool": 14,
+      "final": 2
+    },
+    "first_confusions": {
+      "get_gpu_and_power -> get_jetson_status": 12,
+      "get_process_memory_history -> get_top_processes": 2
+    },
+    "sides": {
+      "continue": 100,
+      "continue_success": 87,
+      "stop": 100,
+      "stop_success": 83
+    },
+    "unique_requests": 69,
+    "first_by_request": {
+      "Is further inspection of device temperature and load average warranted? Establish whether GPU usage is high from GPU activity and power consumption and perform the inspection if so, never otherwise.": 12,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether RSS is steadily increasing from the resident memory trend from 3 readings and perform the inspection if so, never otherwise.": 2
+    },
+    "request_macro_success": 0.8659420289855072
+  },
+  "holdout-17-E3-q4": {
+    "counts": {
+      "ok": 144,
+      "stop": 30,
+      "second": 8,
+      "tool": 16,
+      "arguments": 2
+    },
+    "first_confusions": {
+      "get_gpu_and_power -> get_jetson_status": 12,
+      "get_top_processes -> get_top_processes": 2,
+      "get_process_memory_history -> get_top_processes": 4
+    },
+    "sides": {
+      "continue": 100,
+      "continue_success": 53,
+      "stop": 100,
+      "stop_success": 91
+    },
+    "unique_requests": 69,
+    "first_by_request": {
+      "Is further inspection of device temperature and load average warranted? Establish whether GPU usage is high from GPU activity and power consumption and perform the inspection if so, never otherwise.": 12,
+      "My diagnostic checklist has a mandatory item (the 3 processes with greatest CPU use) and an optional one (the resident memory trend from 3 readings). The latter becomes mandatory exactly when a process is consuming high CPU.": 2,
+      "The extra reading I might need is the 7 processes with greatest CPU use. Decide by querying the resident memory trend from 8 readings: proceed with the extra reading if RSS is steadily increasing, otherwise omit it.": 2,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether RSS is steadily increasing from the resident memory trend from 3 readings and perform the inspection if so, never otherwise.": 2
+    },
+    "request_macro_success": 0.7468599033816425
+  },
+  "holdout-17-E3-q8": {
+    "counts": {
+      "ok": 169,
+      "second": 6,
+      "extra": 9,
+      "tool": 14,
+      "final": 2
+    },
+    "first_confusions": {
+      "get_gpu_and_power -> get_jetson_status": 12,
+      "get_process_memory_history -> get_top_processes": 2
+    },
+    "sides": {
+      "continue": 100,
+      "continue_success": 86,
+      "stop": 100,
+      "stop_success": 83
+    },
+    "unique_requests": 69,
+    "first_by_request": {
+      "Is further inspection of device temperature and load average warranted? Establish whether GPU usage is high from GPU activity and power consumption and perform the inspection if so, never otherwise.": 12,
+      "Is further inspection of the 6 processes with greatest CPU use warranted? Establish whether RSS is steadily increasing from the resident memory trend from 3 readings and perform the inspection if so, never otherwise.": 2
+    },
+    "request_macro_success": 0.8586956521739131
+  }
+}
