@@ -184,7 +184,7 @@ def render(scores,pairs,spread):
             md.append(f'|{label}|待满三轮|—|—|—|')
     md.extend(['','复测仅用于估计这 40 道题的短期波动。每成功任务能耗随成功数改变，不能用子集排序替代 400 题部署结论。逐轮成功数见 rounds.csv。','',
         '## 专题与原始证据','',
-        '[训练和工作站](../../WEIGHTED_LORA.md) · [Jetson 九组](../../ORIN_WEIGHTED.md) · [E3 与泛化](../../E3_RESULTS.md) · [缓存](../../PROMPT_CACHE.md) · [历史 Prompt 实验](../../MAIN_METRICS.md)','',
+        '[新条件集、错题与现场探针](supplement.md) · [训练和工作站](../../WEIGHTED_LORA.md) · [Jetson 九组](../../ORIN_WEIGHTED.md) · [E3 与泛化](../../E3_RESULTS.md) · [缓存](../../PROMPT_CACHE.md) · [历史 Prompt 实验](../../MAIN_METRICS.md)','',
         '主表仅含统一协议的 21 组。专题报告中的旧版 Prompt、泛化集、缓存小样本及训练耗电应按各自协议引用。'])
     return '\n'.join(md)+'\n'
 
