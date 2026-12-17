@@ -40,3 +40,5 @@ results/*/logs/trainer_log_history.json
 
 results/follow-80G4wjLA/orin/*.sh
 !results/flash-conditional/
+
+!results/closure/

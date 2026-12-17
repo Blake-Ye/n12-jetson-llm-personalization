@@ -94,6 +94,9 @@ for size,run in RUNS.items():
                cached_fraction=cache/(cache+fresh),prefill_tokens=fresh,cache_tokens=cache,output_tokens=new,
                prefill_s=pre,decode_s=dec,other_s=total-pre-dec,decode_tok_s=(new-len(turns))/dec,
                **{"gpu_"+k:v for k,v in fe.items()})
+        # Round only after dividing total energy, as in experiment_index.py.
+        d['gpu_joules_per_query']=fe['energy_j']/len(b)
+        d['gpu_joules_per_e2e_correct']=fe['energy_j']/sum(map(ok,b))
         runtime.append(d)
         costs[name]=d
         for r,q in zip(a,b):
@@ -114,7 +117,7 @@ def contrast(l,r):
     for group in groups.values():
         pairs.append((len(group),sum(ok(b[i])-ok(a[i]) for i in group),sum(a[i]["board_j"]-b[i]["board_j"] for i in group)))
     x,y=[],[]
-    for _ in range(3000):
+    for _ in range(10000):
         m,n,j=map(sum,zip(*rng.choices(pairs,k=len(pairs))))
         x.append(n*100/m)
         y.append(j/m)
@@ -170,7 +173,7 @@ table("生成过程与缓存","组别|工具/题|轮次/题|输入/题|未缓存
  "输入与输出按 token 数统计。每轮首 token 计入预填充，解码速度用其余 token 总数除以服务器解码秒数。其余包含模板、HTTP、工具回放和评分。缓存占比为复用 token 占全部输入的比例，不能由此直接推断节能幅度。")
 table("场景差异对结论的影响","候选相对对照|新增成功|退步|净增百分点|95% 区间|节省 J/请求|95% 区间",
  [[d["candidate"]+" 对 "+d["reference"],d["gains"],d["losses"],fmt(d["gain_pp"]),f'{d["pp_low"]:.2f} 至 {d["pp_high"]:.2f}',fmt(d["saved_j"]),f'{d["j_low"]:.2f} 至 {d["j_high"]:.2f}'] for d in paired],
- "按 group_id 成对有放回抽取 52 组，重复 3,000 次，种子 42。百分位区间描述场景构成变化，不能覆盖重复运行的硬件误差、训练随机性或新设备上的表现。节省量为正表示候选更省电。")
+ "按 group_id 成对有放回抽取 52 组，重复 10,000 次，种子 42。百分位区间描述场景构成变化，不能覆盖重复运行的硬件误差、训练随机性或新设备上的表现。节省量为正表示候选更省电。")
 table("从 Frigg 到 Jetson 的同题迁移","组别|Frigg 成功|Jetson 成功|对转错|错转对|净变化百分点",notes,
  "Frigg 为 BF16 Transformers 批量 16，Jetson 为 llama.cpp Q4 单请求，不能把差异全部归因于量化。")
 table("Frigg 批量测试","组别|严格成功率|计划|诊断 Macro-F1|每题参与生成 s|400 题阶段 s|平均 W|GPU Wh|J/请求|J/成功|峰值显存 MiB",

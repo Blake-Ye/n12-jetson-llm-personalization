@@ -1,5 +1,12 @@
 # N12 · 六工具诊断实验
 
+**[实验总表 · 两个平台、21 组结果、配对区间和复测波动](results/closure/README.md)**
+
+报告、答辩与导出统一取自[主数据表](results/closure/metrics.csv)。引用时保留平台、模型、精度、方法和单位。Frigg 计 GPU 能耗，Jetson 计 VDD_IN 整板能耗。Prompt 在本表指 Neither。运行 `./n12 report` 从本地日志生成，`./n12 verify-report` 校验源数据、总表和四份专题表的关键列。
+
+<details>
+<summary>专题报告和历史实验</summary>
+
 [E3 条件泛化、量化与 Jetson 复测](E3_RESULTS.md) · [条件调用退化定位与 0.6B 训练消融](CONDITIONAL.md)
 
 [全指标比较、运行时长与限时成功数](N12_COMPARISON.md) · [逐题对照和八份 CSV](results/n12-comparison/)
@@ -16,10 +23,16 @@
 
 [论文方法实测](PAPER_RESULTS.md) · [对照报告](RESULTS.md) · [1.7B 日志](results/n12-v6-5dt9VGV0/logs/) · [4B 日志](results/n12-v6-4b-8gFQKlVV/logs/) · [v6 清单](references/llm-tool-use-ft/data/v6/manifest.json)
 
+</details>
+
+## 复现与审计
+
 在项目根目录运行。Jetson 是独立 Git 子模块，使用本次记录的提交。在 Jetson 目录执行 uv sync --frozen --group dev 准备本地 Python。Frigg 使用 projects/Lora_Training/.venv，环境锁在 references/llm-tool-use-ft/frigg/。需要物理 GPU 1、已缓存的 Qwen/Qwen3-1.7B；4B 命令从官方仓库下载固定版本。
 
 |命令|用途|
 |---|---|
+|./n12 report|离线生成统一总表与 CSV|
+|./n12 verify-report|校验结果，发现差异时退出并指出文件|
 |./n12 refine|在 Frigg 上复测规则、最终 JSON、示例和精简提示|
 |./n12 branch-study|在 GPU 0 保留原 JSON 规则，验证分支示例和短规则|
 |./n12 grounding-study|复测去掉并行示例读数及冗余规则的候选|

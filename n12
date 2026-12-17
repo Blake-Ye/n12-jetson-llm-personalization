@@ -76,6 +76,8 @@ evaluate() {
   collect
 }
 case "${1:-}" in
+  report) "$py" -B "$root/orin/experiment_index.py" ;;
+  verify-report) "$py" -B "$root/orin/experiment_index.py" --check ;;
   grounding-study)
     prepare ground
     ssh frigg "cd $path && bash train_scripts/run_ablation.sh --grounding-study"
@@ -142,5 +144,5 @@ case "${1:-}" in
     else
       "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"
     fi ;;
-  *) echo 'Usage: ./n12 run | grounding-study | branch-study | refine | ablate | metrics | papers | staged | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
+  *) echo 'Usage: ./n12 report | verify-report | run | grounding-study | branch-study | refine | ablate | metrics | papers | staged | zero | base4b | build | train | eval ID | collect ID | audit [ID]' >&2; exit 2 ;;
 esac
