@@ -42,3 +42,5 @@ results/follow-80G4wjLA/orin/*.sh
 !results/flash-conditional/
 
 !results/closure/
+
+!results/e4/
