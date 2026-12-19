@@ -1,10 +1,8 @@
 # N12 · 六工具诊断实验
 
-**[实验总表 · 两个平台、21 组结果、配对区间和复测波动](results/closure/README.md)**
+**[统一实验入口 · 主表、泛化、错误、训练耗电、复测及现场数据](results/closure/README.md)**
 
-[E4 单次 LoRA 补充对照 · 新条件确认集与原测试集回归](results/e4/README.md)（独立于下方 21 组主实验）
-
-原 21 组实验统一取自[主数据表](results/closure/metrics.csv)。引用时保留平台、模型、精度、方法和单位。Frigg 计 GPU 能耗，Jetson 计 VDD_IN 整板能耗。Prompt 在本表指 Neither。运行 `./n12 report` 从本地日志生成，`./n12 verify-report` 校验源数据、总表和四份专题表的关键列。
+写报告从总表选择数据集和平台。运行 `./n12 report` 从本地日志重建，`./n12 verify-report` 只读核验。E4 已并入主表，历史专题保留原实验范围。
 
 <details>
 <summary>专题报告和历史实验</summary>

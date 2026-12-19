@@ -117,13 +117,13 @@ def workstation():
     return result
 
 
-def main():
+def artifacts():
     if not __debug__:
         raise RuntimeError('Run without -O')
     t = verify_training()
     data = dict(training=t,frigg=workstation())
     md = ['# Qwen3-1.7B E4 单次训练结果','',
-          '[冻结设计](design.md) · [数据哈希](freeze.json) · [训练记录](train_energy_summary.json) · [完整统计](metrics.json)','',
+          '[统一实验入口](../closure/README.md) · [冻结设计](design.md) · [数据哈希](freeze.json) · [训练记录](train_energy_summary.json) · [完整统计](metrics.json)','',
           f"Frigg RTX PRO 6000 上训练一次。验证选中第 {t['step']} 步，训练期 GPU 总耗电 {t['gpu_wh']:.2f} Wh，含验证，记录时长 {t['duration_s']/60:.1f} 分钟。",
           '保持 E3 超参数、验证集、评分器和 1600 条训练规模。替换 400 条条件题，统一 410 条教师样本摘要。只评价组合效果。','']
     for blind,title in [(True,'Jetson 新条件确认集'),(False,'Jetson 原测试集回归')]:
@@ -169,10 +169,9 @@ def main():
             v,h=data['frigg'][k],data['frigg']['holdout-'+k]
             md.append(f"|E{e} Q{q}|{v['strict']}|{h['conditional']['strict']}|{h['pairs']['e2e_strict_ok']}|{h['parallel']['strict']}|")
     md.extend(['','复核命令为 `Jetson/.venv/bin/python orin/e4_report.py`。'])
-    (OUT/'README.md').write_text('\n'.join(md)+'\n')
-    (OUT/'metrics.json').write_text(json.dumps(data,indent=2)+'\n')
-    print('\n'.join(md))
+    return {'README.md': '\n'.join(md)+'\n', 'metrics.json': json.dumps(data,indent=2)+'\n'}
 
 
 if __name__ == '__main__':
-    main()
+    for name, body in artifacts().items():
+        (OUT/name).write_bytes(body.encode())

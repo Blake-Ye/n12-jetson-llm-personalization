@@ -1,5 +1,6 @@
 """Audit plan-correct failures and compute paired, scenario-clustered comparisons."""
 import csv
+import io
 import json
 from collections import Counter, defaultdict
 from statistics import mean, stdev
@@ -45,11 +46,11 @@ def failures(rows):
         results.append([r['idx'],r['case_id'],r['gold_status'],r['pred_status'],
                         r['status_ok'],category,why,len(s.split()),growth,load,s])
     assert len(results)==36
-    with (BASE/'failures.csv').open('w',newline='') as f:
-        w=csv.writer(f)
+    with io.StringIO(newline="") as f:
+        w=csv.writer(f,lineterminator="\n")
         w.writerow(['idx','case','gold','pred','status_and_action_ok','summary_rejection','detail','words','RSS_growth_pct','load_1m','summary'])
         w.writerows(results)
-    print(Counter((r[4],r[5]) for r in results))
+        return f.getvalue()
 
 def final():
     cfg=read(BASE/'freeze.json')
@@ -78,17 +79,16 @@ def final():
         output[name]=dict(plan=sum(r['plan_ok'] for r in rows),strict=sum(r['e2e_strict_ok'] for r in rows),
                           pairs=sum(all(v) for v in groups.values()),repeat_j=spread('board_j'),
                           repeat_ms=spread('wall_ms'),repeat_success=spread('e2e_strict_ok'))
-    (BASE/'blind_results.json').write_text(json.dumps(output,indent=2)+'\n')
+    return output
 
-def supplemental():
-    output=read(BASE/'blind_results.json')
+def supplemental(output,failures_csv):
     report=['# 补充核验','', '[统一主表](README.md) · [冻结设计](design.md) · [盲测结果](blind_results.json) · [逐题错误](failures.csv) · [现场日志](live.jsonl)','',
             '## 1.7B Jetson 新条件集','',
             '三组沿用已冻结权重，使用新写的 20 种句式、100 个不同请求、每个请求两种观测。沿用六条已知依赖和相同观测生成逻辑。题目未用于训练或选模，开发者自行生成，不能代表陌生工具或第三方评价。','',
             '|配置|计划 /200|严格成功 /200|成对成功 /100|','|---|---:|---:|---:|']
     for name,r in output.items():
         report.append(f"|{name}|{r['plan']}|{r['strict']}|{r['pairs']}|")
-    with (BASE/'failures.csv').open() as f:
+    with io.StringIO(failures_csv) as f:
         records=list(csv.DictReader(f))
     counts=Counter(r['summary_rejection'] for r in records)
     wrong=[r for r in records if r['status_and_action_ok']=='False']
@@ -112,11 +112,16 @@ def supplemental():
         report.append(f"|{kind}|{valid}|{hits}|{power('control'):.2f}|{power('agent'):.2f}|{mean(r['agent']['wall_ms'] for r in data)/1000:.2f}|")
     report.extend(['','healthy 为本机独立 HTTP 200 响应，down 为端口未监听导致连接拒绝。cpu 使用单核忙进程，rss 使用限时增长进程，gpu 使用 20 秒内退出的 CUDA 工作负载，idle_gpu 不注入负载。现场仅测单项诊断。首次运行因探针脚本变量重名中断，排除其两条记录，修复后从头完整运行。','',
         '复核命令为 `Jetson/.venv/bin/python orin/closure_report.py`。'])
-    (BASE/'supplement.md').write_text('\n'.join(report)+'\n')
+    return "\n".join(report)+"\n"
+
+
+def artifacts():
+    details = failures(lines(MODELS['17-e3-q8']/'predictions.jsonl'))
+    output = final()
+    return {'failures.csv': details, 'blind_results.json': json.dumps(output,indent=2)+'\n',
+            'supplement.md': supplemental(output,details)}
+
 
 if __name__=='__main__':
-    failures(lines(MODELS['17-e3-q8']/'predictions.jsonl'))
-    if (BASE/'17-e3-q8-repeat-2.jsonl').exists():
-        final()
-        if (BASE/'live.jsonl').exists():
-            supplemental()
+    for name, body in artifacts().items():
+        (BASE/name).write_bytes(body.encode())

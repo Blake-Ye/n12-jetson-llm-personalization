@@ -1,0 +1,10 @@
+platform,model,gpu,conversations,best_step,rank,alpha,lr,epochs,seconds,gpu_wh,source,source_sha256
+Frigg,0.6B E0,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,470,16,32,0.00015,3.0,1088.16,106.97976,results/n12-v7-06bmlHU0hrz/logs/train_energy_summary.json,09eb7f30cc08d7932d5499d9172276658f80b89e40a965818b38d359979d4e6b
+Frigg,1.7B E0,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,376,16,32,0.00015,3.0,1215.3,125.4943,results/n12-weighted-17b8nkWam7F/logs/train_energy_summary.json,1aa6bea412a7ad551da71eeda9fb9d95def6270c99705e348536335734e5c185
+Frigg,4B E0,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,188,16,32,0.00015,3.0,2369.68,269.43204,results/n12-weighted-4bB6mqWuig/logs/train_energy_summary.json,a72783e653ed1d9cf7641dff3eb2e411ce6f78a497029174c421b16bb81885d8
+Frigg,0.6B E1,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,188,16,32,0.00015,3.0,1069.89,107.16129,results/conditional-F95MKzQx/E1/train_energy_summary.json,952e32cfcc464da3ec719f0822de6418fb0b35619591a3ad98a5a8e523f41ac7
+Frigg,0.6B E2,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,470,16,32,0.00015,3.0,1090.49,107.86295,results/conditional-F95MKzQx/E2/train_energy_summary.json,26813ff7e76bd1c3f23db9577751ba12bfd3a26650827f16e7a56075ef37905a
+Frigg,0.6B E3,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,470,16,32,0.00015,3.0,1079.07,107.757,results/conditional-F95MKzQx/E3/train_energy_summary.json,99edaed47bd92d64a59e110d797c22c651b72df82e6aa06683be1b2e9dad1326
+Frigg,1.7B E3,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,470,16,32,0.00015,3.0,1203.43,125.53857,results/follow-80G4wjLA/train_energy_summary.json,7404353c236ea63547c725b0c61ae82c43f41869589a36eab913d0bbf86f51c0
+Frigg,1.7B E4,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,376,16,32,0.00015,3.0,1167.96,122.91872,results/e4/train_energy_summary.json,bddec49628a3805e01f1cb152ffad406d9838216b9554a1f19f740dbf193197d
+Frigg,1.7B legacy v6,NVIDIA RTX PRO 6000 Blackwell Workstation Edition,1600,376,16,32,0.0002,2.0,865.06,96.08762,results/n12-v6-5dt9VGV0/logs/train_energy_summary.json,8980717597a550cd6ca74ab2e16296959fdfedce4973f1539de19b7c521e3727

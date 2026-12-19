@@ -3,6 +3,9 @@ import argparse
 import csv
 import io
 import itertools
+import experiment_details as details
+import closure_report
+import e4_report
 import math
 import random
 from collections import defaultdict
@@ -35,6 +38,10 @@ def sources():
             yield 'Frigg',f'{size} {method} BF16',ROOT/'results'/run/f'logs/eval_predictions_{key}.jsonl',key
     for label,folder in EXTRA.items():
         yield 'Jetson',label,FOLLOW/folder/'predictions.jsonl',None
+
+    for q in (4,8):
+        yield 'Jetson',f'1.7B E4 Q{q}',details.E4/f'17-e4-q{q}/predictions.jsonl',None
+
 
 def read_run(platform,label,path,key,cases):
     rows=lines(path)
@@ -152,11 +159,12 @@ def repeats(cases):
     require(len(raw)==9 and len(summary)==15,'incomplete repeat metrics')
     return raw,summary
 
-def render(scores,pairs,spread):
+def render(scores,pairs,spread,inventory):
     md=['# N12 实验总表','',
         '本页由原始结果生成。更新用 `./n12 report`，交付前运行 `./n12 verify-report` 检查手改、漏行和源数据变化。','',
         '[主表 CSV](metrics.csv) · [全部同平台配对区间](paired.csv) · [复测逐轮数据](rounds.csv) · [轮间波动](spread.csv)','',
-        'v6 固定 400 题。成功要求计划和最终诊断全部通过。J/题为总焦耳除以 400，J/成功为同一总焦耳除以严格通过数，含失败耗电。Minimal 为短提示，Neither 为选定长提示，E0 为原加权 LoRA，E3 为成对训练加分支加权。','']
+        *inventory,
+        'v6 固定 400 题。成功要求计划和最终诊断全部通过。J/题为总焦耳除以 400，J/成功为同一总焦耳除以严格通过数，含失败耗电。Minimal 为短提示，Neither 为选定长提示，E0 为原加权 LoRA，E3 为成对训练加分支加权，E4 进一步调整条件数据与摘要目标。','']
     for platform,scope in [('Jetson','15 W，VDD_IN 整板，单请求，含工具回放，排除预热与冷却'),('Frigg','GPU，批量 16，秒数为题目参与的批量生成时间，不与整板能耗或延迟直接比较')]:
         md.extend([f'## {platform} · {scope}','','|模型与方案|通过|成功率|条件成功率|平均 W|秒/题|J/题|J/成功|',
                    '|---|---:|---:|---:|---:|---:|---:|---:|'])
@@ -185,10 +193,11 @@ def render(scores,pairs,spread):
     md.extend(['','复测仅用于估计这 40 道题的短期波动。每成功任务能耗随成功数改变，不能用子集排序替代 400 题部署结论。逐轮成功数见 rounds.csv。','',
         '## 专题与原始证据','',
         '[新条件集、错题与现场探针](supplement.md) · [训练和工作站](../../WEIGHTED_LORA.md) · [Jetson 九组](../../ORIN_WEIGHTED.md) · [E3 与泛化](../../E3_RESULTS.md) · [缓存](../../PROMPT_CACHE.md) · [历史 Prompt 实验](../../MAIN_METRICS.md)','',
-        '主表仅含统一协议的 21 组。专题报告中的旧版 Prompt、泛化集、缓存小样本及训练耗电应按各自协议引用。'])
+        '[E4 逐项复核](../e4/README.md) · [E4 冻结设计](../e4/design.md)。主表含 23 组。专题报告中的旧版 Prompt、泛化集、缓存小样本及训练耗电应按各自协议引用。'])
     return '\n'.join(md)+'\n'
 
-KEY=[('1.7B E3 Q4','1.7B E0 Q4'),('1.7B E3 Q8','1.7B E3 Q4'),('1.7B E3 Q8','4B E0 Q4'),
+KEY=[('1.7B E4 Q8','1.7B E3 Q8'),('1.7B E4 Q4','1.7B E3 Q4'),
+     ('1.7B E4 Q8','4B E0 Q4'),('1.7B E4 Q8','1.7B E4 Q4'),('1.7B E3 Q4','1.7B E0 Q4'),('1.7B E3 Q8','1.7B E3 Q4'),('1.7B E3 Q8','4B E0 Q4'),
      ('0.6B E3 Q8','0.6B E0 Q4'),('1.7B E3 Q4','4B E0 Q4')]
 
 def check_tables(scores,root=ROOT):
@@ -208,6 +217,8 @@ def check_tables(scores,root=ROOT):
                     f"{name}: {prefix} column {col+1} has {matches[0][col]}, expected {value}")
     for s in scores:
         size,method,precision=s['model'].split()
+        if method=='E4':
+            continue  # The E4 tables are independently rebuilt from the traces below.
         public={'Minimal':'Base','Neither':'Prompt','E0':'LoRA','E3':'E3'}[method]
         j=f"{s['j_per_query']:.2f}"
         u=f"{s['j_per_success']:.2f}"
@@ -235,7 +246,7 @@ def build():
         score,rows=read_run(platform,label,path,key,cases)
         scores.append(score)
         runs[platform][label]=(score,rows,samples(rows,chunks,draws,platform=='Jetson'))
-    require(len(runs['Jetson'])==12 and len(runs['Frigg'])==9,'run count')
+    require(len(runs['Jetson'])==14 and len(runs['Frigg'])==9,'run count')
     check_tables(scores)
     pairs=[]
     for platform,index in runs.items():
@@ -244,9 +255,25 @@ def build():
                 left,right=right,left
             pairs.append(differences(platform,index[right],index[left]))
     raw,spread=repeats(cases)
-    return {'metrics.csv':encode(scores),'paired.csv':encode(pairs),
-            'rounds.csv':encode(raw) if raw else '', 'spread.csv':encode(spread) if spread else '',
-            'README.md':render(scores,pairs,spread)}
+    require(len(pairs)==127,'pair count')
+    general=list(details.summarize_generalization())
+    training=list(details.training())
+    live=list(details.live())
+    truth={r['case_id']:r for r in cases}
+    errors=[details.error_counts('v6',platform,label,rows,truth)
+            for platform,group in runs.items() for label,(_,rows,_) in group.items()]
+    for split,platform,label,gold,path in details.generalization():
+        errors.append(details.error_counts(split,platform,label,lines(path),details.indexed(gold)))
+    contents=closure_report.artifacts()
+    for name,body in e4_report.artifacts().items():
+        contents['../e4/'+name]=body
+    contents.update({'metrics.csv':encode(scores),'paired.csv':encode(pairs),
+                     'rounds.csv':encode(raw),'spread.csv':encode(spread),
+                     'training.csv':encode(training),'generalization.csv':encode(general),
+                     'errors.csv':encode(errors),'live.csv':encode(live),
+                     'README.md':render(scores,pairs,spread,details.inventory(general,training,live))})
+    return contents
+
 
 if __name__=='__main__':
     if not __debug__:
@@ -261,4 +288,6 @@ if __name__=='__main__':
             require(path.exists() and path.read_bytes()==body.encode(),f'{path} differs. Run ./n12 report')
         else:
             path.write_bytes(body.encode())
-    print('Verified 21 runs and 102 paired comparisons. See results/closure/README.md')
+    print(f"{'Verified' if args.check else 'Generated'} {len(contents)} files, "
+          "23 main runs, 127 comparisons, 25 generalization runs, 9 training records, "
+          "9 repeat rounds and 30 live checks. See results/closure/README.md")

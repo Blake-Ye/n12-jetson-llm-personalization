@@ -1,6 +1,6 @@
 # Qwen3-1.7B E4 单次训练结果
 
-[冻结设计](design.md) · [数据哈希](freeze.json) · [训练记录](train_energy_summary.json) · [完整统计](metrics.json)
+[统一实验入口](../closure/README.md) · [冻结设计](design.md) · [数据哈希](freeze.json) · [训练记录](train_energy_summary.json) · [完整统计](metrics.json)
 
 Frigg RTX PRO 6000 上训练一次。验证选中第 376 步，训练期 GPU 总耗电 122.92 Wh，含验证，记录时长 19.5 分钟。
 保持 E3 超参数、验证集、评分器和 1600 条训练规模。替换 400 条条件题，统一 410 条教师样本摘要。只评价组合效果。
