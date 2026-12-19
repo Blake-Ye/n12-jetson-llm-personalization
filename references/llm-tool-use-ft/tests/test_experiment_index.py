@@ -1,5 +1,7 @@
 """Guard against transposing platform and denominator in the four summary tables."""
 import csv
+import itertools
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -9,19 +11,21 @@ import pytest
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'orin'))
 import experiment_index as index
+import size_metrics as sizes
+from math import comb
 
 
 def test_units_and_transcription(tmp_path):
     with (index.OUT/'metrics.csv').open() as stream:
         rows=list(csv.DictReader(stream))
-    assert len(rows)==23
+    assert len(rows)==23+len(sizes.ADDED)
     for row in rows:
         for key in ('strict_fraction','conditional_strict','j_per_success','j_per_query','total_j'):
             row[key]=float(row[key])
         assert row['j_per_query']==pytest.approx(row['total_j']/int(row['n']))
         assert row['j_per_success']==pytest.approx(row['total_j']/int(row['strict_count']))
     for name in ['WEIGHTED_LORA.md','ORIN_WEIGHTED.md','N12_COMPARISON.md','E3_RESULTS.md']:
-        shutil.copyfile(ROOT/name,tmp_path/name)
+        shutil.copyfile(ROOT/'docs/reports'/name,tmp_path/name)
     index.check_tables(rows,tmp_path)
     board=tmp_path/'ORIN_WEIGHTED.md'
     board.write_text(board.read_text().replace('|179.67|','|162.97|'))
@@ -32,8 +36,12 @@ def test_units_and_transcription(tmp_path):
 def test_pairing_only_within_platform():
     with (index.OUT/'paired.csv').open() as stream:
         pairs=list(csv.DictReader(stream))
-    assert len(pairs)==127
-    assert len({(p['platform'],frozenset((p['left'],p['right']))) for p in pairs})==127
+    assert len(pairs)==comb(14+len(sizes.ADDED),2)+36
+    assert len({(p['platform'],frozenset((p['left'],p['right']))) for p in pairs})==comb(14+len(sizes.ADDED),2)+36
+    runs=table('metrics.csv')
+    expected={(platform,frozenset(pair)) for platform in ('Frigg','Jetson')
+              for pair in itertools.combinations([r['model'] for r in runs if r['platform']==platform],2)}
+    assert expected=={(p['platform'],frozenset((p['left'],p['right']))) for p in pairs}
     for p in pairs:
         assert float(p['strict_pp'])==pytest.approx((int(p['wins'])-int(p['losses']))/4)
         assert int(p['strict_pp_valid'])==10000
@@ -49,7 +57,7 @@ def test_repeat_spread_is_across_rounds():
         rows=list(csv.DictReader(stream))
     with (index.OUT/'spread.csv').open() as stream:
         summary=list(csv.DictReader(stream))
-    assert len(rows)==9 and len(summary)==15
+    assert len(rows)==3*len(index.REPS) and len(summary)==5*len(index.REPS)
     for s in summary:
         group=[r for r in rows if r['model']==s['model']]
         assert [int(r['round']) for r in group]==[1,2,3]
@@ -68,7 +76,7 @@ def test_generalization_protocols_do_not_mix():
     from collections import Counter
     rows=table('generalization.csv')
     assert Counter(r['dataset'] for r in rows)=={
-        'conditional-v1':16,'conditional-v1-subset':2,'closure':3,'e4-confirmation':4}
+        'conditional-v1':16,'conditional-v1-subset':2,'closure':3,'e4-confirmation':6+len(sizes.ADDED)}
     assert len({r['dataset_sha256'] for r in rows})==3
     for r in rows:
         assert int(r['strict_count'])==int(r['stop_pass'])+int(r['continue_pass'])
@@ -78,21 +86,67 @@ def test_generalization_protocols_do_not_mix():
             if r['platform']=='Jetson' and r['model']=='1.7B E3 Q8'}=={('closure',169),('e4-confirmation',165)}
 
 
+def test_conditional_intervals_use_paired_requests():
+    groups={(r['dataset'],r['model']):r for r in table('generalization.csv') if r['platform']=='Jetson'}
+    pairs=table('conditional_paired.csv')
+    expected={(split,frozenset((a,b))) for (split,a),(other,b) in itertools.combinations(groups,2)
+              if split==other}
+    assert len(pairs)==len(expected)
+    for p in pairs:
+        split=p['dataset']
+        expected.remove((split,frozenset((p['left'],p['right']))))
+        a,b=(groups[split,p[k]] for k in ('left','right'))
+        assert float(p['pair_pp'])==int(a['pair_strict_count'])-int(b['pair_strict_count'])
+        assert float(p['strict_pp'])==pytest.approx((int(a['strict_count'])-int(b['strict_count']))/2)
+        assert int(p['pair_pp_valid'])==int(p['strict_pp_valid'])==10000
+
+
+def test_navigation_links():
+    pages=[ROOT/'README.md',ROOT/'results/README.md',index.OUT/'README.md',*ROOT.glob('docs/**/*.md')]
+    for path in pages:
+        for link in re.findall(r'\]\(([^)]+)\)',path.read_text()):
+            if '://' not in link and not link.startswith('#'):
+                assert (path.parent/link.split('#')[0]).exists(), (path,link)
+
+
 def test_error_partitions_and_live_denominators():
     errors=table('errors.csv')
-    assert len(errors)==48
+    assert len(errors)==50+2*len(sizes.ADDED)
     for r in errors:
         assert sum(int(r[k]) for k in ('plan','summary_only','diagnosis_only','diagnosis_and_summary','other'))==int(r['failed'])
-    assert len(table('training.csv'))==9
+    assert len(table('training.csv'))==12
     live=table('live.csv')
-    assert len(live)==6 and sum(int(r['valid']) for r in live)==27
+    assert len(live)==6*(1+len(sizes.FIELD))
+    assert sum(int(r['valid']) for r in live if r['model']=='1.7B E3 Q8')==27
+    assert all(0<=int(r['valid_hits'])<=int(r['valid'])<=5 for r in live)
     cpu=next(r for r in live if r['scenario']=='cpu')
     assert (cpu['attempts'],cpu['valid'],cpu['valid_hits'])==('5','2','2')
 
 
 def test_e4_in_main_table_and_paired_results():
-    e4={r['model']:r for r in table('metrics.csv') if 'E4' in r['model']}
+    e4={r['model']:r for r in table('metrics.csv') if '1.7B E4' in r['model']}
     assert {k:int(v['strict_count']) for k,v in e4.items()}=={'1.7B E4 Q4':356,'1.7B E4 Q8':375}
     row=next(r for r in table('paired.csv') if r['left']=='1.7B E4 Q8' and r['right']=='1.7B E3 Q8')
     assert (row['wins'],row['losses'])==('28','10')
     assert float(row['strict_pp_low'])<0<float(row['strict_pp_high'])
+
+
+def test_added_runs_reconcile_with_sources():
+    models={r['model']:r for r in table('metrics.csv') if r['platform']=='Jetson'}
+    for key in sizes.ADDED:
+        m=models[sizes.LABELS[key]]
+        assert m['predictions']==f'results/sizes-v1/test/{key}/predictions.jsonl'
+        assert int(m['n'])==400 and m['predictions_sha256']==index.digest(ROOT/m['predictions'])
+    for r in table('generalization.csv'):
+        if r['platform']=='Jetson':
+            assert float(r['total_j'])==pytest.approx(200*float(r['j_per_query']))
+            assert float(r['total_j'])==pytest.approx(int(r['strict_count'])*float(r['j_per_success']))
+    cache=table('cache.csv')
+    assert len(cache)==3*len(sizes.FIELD)
+    for r in cache:
+        assert int(r['n'])==12
+        assert float(r['logical'])==pytest.approx(float(r['cached'])+float(r['prefill']))
+        if r['mode']=='off':
+            assert float(r['cached'])==float(r['energy_saved_pct'])==0
+    for r in table('thermal.csv'):
+        assert index.digest(ROOT/r['source'])==r['source_sha256']

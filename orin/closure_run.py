@@ -6,18 +6,22 @@ from replay import renderer, run_case, measured, power_reader
 from guard import snapshot
 
 def main():
-    dest=Path(sys.argv[1])
-    name=sys.argv[2]
+    argv=sys.argv[1:]
+    repeat_only=argv[0]=='--repeat-only' if argv else False
+    blind_only=bool(argv and argv[0]=='--blind-only')
+    if repeat_only or blind_only:
+        argv=argv[1:]
+    dest=Path(argv[0])
+    name=argv[1]
     freeze=json.loads((dest/'freeze.json').read_text())
-    assert name in freeze['models']
+    if not repeat_only:
+        assert name in freeze['models']
     args=SimpleNamespace(cache=True,port=18081)
     with urllib.request.urlopen("http://127.0.0.1:18081/props") as f:
         model=Path(json.load(f)['model_path'])
-    assert model.resolve()==Path(sys.argv[3]).resolve()
+    assert model.resolve()==Path(argv[2]).resolve()
     with model.open('rb') as stream:
         sha=hashlib.file_digest(stream,'sha256').hexdigest()
-    raw=(dest/'blind.jsonl').read_bytes()
-    assert hashlib.sha256(raw).hexdigest()==freeze['sha']
     def split(key):
         root=Path("data/v6")
         raw=(root/f'{key}.jsonl').read_bytes()
@@ -30,8 +34,12 @@ def main():
     power=power_reader()
     def play(row,i):
         return run_case(row,i,prompt,template,args)
-    blocks=[('blind',list(enumerate(map(json.loads,raw.splitlines()))))]
-    blocks.extend((f'repeat-{k}',[(i,test[i]) for i in freeze['repeat']]) for k in range(freeze['rounds']))
+    blocks=[]
+    if not repeat_only:
+        raw=(dest/'blind.jsonl').read_bytes()
+        assert hashlib.sha256(raw).hexdigest()==freeze['sha']
+        blocks.append(('blind',list(enumerate(map(json.loads,raw.splitlines())))))
+    blocks.extend((f'repeat-{k}',[(i,test[i]) for i in freeze['repeat']]) for k in range(0 if blind_only else freeze['rounds']))
     for block,items in blocks:
         play(warm,4)
         with (dest/f'{name}-{block}.jsonl').open('x') as f:

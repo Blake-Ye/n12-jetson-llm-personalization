@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FT = ROOT / "references/llm-tool-use-ft"
 sys.path[:0] = [str(FT), str(FT / "train_scripts")]
 from weighted_metrics import RUNS, read, lines, sample_f1
+from main_metrics import REPORTS, report_link
 from eval_sft import _case_steps, _aggregate
 
 BOARD = ROOT / "results/orin-weighted-v6"
@@ -83,7 +84,7 @@ def measure(size, profile, cases, hashes, data_sha):
     conditional = mean(r["plan_ok"] for r in rows if r["query_type"] == "conditional")
     score = _aggregate(rows)["diagnosis_macro_f1"]
     value = f"{unit:.2f}" if unit is not None else "—"
-    path = folder.relative_to(ROOT)
+    path = report_link(folder)
     line = (f"|{size}|[{PROFILES[profile]}]({path}/summary.json)|{mean(map(sample_f1, rows)):.2%}|"
             f"{plan:.2%}|{conditional:.2%}|{score:.2%}|{good/400:.2%} ({good})|"
             f"{mean(latencies):.3f}|{latencies[379]:.3f}|{energy/sum(latencies):.2f}|"
@@ -180,9 +181,9 @@ def main():
 {header}
 {chr(10).join(cross)}
 
-运行 `Jetson/.venv/bin/python orin/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录](results/orin-weighted-v6/platform.txt)和[量化权重哈希](results/orin-weighted-v6/models.sha256)。
+运行 `Jetson/.venv/bin/python orin/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录]({report_link(BOARD)}/platform.txt)和[量化权重哈希]({report_link(BOARD)}/models.sha256)。
 """
-    (ROOT/"ORIN_WEIGHTED.md").write_text(report)
+    (REPORTS/"ORIN_WEIGHTED.md").write_text(report)
     print(report)
 
 

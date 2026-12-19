@@ -4,6 +4,7 @@ import csv
 import io
 import itertools
 import experiment_details as details
+import size_metrics as sizes
 import closure_report
 import e4_report
 import math
@@ -17,6 +18,7 @@ OUT=ROOT/'results/closure'
 FOLLOW=ROOT/'results/follow-80G4wjLA/orin'
 EXTRA={'0.6B E3 Q8':'06-lora-q8','1.7B E3 Q4':'17-lora-q4','1.7B E3 Q8':'17-lora-q8'}
 REPS={'17-e0-q4':'1.7B E0 Q4','17-e3-q4':'1.7B E3 Q4','17-e3-q8':'1.7B E3 Q8'}
+REPS.update({k:sizes.LABELS[k] for k in sizes.REPEATED})
 TEST=FT/'data/v6/test.jsonl'
 NBOOT=10000
 
@@ -43,6 +45,10 @@ def sources():
         yield 'Jetson',f'1.7B E4 Q{q}',details.E4/f'17-e4-q{q}/predictions.jsonl',None
 
 
+    for name in sizes.ADDED:
+        yield 'Jetson',sizes.LABELS[name],sizes.DIR/'test'/name/'predictions.jsonl',None
+
+
 def read_run(platform,label,path,key,cases):
     rows=lines(path)
     require(len(rows)==len(cases)==400 and all((r['case_id'],r['group_id'])==(c['case_id'],c['group_id'])
@@ -55,6 +61,9 @@ def read_run(platform,label,path,key,cases):
         meta=read(folder/'metadata.json')
         require(meta['data_sha256']==digest(TEST) and meta['system_sha256']==digest(prompt)
                 and meta['rail']=='VDD_IN' and meta['cache'] and meta['split']=='test',label)
+        if folder.parent==sizes.DIR/'test':
+            require(meta['model_sha256']==sizes.model_digest(folder.name) and
+                    meta['profile']=='lora' and meta['paced'] and meta['warm_val'], label)
         prompt_text=prompt.read_text()
         for i,(c,r) in enumerate(zip(cases,rows)):
             audit_row(c,i,prompt_text,r)
@@ -87,12 +96,12 @@ def read_run(platform,label,path,key,cases):
                predictions_sha256=digest(path),summary_sha256=digest(report))
     return score,rows
 
-def draws_for(cases):
+def draws_for(cases,expected=52):
     groups=defaultdict(list)
     for i,c in enumerate(cases):
         groups[c['group_id']].append(i)
     chunks=list(groups.values())
-    require(len(chunks)==52,'expected 52 groups')
+    require(len(chunks)==expected,f'expected {expected} groups')
     rng=random.Random(42)
     return chunks,[rng.choices(range(len(chunks)),k=len(chunks)) for _ in range(NBOOT)]
 
@@ -115,7 +124,7 @@ def differences(platform,a,b):
     right,y,dy=b
     delta=[int(i['e2e_strict_ok'])-int(j['e2e_strict_ok']) for i,j in zip(x,y,strict=True)]
     result=dict(platform=platform,left=left['model'],right=right['model'],wins=delta.count(1),losses=delta.count(-1))
-    for k in ['strict_pp','seconds_per_query','j_per_query','j_per_success']:
+    for k in ['strict_pp','seconds_per_query','j_per_query','j_per_success']+(['pair_pp'] if 'pair_pp' in dx else []):
         point=100*mean(delta) if k=='strict_pp' else left[k]-right[k]
         d=sorted(u-v for u,v in zip(dx.get(k,[]),dy.get(k,[])) if u is not None and v is not None)
         result[k]=point
@@ -123,6 +132,30 @@ def differences(platform,a,b):
         result[k+'_high']=d[math.ceil(len(d)*.975)-1] if d else ''
         result[k+'_valid']=len(d)
     return result
+
+
+def conditional_pairs(general):
+    """Sample whole stop/continue pairs together, never mixing question sets."""
+    for split in ('closure','e4-confirmation'):
+        items=[r for r in general if r['dataset']==split]
+        runs={}
+        for record in items:
+            rows=lines(ROOT/record['source'])
+            ids=[(r['case_id'],r['group_id'],r['server_turns'][0]['prompt_sha256']) for r in rows]
+            if not runs:
+                reference=ids
+                chunks,draws=draws_for(rows,100)
+                require(all(len(g)==2 for g in chunks),split)
+            require(ids==reference,record['source'])
+            paired=[int(all(rows[i]['e2e_strict_ok'] for i in g)) for g in chunks]
+            require(sum(paired)==record['pair_strict_count'],record['model'])
+            dist=samples(rows,chunks,draws,True)
+            dist['pair_pp']=[sum(map(paired.__getitem__,d)) for d in draws]
+            runs[record['model']]=(dict(record,pair_pp=sum(paired)),rows,dist)
+        for right,left in itertools.combinations(runs,2):
+            if (right,left) in KEY:
+                left,right=right,left
+            yield dict(dataset=split,**differences('Jetson',runs[left],runs[right]))
 
 def repeats(cases):
     cfg=read(OUT/'freeze.json')
@@ -136,7 +169,7 @@ def repeats(cases):
         sha=read(source.parent/'metadata.json')['model_sha256']
         blocks=[]
         for i in range(cfg['rounds']):
-            file=OUT/f'{prefix}-repeat-{i}.jsonl'
+            file=(sizes.DIR/'repeat' if prefix in sizes.REPEATED else OUT)/f'{prefix}-repeat-{i}.jsonl'
             if not file.exists():
                 continue
             block=lines(file)
@@ -156,7 +189,7 @@ def repeats(cases):
             vals=[r[k] for r in blocks]
             summary.append(dict(model=label,metric=k,mean=mean(vals),sd=stdev(vals),minimum=min(vals),
                                     maximum=max(vals),cv_pct=100*stdev(vals)/mean(vals)))
-    require(len(raw)==9 and len(summary)==15,'incomplete repeat metrics')
+    require(len(raw)==3*len(REPS) and len(summary)==5*len(REPS),'incomplete repeat metrics')
     return raw,summary
 
 def render(scores,pairs,spread,inventory):
@@ -182,7 +215,7 @@ def render(scores,pairs,spread,inventory):
             md.append(f"|{p['left']} vs {p['right']}|{p['wins']} / {p['losses']}|"+'|'.join(cell(k) for k in ['strict_pp','seconds_per_query','j_per_query','j_per_success'])+'|')
     md.extend(['','完整 CSV 含所有同平台对照。Frigg 仅有整轮 GPU 积分，未提供逐题能耗区间。分母为零的重采样不计入对应比值，valid 列给出有效次数。','',
         '## Jetson 重复测量','',
-        '原测试集按题型各抽 10 题，固定次序，每轮预热，单模型连续三轮。均值 ± 轮间样本标准差 [最小值, 最大值]。功率按总焦耳除以请求总秒数。与 400 题主表分开统计。独立端口且保留原服务，未覆盖冷启动、跨天或多设备波动。','',
+        '原测试集按题型各抽 10 题，固定次序，每轮预热，单模型连续三轮。均值 ± 轮间样本标准差 [最小值, 最大值]。功率按总焦耳除以请求总秒数。与 400 题主表分开统计。独立端口，4B 运行时临时释放原服务。未覆盖冷启动、跨天或多设备波动。','',
         '|模型|平均 W|秒/题|J/题|J/成功|','|---|---:|---:|---:|---:|'])
     for label in REPS.values():
         entries=[p for p in spread if p['model']==label and p['metric']!='strict_count']
@@ -192,15 +225,17 @@ def render(scores,pairs,spread,inventory):
             md.append(f'|{label}|待满三轮|—|—|—|')
     md.extend(['','复测仅用于估计这 40 道题的短期波动。每成功任务能耗随成功数改变，不能用子集排序替代 400 题部署结论。逐轮成功数见 rounds.csv。','',
         '## 专题与原始证据','',
-        '[新条件集、错题与现场探针](supplement.md) · [训练和工作站](../../WEIGHTED_LORA.md) · [Jetson 九组](../../ORIN_WEIGHTED.md) · [E3 与泛化](../../E3_RESULTS.md) · [缓存](../../PROMPT_CACHE.md) · [历史 Prompt 实验](../../MAIN_METRICS.md)','',
-        '[E4 逐项复核](../e4/README.md) · [E4 冻结设计](../e4/design.md)。主表含 23 组。专题报告中的旧版 Prompt、泛化集、缓存小样本及训练耗电应按各自协议引用。'])
+        '[新条件集、错题与现场探针](supplement.md) · [训练和工作站](../../docs/reports/WEIGHTED_LORA.md) · [Jetson 九组](../../docs/reports/ORIN_WEIGHTED.md) · [E3 与泛化](../../docs/reports/E3_RESULTS.md) · [缓存](../../docs/reports/PROMPT_CACHE.md) · [历史 Prompt 实验](../../docs/reports/MAIN_METRICS.md)','',
+        '[E4 逐项复核](../e4/README.md) · [E4 冻结设计](../e4/design.md)。主表和追加实验均从逐题日志生成。专题报告中的旧版 Prompt、泛化集、缓存小样本及训练耗电应按各自协议引用。'])
     return '\n'.join(md)+'\n'
 
-KEY=[('1.7B E4 Q8','1.7B E3 Q8'),('1.7B E4 Q4','1.7B E3 Q4'),
+KEY=[('0.6B E4 Q8','0.6B E3 Q8'),('4B E3 Q4','4B E0 Q4'),
+     ('4B E4 Q4','4B E3 Q4'),('4B E4 Q8','4B E4 Q4'),('1.7B E4 Q8','4B E4 Q8'),
+     ('1.7B E4 Q4','4B E4 Q4'),('1.7B E4 Q8','0.6B E4 Q8'),('1.7B E4 Q8','1.7B E3 Q8'),('1.7B E4 Q4','1.7B E3 Q4'),
      ('1.7B E4 Q8','4B E0 Q4'),('1.7B E4 Q8','1.7B E4 Q4'),('1.7B E3 Q4','1.7B E0 Q4'),('1.7B E3 Q8','1.7B E3 Q4'),('1.7B E3 Q8','4B E0 Q4'),
      ('0.6B E3 Q8','0.6B E0 Q4'),('1.7B E3 Q4','4B E0 Q4')]
 
-def check_tables(scores,root=ROOT):
+def check_tables(scores,root=ROOT/'docs/reports'):
     # Match each method explicitly. Never search and replace an energy value in prose.
     docs={n:(root/n).read_text().splitlines() for n in
           ['WEIGHTED_LORA.md','ORIN_WEIGHTED.md','N12_COMPARISON.md','E3_RESULTS.md']}
@@ -217,7 +252,7 @@ def check_tables(scores,root=ROOT):
                     f"{name}: {prefix} column {col+1} has {matches[0][col]}, expected {value}")
     for s in scores:
         size,method,precision=s['model'].split()
-        if method=='E4':
+        if method=='E4' or (method=='E3' and size=='4B'):
             continue  # The E4 tables are independently rebuilt from the traces below.
         public={'Minimal':'Base','Neither':'Prompt','E0':'LoRA','E3':'E3'}[method]
         j=f"{s['j_per_query']:.2f}"
@@ -246,7 +281,7 @@ def build():
         score,rows=read_run(platform,label,path,key,cases)
         scores.append(score)
         runs[platform][label]=(score,rows,samples(rows,chunks,draws,platform=='Jetson'))
-    require(len(runs['Jetson'])==14 and len(runs['Frigg'])==9,'run count')
+    require(len(runs['Jetson'])==14+len(sizes.ADDED) and len(runs['Frigg'])==9,'run count')
     check_tables(scores)
     pairs=[]
     for platform,index in runs.items():
@@ -255,10 +290,12 @@ def build():
                 left,right=right,left
             pairs.append(differences(platform,index[right],index[left]))
     raw,spread=repeats(cases)
-    require(len(pairs)==127,'pair count')
+    require(len(pairs)==math.comb(14+len(sizes.ADDED),2)+36,'pair count')
     general=list(details.summarize_generalization())
     training=list(details.training())
     live=list(details.live())
+    cache=list(sizes.cache())
+    thermal=list(sizes.thermals())
     truth={r['case_id']:r for r in cases}
     errors=[details.error_counts('v6',platform,label,rows,truth)
             for platform,group in runs.items() for label,(_,rows,_) in group.items()]
@@ -270,8 +307,10 @@ def build():
     contents.update({'metrics.csv':encode(scores),'paired.csv':encode(pairs),
                      'rounds.csv':encode(raw),'spread.csv':encode(spread),
                      'training.csv':encode(training),'generalization.csv':encode(general),
+                     'conditional_paired.csv':encode(list(conditional_pairs(general))),
                      'errors.csv':encode(errors),'live.csv':encode(live),
-                     'README.md':render(scores,pairs,spread,details.inventory(general,training,live))})
+                     'cache.csv':encode(cache),'thermal.csv':encode(thermal),
+                     'README.md':render(scores,pairs,spread,details.inventory(general,training,live,cache))})
     return contents
 
 
@@ -288,6 +327,5 @@ if __name__=='__main__':
             require(path.exists() and path.read_bytes()==body.encode(),f'{path} differs. Run ./n12 report')
         else:
             path.write_bytes(body.encode())
-    print(f"{'Verified' if args.check else 'Generated'} {len(contents)} files, "
-          "23 main runs, 127 comparisons, 25 generalization runs, 9 training records, "
-          "9 repeat rounds and 30 live checks. See results/closure/README.md")
+    counts={k:len(list(csv.DictReader(io.StringIO(v)))) for k,v in contents.items() if k.endswith('.csv')}
+    print(f"{'Verified' if args.check else 'Generated'} {len(contents)} files. See results/closure/README.md", counts)

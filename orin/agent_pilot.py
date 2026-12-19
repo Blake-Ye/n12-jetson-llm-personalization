@@ -5,20 +5,24 @@ from n12_agent.backends import build_model
 from n12_agent.telemetry import ReplayTelemetry
 import json
 import time
+import os
+from pathlib import Path
 
 
 def main():
-    model, name = build_model("local", local_port=18080)
+    model, name = build_model("local", model_name=os.environ.get("ALIAS"), local_port=int(os.environ.get("PILOT_PORT",18080)))
     read = power_reader()
     cases = list(map(json.loads, (ROOT/"data/v6/val.jsonl").read_text().splitlines()))
     out = ROOT / "outputs" / f"agent-pilot-{time.time_ns()}.jsonl"
+    if os.environ.get("PILOT_OUTPUT"):
+        out = Path(os.environ["PILOT_OUTPUT"])
     print(out, flush=True)
 
     def call(i, mode):
         row = cases[i]
         env = ReplayTelemetry(row["scenario"], row["telemetry_snapshot"])
         record = run_diagnostic(row["messages"][1]["content"], model, name, env,
-                                profile="prompt", case_id=row["case_id"], max_retries=0,
+                                profile=os.environ.get("PILOT_PROFILE","prompt"), case_id=row["case_id"], max_retries=0,
                                 backend="local", cache_mode=mode)
         return dict(case_id=record.case_id, mode=mode, calls=record.tool_calls,
                     turns=record.cache_turns, logical=record.prompt_tokens,

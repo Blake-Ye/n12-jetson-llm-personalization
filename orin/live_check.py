@@ -1,11 +1,21 @@
 """Bounded local fixtures. No configuration changes and no external services."""
-import http.server, json, random, socket, subprocess, sys, threading, time
+import hashlib, http.server, json, os, random, socket, subprocess, sys, threading, time, urllib.request
 from pathlib import Path
 from contextlib import contextmanager
 from replay import measured, power_reader
 from n12_agent.agent import run_diagnostic
 from n12_agent.backends import build_model
 from n12_agent.telemetry import JetsonTelemetry
+
+def proc_cpu_pct(pid,window=1.0):
+    def ticks():
+        raw=Path(f'/proc/{pid}/stat').read_text()
+        f=raw[raw.rfind(')')+2:].split()
+        return int(f[11])+int(f[12])
+    t0,c0=time.monotonic(),ticks()
+    time.sleep(window)
+    t1,c1=time.monotonic(),ticks()
+    return 100.0*(c1-c0)/(os.sysconf('SC_CLK_TCK')*(t1-t0))
 
 class Health(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
@@ -30,13 +40,13 @@ def fixture(kind):
             bound.bind(('127.0.0.1',0))
             sensor=JetsonTelemetry(health_port=bound.getsockname()[1])
         else:
-            cmd={'cpu':[sys.executable,'-c','import time\nend=time.monotonic()+18\nwhile time.monotonic()<end: pass'],
+            cmd={'cpu':[sys.executable,'-c','import time\nend=time.monotonic()+25\nwhile time.monotonic()<end: pass'],
                  'rss':[sys.executable,'-c','import time\nb=[]\nfor i in range(72): b.append(bytearray(2**20)); time.sleep(.25)'],
                  'gpu':['outputs/closure/load_probe']}[kind] if kind!='idle_gpu' else None
             if cmd:
                 child=subprocess.Popen(cmd)
             sensor=JetsonTelemetry(pid=child.pid if child else None)
-        time.sleep(1.5)
+        time.sleep(3.0 if kind=='cpu' else 1.5)
         if child and child.poll() is not None:
             raise RuntimeError('fixture failed')
         yield sensor,child
@@ -59,10 +69,14 @@ Q={'cpu':('get_top_processes','Show the top 5 processes by CPU usage and diagnos
 Q['idle_gpu']=(*Q['gpu'][:2],'healthy')
 
 def main():
-    model,name=build_model('local',model_name='Qwen3-1.7B',local_port=18081)
+    model,name=build_model('local',model_name=os.environ.get('ALIAS','Qwen3-1.7B'),local_port=18081)
+    with urllib.request.urlopen('http://127.0.0.1:18081/props') as f:
+        model_path=Path(json.load(f)['model_path'])
+    with model_path.open('rb') as stream:
+        sha=hashlib.file_digest(stream,'sha256').hexdigest()
     read=power_reader()
     rng=random.Random(312)
-    out=Path('outputs/closure/live.jsonl')
+    out=Path(sys.argv[1]) if len(sys.argv)>1 else Path('outputs/closure/live.jsonl')
     with out.open('x') as log:
         for run in range(5):
             for kind in rng.sample(list(Q),len(Q)):
@@ -71,6 +85,9 @@ def main():
                 with fixture(kind) as (sensor,child):
                     def baseline():
                         d=getattr(sensor,tool)()
+                        if kind=='cpu':
+                            windows=[round(proc_cpu_pct(child.pid),2) for _ in range(3)]
+                            return dict(data=d,pid=child.pid,cpu_windows=windows,proc_stat_cpu_percent=min(windows))
                         if kind!='rss':time.sleep(1)
                         return dict(data=d)
                     before=measured(read,baseline)
@@ -81,7 +98,7 @@ def main():
                     result=measured(read,query)
                     data=before['data']
                     if kind=='cpu':
-                        valid=any(p['pid']==child.pid and p['cpu_percent']>=80 for p in data['processes'])
+                        valid=before['proc_stat_cpu_percent']>=80.0
                     elif kind=='rss':
                         seq=data['rss_kib']
                         valid=seq[-1]>=1.15*seq[0] and all(b>a for a,b in zip(seq,seq[1:]))
@@ -93,6 +110,6 @@ def main():
                     observed=[o for o in result['observations'] if o['tool']==tool and o['ok']]
                     hit=bool(observed and (result['diagnosis'] or {}).get('status')==gold)
                     print(json.dumps(dict(run=run,kind=kind,expected=gold,fixture_ok=valid,hit=hit,
-                                          control=before,agent=result)),file=log,flush=True)
+                                          model_sha256=sha,control=before,agent=result)),file=log,flush=True)
                     print(run,kind,valid,hit,flush=True)
 if __name__=='__main__':main()

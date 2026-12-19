@@ -5,6 +5,7 @@ import random
 from collections import defaultdict
 from statistics import mean
 from weighted_report import ROOT, BOARD, PROFILES, RUNS, FT, lines, read, sample_f1, _aggregate
+from main_metrics import REPORTS, report_link
 
 out = ROOT / "results/n12-comparison"
 out.mkdir(exist_ok=True)
@@ -192,5 +193,5 @@ md.extend(["","## 如何解读这些结果","",
 "- 0.6B 校准在验证集净增 10 题，测试集净减 5 题。现有证据不足以支持更换量化方案。",
 "- 板端每组只跑一轮，0.6B 分段休息 20 秒，其他两档 5 秒。4B 加载时两次触发内存保护，分批重启后完成。功耗与温度为采样值。没有单独记录每个模型的进程峰值内存，也没有九组关闭缓存的配对对照。"])
 md.extend(["","## 复核数据","","运行 `Jetson/.venv/bin/python orin/compare_runs.py`。原评分器的全部汇总字段、逐题比较及训练各阶段记录见以下 CSV。","",
-" · ".join(f"[{label}](results/n12-comparison/{key}.csv)" for label,key in zip(("评分","用时能耗","分题型","训练","训练阶段","成对差异","量化","逐题"),("metrics","timing_energy","tasks","train","phases","paired","imatrix","cases")))])
-(ROOT/"N12_COMPARISON.md").write_text("\n".join(md)+"\n")
+" · ".join(f"[{label}]({report_link(out)}/{key}.csv)" for label,key in zip(("评分","用时能耗","分题型","训练","训练阶段","成对差异","量化","逐题"),("metrics","timing_energy","tasks","train","phases","paired","imatrix","cases")))])
+(REPORTS/"N12_COMPARISON.md").write_text("\n".join(md)+"\n")

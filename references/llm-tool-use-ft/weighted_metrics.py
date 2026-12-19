@@ -2,7 +2,7 @@
 from statistics import mean
 
 from audit import lines, read, main as audit
-from main_metrics import RESULTS, ROOT, sample_f1
+from main_metrics import REPORTS, RESULTS, ROOT, report_link, sample_f1
 
 RUNS = {
     "0.6B": "n12-v7-06bmlHU0hrz",
@@ -37,7 +37,7 @@ def rebuild():
         best = max(scores, key=lambda v: v["eval_agent_score"])
         assert train["best_checkpoint"].endswith(f"checkpoint-{best['step']}")
         energy = train["energy"]["overall"]
-        training.append(f"|[{size}](results/{run}/logs/train_energy_summary.json)|"
+        training.append(f"|[{size}]({report_link(logs)}/train_energy_summary.json)|"
                         f"{h['batch_size']} × {h['grad_accum']}|{best['step']}|"
                         f"{best['eval_strict_success']:.2%}|{energy['duration_s']/60:.1f}|"
                         f"{energy['energy_j']/3600:.2f}|")
@@ -63,7 +63,7 @@ def rebuild():
             conditional = mean(r["plan_ok"] for r in rows if r["query_type"] == "conditional")
             e = p["energy"]["energy_j"]
             per_pass = f"{e/good:.2f}" if good else "—"
-            table.append(f"|{size}|[{title}](results/{run}/logs/eval_predictions_{key}.jsonl)|"
+            table.append(f"|{size}|[{title}]({report_link(logs)}/eval_predictions_{key}.jsonl)|"
                          f"{mean(map(sample_f1, rows)):.2%}|{c['plan_accuracy']:.2%}|"
                          f"{conditional:.2%}|{c['diagnosis_macro_f1']:.2%}|"
                          f"{good/400:.2%} ({good})|{c['avg_latency_ms']/1000:.3f}|"
@@ -73,7 +73,7 @@ def rebuild():
 
 if __name__ == "__main__":
     table, by_task, paired, training = rebuild()
-    (ROOT / "WEIGHTED_LORA.md").write_text(f"""# Qwen3 加权 LoRA 对比
+    (REPORTS / "WEIGHTED_LORA.md").write_text(f"""# Qwen3 加权 LoRA 对比
 
 Frigg RTX PRO 6000 Blackwell，BF16，v6 固定测试集 400 题，每类 100 题。Minimal 和 LoRA 使用相同短提示，Neither 使用统一长提示。按[原评分规则](MAIN_METRICS.md)重放所有输出并复核功耗。括号内为严格通过题数，条件计划准确率只统计条件题。
 

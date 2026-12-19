@@ -30,7 +30,7 @@ Jetson/.venv/bin/python references/llm-tool-use-ft/audit.py results/n12-v7-06bml
 
 ## 测试集
 
-Minimal 和 LoRA 使用同一短提示，Neither 使用删去并行和条件两行规则的提示。按[既有指标](../../MAIN_METRICS.md)汇总。推理秒数为每题参与的批量生成时间，未包含真实工具执行。J/成功包括所有失败任务耗电。单次试训未设置同尺寸普通 LoRA 对照，无法单独归因于加权，也未测分布外泛化。
+Minimal 和 LoRA 使用同一短提示，Neither 使用删去并行和条件两行规则的提示。按[既有指标](../../docs/reports/MAIN_METRICS.md)汇总。推理秒数为每题参与的批量生成时间，未包含真实工具执行。J/成功包括所有失败任务耗电。单次试训未设置同尺寸普通 LoRA 对照，无法单独归因于加权，也未测分布外泛化。
 
 |方法|Sample-F1|计划准确率|诊断 Macro-F1|严格成功率|推理秒/题|J/题|J/成功|
 |---|---:|---:|---:|---:|---:|---:|---:|

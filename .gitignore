@@ -10,6 +10,7 @@ __pycache__/
 archive/
 references/llm-tool-use-ft/data/sft_qwen3/
 results/*
+!results/README.md
 !results/n12-v6-5dt9VGV0/
 !results/n12-v6-4b-8gFQKlVV/
 !results/n12-v6-zerolPK5l4uI/
@@ -44,3 +45,5 @@ results/follow-80G4wjLA/orin/*.sh
 !results/closure/
 
 !results/e4/
+
+!results/sizes-v1/
