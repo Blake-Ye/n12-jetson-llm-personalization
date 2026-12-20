@@ -1,0 +1,32 @@
+\head{PROJECT REPORT}
+\begin{center}
+{\LARGE\bfseries Energy-Efficient LLM Personalization: Prompt Engineering vs. Parameter-Efficient Fine-Tuning\par}
+\smallskip
+{\large\color{ink}Tool-based device diagnosis on NVIDIA Jetson Orin Nano\par}
+{\normalsize Ziqing Ye \qquad Yassine El Mokdadi\par}
+\end{center}
+\section{Introduction}
+Can shorter instructions save enough energy on an embedded device to repay the cost of adapting a large language model (LLM)? Our diagnostic assistant must choose sensors, decide when to probe further and return a verifiable diagnosis.
+
+We adapt three Qwen3 instruction models~\cite{qwen} with 0.6, 1.7 and 4 billion parameters (0.6B, 1.7B and 4B). Low-rank adaptation (LoRA) freezes the original weights and trains small matrix updates~\cite{lora}. Luccioni et al.\ compare deployment costs for a fixed volume of inferences~\cite{power}. We also measure energy per correct diagnosis, since skipping a required probe can make a cheap answer unusable.
+
+\lab{Main findings.} Weighting tool calls and diagnosis fields during LoRA training raised strict success by 42.00 to 61.50 percentage points over prompting. Only 0.6B initially had a 95\% confidence interval entirely above zero for energy saved per request. After balancing conditional examples and standardizing summaries, 1.7B and 4B at 4 bits also met this criterion. Replacing a prompted 4B model with the refined 8-bit models would recover training energy after an estimated 5,664 requests at 0.6B or 10,354 at 1.7B.
+
+\section{Project Description}
+The primary comparison uses the same 400 requests, tool definitions, decoding limits and four-bit inference format for each of three configurations at each model size.
+
+\textbf{Base.} The original instruction model receives a short prompt specifying read-only access, evidence rules and the output format. All configurations share these interface requirements.
+
+\textbf{Prompt.} We add diagnostic thresholds and worked examples without updating weights. We selected one prompt on the validation set and used it for all three sizes.
+
+\textbf{Standard LoRA.} We train on diagnostic trajectories, giving more weight to tool calls and diagnosis fields. The merged model uses the short Base prompt. We then vary training examples and weight precision.
+
+Let $N$ count requests, $e_P$ and $e_L$ denote mean joules per request for Prompt and LoRA, and $E_T$ denote joules for one training run. The ceiling rounds the crossing up to a whole request.
+\begin{align}
+ E_{\mathrm{prompt}}(N) & = N\,e_P, \label{eq:prompt}\\[3pt]
+ E_{\mathrm{LoRA}}(N)   & = E_T + N\,e_L, \label{eq:lora}\\[5pt]
+ N_{\mathrm{break\text{-}even}} & =
+   \left\lceil \frac{E_T}{e_P-e_L} \right\rceil
+   \quad\text{for } e_P > e_L . \label{eq:cross}
+\end{align}
+If $e_L\geq e_P$, no positive request count recovers the training cost under this model.

@@ -1,0 +1,30 @@
+\head{INFERENCE ENERGY}
+\subsection{Why can a shorter prompt cost more?}
+During \emph{prefill}, the model processes input tokens. A key/value (KV) cache stores attention states so the server can reuse a common prefix across turns or requests, a strategy also used by SGLang~\cite{sglang}. During \emph{decoding}, each new token depends on earlier output. A shorter input can save little prefill time when most of the prefix is already cached.
+
+For 1.7B at 4 bits, switching from Prompt to Standard LoRA reduced logical input by 45.4\% but uncached input by only 7.3\%. With average module power near 10.9 W in both runs, a longer generation time can outweigh this saving. The observed increase of 0.91 J per request has a paired 95\% interval of $[-1.38,2.76]$ J. The sign can change with the workload.
+
+\capline{\label{tab:tasks}1.7B at 4 bits. Each row contains 100 requests, including failures.}
+\begin{tab}{lrrrrr}
+ & \multicolumn{2}{c}{Output tokens} & \multicolumn{2}{c}{J per request} & Contribution\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Task & Prompt & Standard & Prompt & Standard & to mean (J)\\
+\midrule
+\input{generated/tasks}\\
+\end{tab}
+\note{Standard denotes Standard LoRA. Each contribution is the row's energy difference (Standard minus Prompt) multiplied by its share of requests. Totals use unrounded values.}
+
+\lab{Where the extra energy went.} No-tool requests added 0.751 J to the overall mean. Both systems processed 19.13 uncached tokens on these requests. Standard LoRA generated 8.94 more tokens and took 280 ms longer to decode. Parallel calls offset much of this increase.
+
+On conditional requests, model turns increased from 2.12 to 2.27 while calls fell from 1.50 to 1.36. Calling both tools immediately accounted for 38 failures with Prompt and nine with Standard LoRA. Premature stops changed only from 21 to 19. Waiting for evidence can cost a model turn even when it avoids an unnecessary probe.
+
+\subsection{What if both precisions generate identical text?}
+\capline{\label{tab:matched}Post-hoc comparison on matching trajectories within each adapter.}
+\begin{tab}{llrrrr}
+Size & LoRA & Matched /400 & 4-bit J & 8-bit J & Increase\\
+\midrule
+\input{generated/matches}\\
+\end{tab}
+Quantization stores an approximation to the merged weights using fewer bits. The two formats can alter both the cost of each generation and the sequence of tool decisions.
+
+We retained requests with identical text at every turn and identical tool observations. On the 347 matched 1.7B Balanced LoRA cases, mean decode time rose from 2.659 to 3.032 s. This subset excludes changed decisions. Weight traffic and quantization kernels may contribute, but we did not measure memory bandwidth directly.

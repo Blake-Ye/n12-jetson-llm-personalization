@@ -24,8 +24,8 @@ Frigg 的独立输出目录包含展开符号链接的 train_scripts、prompts�
 在项目根目录重放测试输出并积分功耗记录，运行以下命令。
 
 ```sh
-Jetson/.venv/bin/python references/llm-tool-use-ft/audit.py results/n12-v7-06bmlHU0hrz --neither
-Jetson/.venv/bin/python references/llm-tool-use-ft/audit.py results/n12-v7-06bmlHU0hrz/val --neither --validation
+Jetson/.venv/bin/python platforms/workstation/audit.py results/n12-v7-06bmlHU0hrz --neither
+Jetson/.venv/bin/python platforms/workstation/audit.py results/n12-v7-06bmlHU0hrz/val --neither --validation
 ```
 
 ## 测试集

@@ -8,7 +8,8 @@ __pycache__/
 .ruff_cache/
 *.bak
 archive/
-references/llm-tool-use-ft/data/sft_qwen3/
+platforms/workstation/data/sft_qwen3/
+.build/
 results/*
 !results/README.md
 !results/n12-v6-5dt9VGV0/

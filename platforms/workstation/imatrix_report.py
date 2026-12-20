@@ -3,7 +3,7 @@ from weighted_metrics import ROOT, RESULTS, read, lines
 from main_metrics import REPORTS, report_link
 from eval_sft import _case_steps, _aggregate
 
-HERE = ROOT / "references/llm-tool-use-ft"
+HERE = ROOT / "platforms/workstation"
 OUT = RESULTS / "frigg-imatrix-06"
 PROMPT = (HERE / "prompts/base.md").read_text()
 
@@ -58,7 +58,7 @@ def main():
         q, i, b = passed["q4"], passed["imat"], passed["bf16"]
         report += ["", f"按同题配对，校准相对普通 Q4 新通过 {len(i-q)} 题，退步 {len(q-i)} 题，净变化 {len(i)-len(q):+d} 题。BF16 通过而普通 Q4 未通过的 {len(b-q)} 题中，校准追回 {len((b-q)&i)} 题。", ""]
     report += ["测试顺序为验证集 BF16、普通 Q4、校准 Q4，测试集反向。各轮预热三条验证请求，验证集包含这三题。NVML 读取 GPU 累计能量差，计时包含本地 HTTP、回放、评分及日志写入，不含模型加载、预热、校准和量化。各跑一次，微小能耗差不宜外推。此表无法替代 Jetson 的板端实测。", "",
-               "从项目根目录执行 `Jetson/.venv/bin/python references/llm-tool-use-ft/imatrix_report.py` 复核并重建。"]
+               "从项目根目录执行 `Jetson/.venv/bin/python platforms/workstation/imatrix_report.py` 复核并重建。"]
     (REPORTS/"IMATRIX_06.md").write_text("\n".join(report)+"\n")
 
 

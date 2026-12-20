@@ -43,4 +43,4 @@ Frigg RTX PRO 6000 Blackwell，BF16，v6 固定测试集 400 题，每类 100 �
 
 各规模均使用 rank 16、alpha 32、学习率 0.00015 和相同加权规则。0.6B 使用 run_06b.sh，其余使用 run_weighted.sh。推理批量均为 16，每题时间只统计参与的批量生成，不能代替 Jetson 单请求端到端实测。单次运行无法分离加权本身的因果贡献，也未检验分布外泛化。
 
-在项目根目录运行 `Jetson/.venv/bin/python references/llm-tool-use-ft/weighted_metrics.py` 可重新生成本表。
+在项目根目录运行 `Jetson/.venv/bin/python platforms/workstation/weighted_metrics.py` 可重新生成本表。

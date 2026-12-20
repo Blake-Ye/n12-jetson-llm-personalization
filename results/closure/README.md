@@ -2,6 +2,8 @@
 
 本页由原始结果生成。更新用 `./n12 report`，交付前运行 `./n12 verify-report` 检查手改、漏行和源数据变化。
 
+[部署概览与精度覆盖](overview.md) · [按题型能耗](by_task.csv) · [匹配轨迹](matched_precision.csv)
+
 [主表 CSV](metrics.csv) · [全部同平台配对区间](paired.csv) · [复测逐轮数据](rounds.csv) · [轮间波动](spread.csv)
 
 ## 数据覆盖与缺口

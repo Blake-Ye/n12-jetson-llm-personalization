@@ -111,7 +111,7 @@ def supplemental(output,failures_csv):
         hits=sum(r['fixture_ok'] and r['hit'] for r in data)
         report.append(f"|{kind}|{valid}|{hits}|{power('control'):.2f}|{power('agent'):.2f}|{mean(r['agent']['wall_ms'] for r in data)/1000:.2f}|")
     report.extend(['','healthy 为本机独立 HTTP 200 响应，down 为端口未监听导致连接拒绝。cpu 使用单核忙进程，rss 使用限时增长进程，gpu 使用 20 秒内退出的 CUDA 工作负载，idle_gpu 不注入负载。现场仅测单项诊断。首次运行因探针脚本变量重名中断，排除其两条记录，修复后从头完整运行。','',
-        '复核命令为 `Jetson/.venv/bin/python orin/closure_report.py`。'])
+        '复核命令为 `Jetson/.venv/bin/python analysis/closure_report.py`。'])
     return "\n".join(report)+"\n"
 
 

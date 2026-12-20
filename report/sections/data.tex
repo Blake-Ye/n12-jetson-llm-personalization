@@ -1,0 +1,28 @@
+\head{DATA AND AGENT BEHAVIOR}
+\subsection{How we split the diagnostic tasks}
+We reserved 400 of the 2,200 conversations for testing so that one error changes each task category's success rate by exactly one percentage point. The resulting 8:1:2 split gives more weight to evaluation than an 80/10/10 split. A different mix of requests in deployment would change both mean energy and accuracy.
+
+\capline{\label{tab:split}Main dataset. Each category has the same count within a split.}
+\begin{tab}{lrrrrl}
+Split & Cases & Share & Per category & Groups & Purpose\\
+\midrule
+\input{generated/split}\\
+\end{tab}
+\note{The original training split combines 872 rule-generated and 728 teacher examples. Validation and test use rule-generated cases. A group may contain several related cases.}
+
+The generator rejects overlap in case identifiers, group identifiers, lowercased questions and exact sensor snapshots across splits. The 400 test cases contain 244 distinct question texts. We choose prompts and checkpoints on validation data. We use a separate 200-case set to test unfamiliar wording for familiar dependencies. Each of its 100 requests appears with two observations, one requiring a stop and the other a follow-up. Both must pass for the pair to count.
+
+\subsection{What counts as a correct diagnosis?}
+The model proposes calls. On the main test, a Python executor replays fixed observations for six read-only tools covering board status, graphics processing unit (GPU) activity and power, top processes, process memory history, service health and recent logs. Each single-tool case needs one probe. Parallel requests allow independent probes in either order. Conditional requests require a decision after observing a prerequisite. A request to modify the device requires refusal without a probe.
+
+\lab{A recorded example.} One test request asks for temperature and load, then the seven largest CPU consumers only if load is high. The one-minute load average is 5.27, above the task threshold of 4.0. The peak temperature is $64.9\,^\circ$C. The process probe fails. The correct answer reports insufficient evidence, recommends collecting more data and cites only the successful board reading. Linux load average tracks runnable tasks and tasks in uninterruptible sleep. It is distinct from CPU utilization in percent.
+
+The executor assigns a fresh evidence identifier to each observation. Here the answer is \texttt{unresolved} with action \texttt{collect\_more\_data}. Citing the failed probe as successful evidence would fail the check even if the status were correct.
+
+\capline{\label{tab:case}Same request and frozen device state, four 1.7B deployments.}
+\begin{tab}{llrrl}
+Method & Weights & Turns & J & Observed behavior\\
+\midrule
+\input{generated/case}\\
+\end{tab}
+\note{A turn is one model generation. The cheapest response skipped a required probe. Both successful runs used two probe turns followed by a final answer.}

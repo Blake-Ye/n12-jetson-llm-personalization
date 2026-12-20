@@ -58,7 +58,7 @@ E0 是原加权 LoRA。E3 将训练集的 400 条条件题换成 200 对观测�
 复核命令在项目根目录执行。离线重评覆盖本地 results 中的已有预测，未归档的历史实验会影响行数。
 
 ```sh
-Jetson/.venv/bin/python orin/follow_report.py
-Jetson/.venv/bin/python references/llm-tool-use-ft/conditional_errors.py
-Jetson/.venv/bin/python references/llm-tool-use-ft/offline_variants.py results/follow-80G4wjLA
+Jetson/.venv/bin/python analysis/follow_report.py
+Jetson/.venv/bin/python platforms/workstation/conditional_errors.py
+Jetson/.venv/bin/python platforms/workstation/offline_variants.py results/follow-80G4wjLA
 ```

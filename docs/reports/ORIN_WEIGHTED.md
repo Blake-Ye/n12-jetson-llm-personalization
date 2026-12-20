@@ -67,4 +67,4 @@
 |4B|1.7B Base|269.43|-42.551|不回本|+644.889|1,505|
 |4B|1.7B Prompt|269.43|-43.704|不回本|+3.234|299,921|
 
-运行 `Jetson/.venv/bin/python orin/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录](../../results/orin-weighted-v6/platform.txt)和[量化权重哈希](../../results/orin-weighted-v6/models.sha256)。
+运行 `Jetson/.venv/bin/python analysis/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录](../../results/orin-weighted-v6/platform.txt)和[量化权重哈希](../../results/orin-weighted-v6/models.sha256)。

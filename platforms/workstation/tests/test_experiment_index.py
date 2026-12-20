@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 ROOT=Path(__file__).resolve().parents[3]
-sys.path.insert(0,str(ROOT/'orin'))
+sys.path.insert(0,str(ROOT/'analysis'))
 import experiment_index as index
 import size_metrics as sizes
 from math import comb
@@ -103,6 +103,8 @@ def test_conditional_intervals_use_paired_requests():
 
 def test_navigation_links():
     pages=[ROOT/'README.md',ROOT/'results/README.md',index.OUT/'README.md',*ROOT.glob('docs/**/*.md')]
+    pages.extend(ROOT.glob('platforms/*/README.md'))
+    pages.extend([ROOT/'analysis/README.md', ROOT/'report/README.md', index.OUT/'overview.md'])
     for path in pages:
         for link in re.findall(r'\]\(([^)]+)\)',path.read_text()):
             if '://' not in link and not link.startswith('#'):
@@ -150,3 +152,30 @@ def test_added_runs_reconcile_with_sources():
             assert float(r['cached'])==float(r['energy_saved_pct'])==0
     for r in table('thermal.csv'):
         assert index.digest(ROOT/r['source'])==r['source_sha256']
+
+
+def test_task_energy_reconciles_with_board_totals():
+    board = {r['model']: r for r in table('metrics.csv') if r['platform'] == 'Jetson'}
+    tasks = table('by_task.csv')
+    assert {r['model'] for r in tasks} == board.keys()
+    for label, score in board.items():
+        parts = [r for r in tasks if r['model'] == label]
+        assert len(parts) == 4 and all(int(r['n']) == 100 for r in parts)
+        assert sum(int(r['passed']) for r in parts) == int(score['strict_count'])
+        total = sum(float(r['joules']) * int(r['n']) for r in parts)
+        assert total == pytest.approx(float(score['total_j']))
+
+
+def test_precision_match_requires_equal_text_and_observations():
+    import energy_analysis
+    a = dict(case_id='a', turn_outputs=['x'], observations=[], board_j=1, server_turns=[])
+    b = dict(a, case_id='b')
+    c = dict(a, case_id='c')
+    low = [a, b, c]
+    high = [dict(a, board_j=2), dict(b, observations=[1]), dict(c, turn_outputs=['y'])]
+    runs = {'1.7B E4 Q4': (None, low, None), '1.7B E4 Q8': (None, high, None)}
+    row, = index.energy_analysis.matched_precision(runs)
+    assert row['matched'] == 1 and row['increase_pct'] == 100
+    high.reverse()
+    with pytest.raises(ValueError, match='Unpaired'):
+        list(energy_analysis.matched_precision(runs))

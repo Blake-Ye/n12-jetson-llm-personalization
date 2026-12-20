@@ -1,0 +1,42 @@
+\head{CONTROLLED COMPARISON}
+\section{Quality, latency and inference energy}
+Like the Berkeley Function Calling Leaderboard~\cite{bfcl}, we test parallel calls and abstention. Our \emph{plan} metric requires the right tools, arguments, multiplicity and dependencies. Independent calls can occur in either order. A \emph{strict pass} also requires valid JSON (a structured text format), the correct status and action, valid evidence and a grounded summary of at most 25 words. Energy per pass divides all request energy, including failures, by the number of strict passes.
+
+\capline{\label{tab:quality}Jetson results for the same 400 requests per configuration, 4-bit weights.}
+\begin{tab}{llrrrrrr}
+Size & Method & Plan (\%) & Pass (\%) & W & s/request & J/request & J/pass\\
+\midrule
+0.6B & Base   &27.75&3.75&9.37&2.114&19.81&528.35\\
+     & Prompt &39.25&12.75&9.53&2.360&22.50&176.47\\
+     & Standard LoRA &83.75&\textbf{74.25}&9.36&1.884&17.64&23.76\\
+\midrule
+1.7B & Base   &71.00&5.00&10.91&3.358&36.63&732.63\\
+     & Prompt &73.75&39.00&10.92&3.248&35.48&90.97\\
+     & Standard LoRA &89.75&\textbf{81.00}&10.91&3.335&36.39&44.92\\
+\midrule
+4B   & Base   &72.25&23.50&10.89&7.218&78.59&334.44\\
+     & Prompt &72.50&46.00&10.89&7.588&82.65&179.67\\
+     & Standard LoRA &95.00&\textbf{90.25}&10.86&7.290&79.18&87.74\\
+\end{tab}
+
+The 4B prompt improved strict success by 22.50 points over Base, while plan accuracy moved by only 0.25 points. Much of the gain therefore came after tool selection. LoRA also improved the plan itself. The 4B model completed 361 requests correctly, compared with 184 for Prompt.
+
+\capline{\label{tab:tokens}Jetson token processing and workstation inference, Prompt / Standard LoRA.}
+\begin{tab}{lrrr}
+Measurement & 0.6B & 1.7B & 4B\\
+\midrule
+Logical input tokens/request & 3,306 / 1,772 & 3,309 / 1,806 & 3,231 / 1,871\\
+Uncached input tokens/request &302 / 246&285 / 264&293 / 275\\
+Output tokens/request &92.9 / 79.9&77.2 / 83.9&82.0 / 81.3\\
+First-turn prefill (ms) &37.6 / 35.1&66.2 / 63.5&135.1 / 130.5\\
+Decode throughput (tokens/s) &42.38 / 45.41&26.29 / 27.41&11.94 / 12.22\\
+\midrule
+Frigg GPU J/request &70.65 / 49.21&125.21 / 69.61&162.97 / 122.27\\
+Frigg peak GPU memory (MiB) &7,914 / 7,152&12,028 / 9,886&24,010 / 18,004\\
+Frigg strict pass (\%) &19.75 / 77.00&40.75 / 86.00&45.00 / 92.75\\
+\end{tab}
+\note{Token counts sum all turns per request. Decode speed excludes the first token of each turn. Frigg used the bfloat16 format (BF16) in batches of 16. Its GPU energy and memory describe a separate workload.}
+
+\lab{Why shorter prompts can cost more.} At 1.7B, caching reduced the difference in actual input work to roughly 21 tokens. LoRA generated 6.7 more tokens per request and spent 2.995 s decoding versus 2.868 s for Prompt. That increase outweighed the 0.032 s prefill saving. First-turn prefill excludes later turns and client overhead. End-to-end time to first token remains unmeasured, as does peak process memory on Jetson.
+
+\lab{Workstation comparison.} For Standard LoRA on Frigg, GPU-only break-even estimates were 17,963, 8,127 and 23,835 requests in ascending model size. Batching, precision, hardware and power measurement all changed between platforms. Fernandez et al.\ also find that workload and platform affect energy savings~\cite{fernandez}.

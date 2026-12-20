@@ -26,4 +26,4 @@
 
 测试顺序为验证集 BF16、普通 Q4、校准 Q4，测试集反向。各轮预热三条验证请求，验证集包含这三题。NVML 读取 GPU 累计能量差，计时包含本地 HTTP、回放、评分及日志写入，不含模型加载、预热、校准和量化。各跑一次，微小能耗差不宜外推。此表无法替代 Jetson 的板端实测。
 
-从项目根目录执行 `Jetson/.venv/bin/python references/llm-tool-use-ft/imatrix_report.py` 复核并重建。
+从项目根目录执行 `Jetson/.venv/bin/python platforms/workstation/imatrix_report.py` 复核并重建。

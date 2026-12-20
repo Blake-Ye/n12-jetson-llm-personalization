@@ -10,7 +10,7 @@
 
 ## 分阶段提示实验
 
-同一官方后训练模型先用[工具提示](../../references/llm-tool-use-ft/prompts/router.md)执行原生调用。遇到无调用的输出即交接，不要求严格生成 []。第二阶段仅接收[诊断提示](../../references/llm-tool-use-ft/prompts/diagnosis.md)、原问题和实际观测，不传工具定义或第一阶段的自由文本。异常调用或超出预算沿用原失败规则。两阶段均计费。先在验证集前 16 题试运行，明确了空观测时的拒绝规则，再冻结两份提示。与 v2 相比也改变了措辞、示例和上下文，无法单独估计拆分阶段的因果作用。
+同一官方后训练模型先用[工具提示](../../platforms/workstation/prompts/router.md)执行原生调用。遇到无调用的输出即交接，不要求严格生成 []。第二阶段仅接收[诊断提示](../../platforms/workstation/prompts/diagnosis.md)、原问题和实际观测，不传工具定义或第一阶段的自由文本。异常调用或超出预算沿用原失败规则。两阶段均计费。先在验证集前 16 题试运行，明确了空观测时的拒绝规则，再冻结两份提示。与 v2 相比也改变了措辞、示例和上下文，无法单独估计拆分阶段的因果作用。
 
 |模型|方案|计划准确率|诊断 Macro-F1|严格成功|需工具题严格成功|GPU J/题|
 |---|---|---:|---:|---:|---:|---:|
@@ -24,11 +24,11 @@
 - 分阶段共完成 382、400 次交接，只有 115、142 次交接前输出为 []，有 257、250 次输出超过 100 字符。相对 v2，平均每题输出 token 从 91.9 增至 215.8、80.3 增至 200.7。平均轮数从 2.21 增至 3.32、1.75 增至 2.79。Frigg GPU 毛能耗包含整个推理阶段，未在 Jetson 上实测。
 - 两方案均正确调用并获得相同观测的需工具题中，1.7B 严格成功从 50/155 到 55/155，4B 从 102/171 到 95/171。此子集由结果筛选，仅用于排查。
 
-[1.7B 日志](../../results/n12-v6-stageNPPpNaPI/small/logs/) · [4B 日志](../../results/n12-v6-stageNPPpNaPI/large/logs/) · [复算脚本](../../references/llm-tool-use-ft/compare_staged.py)
+[1.7B 日志](../../results/n12-v6-stageNPPpNaPI/small/logs/) · [4B 日志](../../results/n12-v6-stageNPPpNaPI/large/logs/) · [复算脚本](../../platforms/workstation/compare_staged.py)
 
 ```bash
 ./n12 audit n12-v6-stageNPPpNaPI
-Jetson/.venv/bin/python -B references/llm-tool-use-ft/compare_staged.py results/n12-v6-stageNPPpNaPI
+Jetson/.venv/bin/python -B platforms/workstation/compare_staged.py results/n12-v6-stageNPPpNaPI
 ```
 
 ## 无 N12 系统提示词：只看调用计划
@@ -83,4 +83,4 @@ Jetson/.venv/bin/python -B references/llm-tool-use-ft/compare_staged.py results/
 
 Frigg 显卡功率约每 0.5 秒采样，切换阶段额外采样；按时间做梯形积分。1.7B 训练全流程 1672 个样本，865.06 秒，345915.43 J = 96.09 Wh，含加载、验证和保存，扣待机为 94.21 Wh，单看 train 阶段为 79.65 Wh。推理毛能耗按各 eval 阶段总焦耳除以 400，不含加载和预热。两次评测待机基线差异较大（75.41 W 和 9.14 W），跨尺寸仅报告毛能耗，未做重复控温测量。非整机或 Jetson 功耗。
 
-4B 使用 Qwen/Qwen3-4B revision 1cfa9a7208912126459214e8b04321603b3df60c。1.7B 适配器 SHA-256：6da8556cbf40f2df42a8a90d397676b34663aaed8562f387545ef42a93644015。数据摘要在 [manifest](../../references/llm-tool-use-ft/data/v6/manifest.json)，复算见 [复现与审计](../reproduction.md)。
+4B 使用 Qwen/Qwen3-4B revision 1cfa9a7208912126459214e8b04321603b3df60c。1.7B 适配器 SHA-256：6da8556cbf40f2df42a8a90d397676b34663aaed8562f387545ef42a93644015。数据摘要在 [manifest](../../platforms/workstation/data/v6/manifest.json)，复算见 [复现与审计](../reproduction.md)。

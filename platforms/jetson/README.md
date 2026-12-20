@@ -2,9 +2,22 @@
 
 目标是比较单请求条件下的完整工具计划、严格成功率和每成功任务板端焦耳。训练保留在 Frigg。板上只部署推理、回放和只读遥测。
 
+[项目首页](../../README.md) · [Agent 子模块](../../Jetson/) · [工作站导出](../workstation/README.md) · [读取已有结果](../../results/closure/overview.md)
+
+## 先选运行位置
+
+|在何处执行|入口|作用|
+|---|---|---|
+|本地仓库根目录|[deploy.sh](deploy.sh)|通过 SSH 白名单同步 Agent、评分器、提示和验证及测试数据|
+|板端 ~/projects/N12|[replay.py](replay.py)|在固定快照上测模型的工具计划、成功率、时间和输入功率|
+|板端 ~/projects/N12|[agent_check.py](agent_check.py)|检查实际遥测和缓存行为|
+|本地仓库根目录|[离线复算](../../analysis/README.md)|读取已归档日志，不会启动板端服务|
+
+仓库内的 platforms/jetson/ 同步到设备后仍叫 orin/。板上无需重命名目录。不要把下列服务启动和 GPU 实测命令当成阅读既有结果的准备步骤。
+
 ## 重建
 
-在 Mac 的 N12 根目录运行 `./orin/deploy.sh`。SSH 别名为 orin，安装在 `~/projects/N12`，无需 sudo。用 `./orin/deploy.sh --sync-only` 更新代码与回放数据，不重装依赖。脚本使用文件白名单，不同步训练集、密钥或历史输出。子模块需要本地主仓库所记录的 Jetson 提交。
+在 Mac 的 N12 根目录运行 `./platforms/jetson/deploy.sh`。SSH 别名为 orin，安装在 `~/projects/N12`，无需 sudo。用 `./platforms/jetson/deploy.sh --sync-only` 更新代码与回放数据，不重装依赖。脚本使用文件白名单，不同步训练集、密钥或历史输出。子模块需要本地主仓库所记录的 Jetson 提交。
 
 安装锁定 uv、Python 3.12 系列、Jetson/uv.lock、llama.cpp b12782 源码和 Qwen3 模板。使用 CUDA 12.6 编译 SM87，Ninja 双并发。启动用 `orin/serve.sh`，固定单槽、4096 上下文、F16 KV 和本机 18080 端口。默认权重来自 unsloth/Qwen3-1.7B-GGUF 的 Q4_K_M，文件和模板的 SHA-256 在 install.sh。此文件用于部署验收，正式量化对照要从同一源权重生成各精度。
 

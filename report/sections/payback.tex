@@ -1,0 +1,32 @@
+\head{CUMULATIVE ENERGY}
+\section{When does fine-tuning pay for itself?}
+Following the emphasis on serving conditions in the ML.ENERGY benchmark~\cite{mlenergy}, we specify a single warm Jetson serving the measured task mix. We add one Frigg GPU training run to Jetson module energy. This excludes development runs and facility overhead.
+
+\capline{\label{tab:standard}Standard LoRA versus Prompt at the same size and precision.}
+\begin{tab}{lrrrrrr}
+ & Training & Peak GPU & Training & Saving per & Break-even & Equal output\\
+Size & min & MiB & J & request (J) & requests & passes\\
+\midrule
+0.6B&18.14&55,944&385,127&$+4.859$&79,262&2,522\\
+1.7B&20.26&23,936&451,779&$-0.908$&None&9,811\\
+4B&39.49&49,548&969,955&$+3.466$&279,864&10,551\\
+\end{tab}
+\note{Peak memory covers the full training run. The 0.6B run used a micro-batch of eight and two gradient accumulation steps. Both larger models used a micro-batch of two and eight steps. A larger micro-batch can increase peak memory even with the same effective batch size of 16. The last column uses energy per strict pass in~\eqref{eq:cross} at a fixed task mix.}
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{payback.pdf}
+\end{center}
+\note{\textbf{Figure 1.} Cumulative energy of Standard LoRA, including training, minus Prompt. Below zero, LoRA has consumed less energy. The 1.7B line rises because its per-request saving is negative.}
+
+\capline{\label{tab:cumulative}Projected energy in megajoules, Prompt / Standard LoRA including training.}
+\begin{tab}{lrrr}
+Requests & 0.6B & 1.7B & 4B\\
+\midrule
+10,000 &0.225 / 0.562&0.355 / 0.816&0.826 / 1.762\\
+100,000 &2.250 / 2.149&3.548 / 4.090&8.265 / 8.888\\
+300,000 &6.750 / 5.678&10.644 / 11.368&24.794 / 24.725\\
+\end{tab}
+
+At 1,000 requests per day, the 0.6B estimate corresponds to about 79 days and the 4B estimate to 280 days. At 100 requests per day both take ten times as long, assuming the same warm cache and task mix. These are extrapolations from 400 requests per run.
+
+\lab{Sensitivity to workload.} A paired bootstrap resampled 52 scenario groups 10,000 times. The 95\% percentile intervals for per-request savings were $[2.90,6.97]$ J at 0.6B, $[-2.76,1.38]$ J at 1.7B and $[-2.23,9.45]$ J at 4B. Only the first remained positive. Some workloads have no 4B crossing. We next test whether changing the training data moves that crossing.

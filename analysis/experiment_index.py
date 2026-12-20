@@ -3,6 +3,7 @@ import argparse
 import csv
 import io
 import itertools
+import energy_analysis
 import experiment_details as details
 import size_metrics as sizes
 import closure_report
@@ -195,6 +196,7 @@ def repeats(cases):
 def render(scores,pairs,spread,inventory):
     md=['# N12 实验总表','',
         '本页由原始结果生成。更新用 `./n12 report`，交付前运行 `./n12 verify-report` 检查手改、漏行和源数据变化。','',
+        '[部署概览与精度覆盖](overview.md) · [按题型能耗](by_task.csv) · [匹配轨迹](matched_precision.csv)','',
         '[主表 CSV](metrics.csv) · [全部同平台配对区间](paired.csv) · [复测逐轮数据](rounds.csv) · [轮间波动](spread.csv)','',
         *inventory,
         'v6 固定 400 题。成功要求计划和最终诊断全部通过。J/题为总焦耳除以 400，J/成功为同一总焦耳除以严格通过数，含失败耗电。Minimal 为短提示，Neither 为选定长提示，E0 为原加权 LoRA，E3 为成对训练加分支加权，E4 进一步调整条件数据与摘要目标。','']
@@ -301,7 +303,13 @@ def build():
             for platform,group in runs.items() for label,(_,rows,_) in group.items()]
     for split,platform,label,gold,path in details.generalization():
         errors.append(details.error_counts(split,platform,label,lines(path),details.indexed(gold)))
+    board = runs["Jetson"]
     contents=closure_report.artifacts()
+    contents.update({
+        "overview.md": energy_analysis.overview(board, general),
+        "by_task.csv": encode(list(energy_analysis.by_task(board))),
+        "matched_precision.csv": encode(list(energy_analysis.matched_precision(board))),
+    })
     for name,body in e4_report.artifacts().items():
         contents['../e4/'+name]=body
     contents.update({'metrics.csv':encode(scores),'paired.csv':encode(pairs),

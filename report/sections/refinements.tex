@@ -1,0 +1,34 @@
+\head{TRAINING AND PRECISION}
+\section{Can training refinements change the result?}
+Standard LoRA on 1.7B used slightly more energy per request than Prompt. We therefore tested whether changing the training examples could reduce that cost while preserving the ability to follow conditional instructions.
+
+\textbf{Branch LoRA} pairs the same request with two observations. One requires stopping and the other requires another probe. It raises the loss weight on the first decision after the observation and selected tool and argument tokens to $3\times$.
+
+\textbf{Balanced LoRA} keeps those weights, redistributes 400 conditional examples across six dependencies and ten sentence patterns, and standardizes 410 training summaries. Each model still trains on 1,600 conversations. The comparison measures the combined effect of these changes.
+
+\capline{\label{tab:refinements}Training method and weight precision on Jetson.}
+\begin{tab}{lllrrrrr}
+Size & LoRA & Weights & Pass /400 & s/req. & J/req. & Conditional /200 & Pairs /100\\
+\midrule
+0.6B & Branch &8-bit&332&1.75&18.66&149&66\\
+     & Balanced &8-bit&367&1.60&16.98&142&57\\
+\midrule
+1.7B & Branch &4-bit&352&3.22&35.20&127&42\\
+     & Branch &8-bit&357&3.71&43.80&165&72\\
+     & Balanced &4-bit&356&2.95&32.11&113&36\\
+     & Balanced &8-bit&375&3.39&39.91&158&72\\
+\midrule
+4B   & Branch &4-bit&379&7.06&76.78&162&71\\
+     & Balanced &4-bit&386&6.76&73.38&171&81\\
+     & Balanced &8-bit&383&7.40&88.83&171&83\\
+\end{tab}
+\note{Time and energy refer to the main 400 queries. The conditional column counts passes on 200 frozen queries with unfamiliar wording and known dependencies. A pair passes only if the model handles both the stop and continue cases of the same request correctly.}
+
+\subsection{What changed at the branch decision?}
+Quantization can affect accuracy and execution speed differently~\cite{quant}. For 1.7B Balanced LoRA, 8-bit weights gained 55 confirmation passes and lost 10 relative to 4-bit weights. Premature stops fell from 43 to 3. For 4B, the two precisions each passed 171 queries, with seven gains and seven losses. The 4-bit model already had zero premature stops on that set.
+
+A separate workstation probe helps explain the 1.7B result. We supplied the 1.7B Standard LoRA model with the correct first call and identical observations. On 50 cases requiring another tool, the median log-probability advantage of starting a tool call over starting the final JSON fell from 4.14 with BF16 weights to 0.41 with 4-bit weights. Eighteen decisions switched to stopping and none switched back.
+
+This supports a plausible mechanism for early stopping. The probe compared different precisions and an earlier adapter than Table~\ref{tab:refinements}. It cannot establish why 4B behaved differently.
+
+\lab{A separate trade-off.} At 1.7B and 8 bits, moving from Branch to Balanced reduced summary-only errors from 23 to 2 on the main test. Premature parallel calls rose from 8 to 22 on confirmation. Both methods passed 72 complete pairs. The main-test gain therefore did not extend to both branches of more unfamiliar requests.

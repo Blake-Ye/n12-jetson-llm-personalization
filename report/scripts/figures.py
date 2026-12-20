@@ -10,8 +10,8 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = Path(__file__).resolve().parents[2]
+HERE = ROOT / "report/figures"
 
 
 def records(name):
@@ -58,7 +58,7 @@ ax.set(xlim=(0,320),ylim=(-1.28,1.1),yticks=[-1,-.5,0,.5,1],
        ylabel='Standard LoRA minus Prompt (MJ)',xlabel='Requests (thousands)',xticks=range(0,321,40))
 ax.yaxis.set_major_formatter(StrMethodFormatter('{x:g}'))
 ax.tick_params(axis='y',length=0)
-fig.savefig(HERE/'payback.pdf')
+fig.savefig(HERE/'payback.pdf', metadata={'CreationDate': None})
 plt.close(fig)
 
 fig, ax = plt.subplots(figsize=(6.25, 2.18))
@@ -79,7 +79,7 @@ for size,color,marker in zip(sizes,colors,['o','s','^']):
 ax.set(xlim=(10,100),ylim=(88,97.5),yticks=[89,91,93,95,97],ylabel='Strict success (%)',
        xlabel='Module energy per strict success (J)')
 ax.tick_params(axis='y',length=0)
-fig.savefig(HERE/'deployments.pdf')
+fig.savefig(HERE/'deployments.pdf', metadata={'CreationDate': None})
 # Only machine-readable keys below refer to the archived run names.
 print("Model | Training | Precision | Prompt size | Training J | J saved/request | Requests | Passes")
 for size in sizes:

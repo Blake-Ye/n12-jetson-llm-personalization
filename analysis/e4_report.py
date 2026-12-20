@@ -168,7 +168,7 @@ def artifacts():
             k=f'17-E{e}-q{q}'
             v,h=data['frigg'][k],data['frigg']['holdout-'+k]
             md.append(f"|E{e} Q{q}|{v['strict']}|{h['conditional']['strict']}|{h['pairs']['e2e_strict_ok']}|{h['parallel']['strict']}|")
-    md.extend(['','复核命令为 `Jetson/.venv/bin/python orin/e4_report.py`。'])
+    md.extend(['','复核命令为 `Jetson/.venv/bin/python analysis/e4_report.py`。'])
     return {'README.md': '\n'.join(md)+'\n', 'metrics.json': json.dumps(data,indent=2)+'\n'}
 
 

@@ -1,0 +1,26 @@
+\head{INTERPRETATION AND SOURCES}
+\section{Conclusions and limitations}
+\textbf{Training pays off under specific workloads.} For the standard 4-bit comparison, only 0.6B showed a positive per-request saving throughout its 95\% interval. Balanced LoRA brought 1.7B and 4B below their respective prompt costs at 4 bits. At the measured means, 1.7B 8-bit has no break-even point against its same-size prompt. When it replaces the 4B prompt, the projected break-even point is 10,354 requests.
+
+\textbf{Choosing a deployment.} With Balanced LoRA, 0.6B at 8 bits used 75.7\% less energy per pass than 4B at 4 bits. It gave up 4.75 percentage points on the main test and 14.5 on conditional confirmation. We favor 0.6B for routine monitoring, 1.7B at 8 bits for a live demonstration, and 4B at 4 bits when conditional accuracy takes priority.
+
+\textbf{Limits.} We used one board and one training seed per configuration. The 400-request benchmark uses synthetic sensor snapshots. Live trials cover only six controlled conditions. The three rounds measure short-term variation. We lack 8-bit Prompt controls and a 4-bit 0.6B Balanced LoRA run. Comparisons across weight formats describe complete deployments. A same-precision Prompt control would isolate the effect of adaptation more closely. Keyword and numeric checks can miss semantic errors or reject valid paraphrases. We revisited the main test during development and added sizes to a known confirmation set. Results cover new wording for familiar dependencies. Interactive users who also change the environment, as in $\tau^2$-Bench~\cite{tau}, remain outside this study. Intervals reflect scenario sampling without adjustment for multiple comparisons.
+
+\begingroup\small
+\setlength{\parskip}{1pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\bibitem{qwen} A. Yang et al., \href{https://arxiv.org/abs/2505.09388}{Qwen3 Technical Report}. arXiv:2505.09388, 2025.
+\bibitem{lora} E. J. Hu et al., \href{https://arxiv.org/abs/2106.09685}{LoRA: Low-Rank Adaptation of Large Language Models}. ICLR, 2022.
+\bibitem{power} S. Luccioni, Y. Jernite and E. Strubell, \href{https://doi.org/10.1145/3630106.3658542}{Power Hungry Processing: Watts Driving the Cost of AI Deployment?} ACM FAccT, 2024.
+\bibitem{jetson} NVIDIA, \href{https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html}{Jetson Linux Developer Guide, Orin series power monitors}. R36.4.4, updated January 2026.
+\bibitem{tek} A. Tek, L. Wei{\ss}beck, A. Rachmann and H. Poschmann, \href{https://doi.org/10.3390/electronics15153372}{Measurement Boundaries and Sequence-Dependent Hardware-State Realization in Edge-AI Energy Benchmarking: A Blocked Factorial Study on the NVIDIA Jetson Orin Nano}. Electronics 15(15), 3372, 2026.
+\bibitem{peft} Hugging Face, \href{https://huggingface.co/docs/peft/v0.17.0/en/package_reference/lora}{PEFT documentation, LoRA configuration}. Version 0.17.0, 2025.
+\bibitem{sglang} L. Zheng et al., \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/724be4472168f31ba1c9ac630f15dec8-Abstract-Conference.html}{SGLang: Efficient Execution of Structured Language Model Programs}. NeurIPS, 2024.
+\bibitem{bfcl} S. G. Patil et al., \href{https://proceedings.mlr.press/v267/patil25a.html}{The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models}. ICML, pp. 48371--48392, 2025.
+\bibitem{fernandez} J. Fernandez et al., \href{https://aclanthology.org/2025.acl-long.1563/}{Energy Considerations of Large Language Model Inference and Efficiency Optimizations}. ACL, 2025.
+\bibitem{mlenergy} J.-W. Chung et al., \href{https://arxiv.org/abs/2505.06371}{The ML.ENERGY Benchmark: Toward Automated Inference Energy Measurement and Optimization}. NeurIPS Datasets and Benchmarks, 2025.
+\bibitem{quant} R. Jin et al., \href{https://arxiv.org/abs/2402.16775}{A Comprehensive Evaluation of Quantization Strategies for Large Language Models}. arXiv:2402.16775, 2024.
+\bibitem{tau} V. Barres et al., \href{https://arxiv.org/abs/2506.07982}{$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment}. arXiv:2506.07982, 2025.
+\end{thebibliography}
+\endgroup

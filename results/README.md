@@ -1,10 +1,11 @@
 # 实验记录导航
 
-写报告从 **[实验总表](closure/README.md)** 开始。表中的模型名可打开原始统计，CSV 的 `source` 或 `predictions` 列给出逐题记录在仓库里的路径。这里仅指路，不再手抄数字。
+先看 **[Jetson 部署概览与精度覆盖](closure/overview.md)**，再查[实验总表](closure/README.md)。表中的模型名可打开原始统计，CSV 的 `source` 或 `predictions` 列给出逐题记录在仓库里的路径。这里仅指路，不再手抄数字。
 
 |想查什么|打开哪里|
 |---|---|
 |模型效果、耗时、功率和能耗|[主表](closure/metrics.csv) · [同平台配对区间](closure/paired.csv)|
+|分题型能耗与量化对照|[18 组 × 4 类](closure/by_task.csv) · [相同轨迹的 4/8 位对照](closure/matched_precision.csv)|
 |条件调用、泛化和失败原因|[按测试集区分的成绩](closure/generalization.csv) · [条件集配对区间](closure/conditional_paired.csv) · [错误分类](closure/errors.csv) · [1.7B E3 Q8 错题](closure/failures.csv)|
 |板端重复性和现场故障|[逐轮](closure/rounds.csv) · [波动](closure/spread.csv) · [现场](closure/live.csv)|
 |缓存节省的 token、时间和电量|[缓存对照](closure/cache.csv) · [板端温度和内存](closure/thermal.csv)|

@@ -231,6 +231,6 @@ Frigg 为 BF16 Transformers 批量 16，Jetson 为 llama.cpp Q4 单请求，不�
 
 ## 复核数据
 
-运行 `Jetson/.venv/bin/python orin/compare_runs.py`。原评分器的全部汇总字段、逐题比较及训练各阶段记录见以下 CSV。
+运行 `Jetson/.venv/bin/python analysis/compare_runs.py`。原评分器的全部汇总字段、逐题比较及训练各阶段记录见以下 CSV。
 
 [评分](../../results/n12-comparison/metrics.csv) · [用时能耗](../../results/n12-comparison/timing_energy.csv) · [分题型](../../results/n12-comparison/tasks.csv) · [训练](../../results/n12-comparison/train.csv) · [训练阶段](../../results/n12-comparison/phases.csv) · [成对差异](../../results/n12-comparison/paired.csv) · [量化](../../results/n12-comparison/imatrix.csv) · [逐题](../../results/n12-comparison/cases.csv)

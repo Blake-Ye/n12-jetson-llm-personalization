@@ -6,8 +6,8 @@ from pathlib import Path
 from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
-FT = ROOT / "references/llm-tool-use-ft"
-sys.path[:0] = [str(FT), str(FT / "train_scripts")]
+FT = ROOT / "platforms/workstation"
+sys.path[:0] = [str(FT), str(FT / "train_scripts"), str(ROOT / "platforms/jetson")]
 from weighted_metrics import RUNS, read, lines, sample_f1
 from main_metrics import REPORTS, report_link
 from eval_sft import _case_steps, _aggregate
@@ -181,7 +181,7 @@ def main():
 {header}
 {chr(10).join(cross)}
 
-运行 `Jetson/.venv/bin/python orin/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录]({report_link(BOARD)}/platform.txt)和[量化权重哈希]({report_link(BOARD)}/models.sha256)。
+运行 `Jetson/.venv/bin/python analysis/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录]({report_link(BOARD)}/platform.txt)和[量化权重哈希]({report_link(BOARD)}/models.sha256)。
 """
     (REPORTS/"ORIN_WEIGHTED.md").write_text(report)
     print(report)
