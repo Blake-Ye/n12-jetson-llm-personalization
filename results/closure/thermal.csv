@@ -1,8 +1,14 @@
 block,samples,peak_tj,min_available_mib,swap_rise_mib,oc_events,source,source_sha256
+06-e3-q4-blind,238,52.875,2821,0,0,results/sizes-v1/thermal/06-e3-q4-blind.thermal.jsonl,627b0fb9af885851c99c723122b50ea32895a133b3965d6589f30a60f54ca821
+06-e3-q4-load,10,46.343,2901,0,0,results/sizes-v1/thermal/06-e3-q4-load.thermal.jsonl,5a35719eea81b752bc71c31153c18143e2336db1282b2ebfa4464a10e79fc79d
+06-e3-q4-test,444,52.843,2833,0,0,results/sizes-v1/thermal/06-e3-q4-test.thermal.jsonl,391def546ca8ebf41a432a197ec2907cdbd4db0edbf78977b7e23a59ae56a634
 06-e3-q8-blind,208,55.093,2722,0,0,results/sizes-v1/thermal/06-e3-q8-blind.thermal.jsonl,bac7a3f938fc4696e7d93c3268d76cdbdf7f1b5460a13506cc13a53d7d0e1165
 06-e3-q8-cache,52,54.0,2525,0,0,results/sizes-v1/thermal/06-e3-q8-cache.thermal.jsonl,8e09802f40aa60baaba017a3d997c3ac81b0388845157111486e74a8036239e2
 06-e3-q8-live,130,53.406,2497,0,0,results/sizes-v1/thermal/06-e3-q8-live.thermal.jsonl,60aec346615af12152c73cdbbd85f4714b954a4000c56c0fa7cc5b9810423b42
 06-e3-q8-repeat,128,55.062,2709,0,0,results/sizes-v1/thermal/06-e3-q8-repeat.thermal.jsonl,67ffcef6ba398f914bb32db8ef589de7c29a9fac40fbc9a1c12e8de134341a60
+06-e4-q4-blind,219,52.812,2759,0,0,results/sizes-v1/thermal/06-e4-q4-blind.thermal.jsonl,55dfc9613072e3c2f765b3291fe2bf5b8ba3ab327b0943588a758f8a01bb16a2
+06-e4-q4-load,8,47.687,2820,0,0,results/sizes-v1/thermal/06-e4-q4-load.thermal.jsonl,31814de50fc69d3f45187c2cc9b0c736c7cdac7713e52430c65eaec17f6c76f8
+06-e4-q4-test,392,52.937,2768,0,0,results/sizes-v1/thermal/06-e4-q4-test.thermal.jsonl,8fcb164cecd8f934bd238d90d9ddf76a9aa8daafe56af2abedcd4581f6f0ff2e
 06-e4-q8-blind,199,55.406,2625,0,0,results/sizes-v1/thermal/06-e4-q8-blind.thermal.jsonl,6855d0ad68063ef262515d05429a0844492c3710e9ca0e23e349ed96e4843c00
 06-e4-q8-cache,44,54.0,2537,0,0,results/sizes-v1/thermal/06-e4-q8-cache.thermal.jsonl,9e641a130bd46748173f0d6dfed333c063ff52fb9fdfb633a0bed0de224a9efc
 06-e4-q8-live,127,53.656,2478,0,0,results/sizes-v1/thermal/06-e4-q8-live.thermal.jsonl,ea4079e570f25015571e6c7f001cbcfd226cb6998dd436366022aceb634d6e5b

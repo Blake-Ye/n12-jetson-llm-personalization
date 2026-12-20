@@ -7,7 +7,9 @@
 |0.6B|Base|4-bit|15|2.11|19.81|528.35|—|
 |0.6B|Prompt|4-bit|51|2.36|22.50|176.47|—|
 |0.6B|Standard LoRA|4-bit|297|1.88|17.64|23.76|—|
+|0.6B|Branch LoRA|4-bit|294|2.01|18.82|25.60|121|
 |0.6B|Branch LoRA|8-bit|332|1.75|18.66|22.48|149|
+|0.6B|Balanced LoRA|4-bit|330|1.75|16.34|19.80|121|
 |0.6B|Balanced LoRA|8-bit|367|1.60|16.98|18.50|142|
 |1.7B|Base|4-bit|20|3.36|36.63|732.63|—|
 |1.7B|Prompt|4-bit|156|3.25|35.48|90.97|—|
@@ -29,11 +31,11 @@
 
 |尺寸|Base|Prompt|Standard LoRA|Branch LoRA|Balanced LoRA|
 |---|---:|---:|---:|---:|---:|
-|0.6B|4-bit|4-bit|4-bit|8-bit|8-bit|
+|0.6B|4-bit|4-bit|4-bit|4-bit / 8-bit|4-bit / 8-bit|
 |1.7B|4-bit|4-bit|4-bit|4-bit / 8-bit|4-bit / 8-bit|
 |4B|4-bit|4-bit|4-bit|4-bit|4-bit / 8-bit|
 
-[补测优先级与公平比较](../../docs/precision.md)
+[4-bit 主对照和回本估算](4bit.md) · [补测协议](../../docs/precision.md)
 
 Base 是短指令，Prompt 增加规则和示例。Standard LoRA 加权学习关键字段，Branch LoRA 加入成对条件决策，Balanced LoRA 进一步均衡句式并规范摘要。
 

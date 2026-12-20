@@ -104,7 +104,8 @@ def test_conditional_intervals_use_paired_requests():
 def test_navigation_links():
     pages=[ROOT/'README.md',ROOT/'results/README.md',index.OUT/'README.md',*ROOT.glob('docs/**/*.md')]
     pages.extend(ROOT.glob('platforms/*/README.md'))
-    pages.extend([ROOT/'analysis/README.md', ROOT/'report/README.md', index.OUT/'overview.md'])
+    pages.extend([ROOT/'analysis/README.md', ROOT/'report/README.md', index.OUT/'overview.md',
+                  index.OUT/'4bit.md'])
     for path in pages:
         for link in re.findall(r'\]\(([^)]+)\)',path.read_text()):
             if '://' not in link and not link.startswith('#'):
@@ -152,6 +153,31 @@ def test_added_runs_reconcile_with_sources():
             assert float(r['cached'])==float(r['energy_saved_pct'])==0
     for r in table('thermal.csv'):
         assert index.digest(ROOT/r['source'])==r['source_sha256']
+
+
+def test_small_controls_complete_the_four_bit_matrix():
+    models = {r['model']: r for r in table('metrics.csv')
+              if r['platform']=='Jetson' and r['model'].endswith(' Q4')}
+    assert set(models) == {f'{size} {method} Q4' for size in ('0.6B', '1.7B', '4B')
+                           for method in ('Minimal', 'Neither', 'E0', 'E3', 'E4')}
+    confirmed = {r['model']: r for r in table('generalization.csv')
+                 if r['dataset']=='e4-confirmation' and r['platform']=='Jetson'}
+    thermal = {r['block'] for r in table('thermal.csv')}
+    for name in sizes.verify_small_q4():
+        label = sizes.LABELS[name]
+        assert {name + '-' + phase for phase in ('load', 'test', 'blind')} <= thermal
+        main = models[label]
+        score = index.read(ROOT/main['summary'])
+        assert score['count'] == int(main['n']) == 400
+        for metric, field in [('sample_f1', 'sample_f1'), ('plan', 'plan_accuracy'),
+                              ('diagnosis_macro_f1', 'diagnosis_macro_f1'), ('mean_w', 'mean_board_w')]:
+            assert float(main[metric]) == pytest.approx(score[field])
+        assert int(confirmed[label]['conditional_n']) == 200
+        assert int(confirmed[label]['pair_n']) == 100
+        assert confirmed[label]['dataset_sha256'] == index.digest(sizes.BLIND)
+    content = (index.OUT/'4bit.md').read_text()
+    assert content.count('/400|') == 15
+    assert '8-bit' not in content
 
 
 def test_task_energy_reconciles_with_board_totals():

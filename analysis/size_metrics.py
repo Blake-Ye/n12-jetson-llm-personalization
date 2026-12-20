@@ -8,12 +8,15 @@ from guard import check as check_board
 DIR = ROOT/'results/sizes-v1'
 BLIND = ROOT/'results/e4/blind.jsonl'
 LABELS = {
+    '06-e3-q4':'0.6B E3 Q4', '06-e4-q4':'0.6B E4 Q4',
     '06-e3-q8':'0.6B E3 Q8', '06-e4-q8':'0.6B E4 Q8',
     '17-e4-q4':'1.7B E4 Q4', '17-e4-q8':'1.7B E4 Q8',
     '4b-e0-q4':'4B E0 Q4', '4b-e3-q4':'4B E3 Q4',
     '4b-e4-q4':'4B E4 Q4', '4b-e4-q8':'4B E4 Q8',
 }
-ADDED = ('06-e4-q8','4b-e3-q4','4b-e4-q4','4b-e4-q8')
+ORIGINAL = ('06-e4-q8','4b-e3-q4','4b-e4-q4','4b-e4-q8')
+SMALL_Q4 = ('06-e3-q4','06-e4-q4')
+ADDED = ORIGINAL + SMALL_Q4
 FIELD = ('17-e4-q8','06-e3-q8','06-e4-q8','4b-e0-q4','4b-e4-q4')
 REPEATED = ('17-e4-q4',*FIELD)
 
@@ -26,11 +29,25 @@ def model_digest(name):
     return {k:v for v,k in map(str.split,(DIR/'checksums'/'existing.sha256').read_text().splitlines())}[name]
 
 
+def verify_small_q4():
+    cfg = read(DIR/'06-q4-control.json')
+    assert cfg['models'] == list(SMALL_Q4) and set(cfg['weights']) == set(SMALL_Q4)
+    assert cfg['sha'] == digest(BLIND) and cfg['test_sha256'] == digest(FT/'data/v6/test.jsonl')
+    assert cfg['prompt_sha256'] == digest(FT/'prompts/base.md') and cfg['quantization'] == 'Q4_K_M'
+    for name, weights in cfg['weights'].items():
+        assert weights['training_sha256'] == digest(ROOT/weights['training'])
+        assert weights['model_sha256'] == model_digest(name)
+        meta = read(DIR/'test'/name/'metadata.json')
+        assert meta['build'] == cfg['build'] and meta['sample_period_s'] == .1
+        assert meta['port'] == 18081 and meta['pause_s'] == 5 and meta['per_type'] == 0
+    return cfg['models']
+
+
 def verify_design():
     cfg = read(DIR/'freeze.json')
     assert cfg['sha']==digest(BLIND)
     assert cfg['repeat']==read(ROOT/'results/closure/freeze.json')['repeat'] and cfg['rounds']==3
-    assert set(cfg['models'])==set(ADDED)|{'06-e3-q8','4b-e0-q4'}
+    assert set(cfg['models'])==set(ORIGINAL)|{'06-e3-q8','4b-e0-q4'}
     for run in ('06-e4','4b-e3','4b-e4'):
         t = read(DIR/'training'/run/'train_energy_summary.json')
         reference = FT/'data'/('e4' if run.endswith('e4') else 'conditional-v1/paired')
@@ -51,7 +68,8 @@ def verify_design():
         h = t['hyperparams']
         assert h['decision_weighting'] and h['branch_weighting'] and h['effective_batch_size']==16
         assert t['train_data_stats']['conversations']==1600 and not t['train_data_stats']['truncated_turns']
-    return cfg
+    # Keep the original protocol immutable. The later controls reuse the same cases.
+    return [*cfg['models'], *verify_small_q4()]
 
 
 def measured_block(records):
@@ -124,9 +142,9 @@ def cache():
 
 def thermals():
     blocks={k+'-test' for k in ADDED}
-    blocks.update(k+'-blind' for k in read(DIR/'freeze.json')['models'])
+    blocks.update(k+'-blind' for k in verify_design())
     blocks.update(k+'-'+task for k in FIELD for task in ('cache','live','repeat'))
-    blocks.update(k+'-load' for k in ADDED if k.startswith('4b-'))
+    blocks.update(k+'-load' for k in ADDED if k.startswith('4b-') or k in SMALL_Q4)
     blocks.add('17-e4-q4')  # The first repeat block predates task-specific filenames.
     for name in sorted(blocks):
         path=DIR/'thermal'/f'{name}.thermal.jsonl'

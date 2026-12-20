@@ -59,7 +59,7 @@ def generalization():
             yield key,'Jetson','1.7B '+name[3:].replace('-',' ').upper(),d/'blind.jsonl',d/f'{name}-blind.jsonl'
 
 
-    for name in sizes.verify_design()['models']:
+    for name in sizes.verify_design():
         yield 'e4-confirmation','Jetson',sizes.LABELS[name],sizes.BLIND,sizes.DIR/'confirmation'/f'{name}-blind.jsonl'
 
 

@@ -2,7 +2,7 @@
 
 同一条故障请求交给 Qwen3，写更详细的提示词和提前做 LoRA 微调，哪种方案能用更少的电完成正确诊断？我们在 Frigg 记录训练用电，再在 Jetson Orin Nano 上比较 0.6B、1.7B、4B 的准确率、延迟和模组能耗。
 
-**[阅读英文报告](report/N12.pdf)** · **[查看 18 组板端结果](results/closure/overview.md)** · **[交互计算回本点](docs/n12-energy.html)** · [Overleaf 工程](report/N12-Overleaf.zip)
+**[阅读英文报告](report/N12.pdf)** · **[查看 4-bit 对照](results/closure/4bit.md)** · **[交互计算回本点](docs/n12-energy.html)** · [Overleaf 工程](report/N12-Overleaf.zip)
 
 ## 一条任务怎么走
 
@@ -46,7 +46,7 @@ git submodule update --init --recursive
 
 ## 怎么读结果
 
-[各精度缺口与优先级](docs/precision.md) · [专题报告归档](docs/reports/)
+[全部板端配置](results/closure/overview.md) · [0.6B 补测协议](docs/precision.md) · [专题报告归档](docs/reports/)
 
 - [主测试](results/closure/metrics.csv)每组 400 道，四种题型各 100 道。先看严格通过率，再比较秒/题、J/题与 J/成功。最后一项把失败请求的耗电也算入分子。
 - [条件确认](results/closure/generalization.csv)按数据集名称筛选。最新确认集有 100 对请求，每对包含应停和应继续两种情况。

@@ -1,11 +1,11 @@
 # 实验记录导航
 
-先看 **[Jetson 部署概览与精度覆盖](closure/overview.md)**，再查[实验总表](closure/README.md)。表中的模型名可打开原始统计，CSV 的 `source` 或 `predictions` 列给出逐题记录在仓库里的路径。这里仅指路，不再手抄数字。
+先看 **[4-bit 主对照与回本估算](closure/4bit.md)** 或 **[Jetson 部署概览与精度覆盖](closure/overview.md)**，再查[实验总表](closure/README.md)。表中的模型名可打开原始统计，CSV 的 `source` 或 `predictions` 列给出逐题记录在仓库里的路径。这里仅指路，不再手抄数字。
 
 |想查什么|打开哪里|
 |---|---|
 |模型效果、耗时、功率和能耗|[主表](closure/metrics.csv) · [同平台配对区间](closure/paired.csv)|
-|分题型能耗与量化对照|[18 组 × 4 类](closure/by_task.csv) · [相同轨迹的 4/8 位对照](closure/matched_precision.csv)|
+|分题型能耗与量化对照|[各配置 × 4 类](closure/by_task.csv) · [相同轨迹的 4/8 位对照](closure/matched_precision.csv)|
 |条件调用、泛化和失败原因|[按测试集区分的成绩](closure/generalization.csv) · [条件集配对区间](closure/conditional_paired.csv) · [错误分类](closure/errors.csv) · [1.7B E3 Q8 错题](closure/failures.csv)|
 |板端重复性和现场故障|[逐轮](closure/rounds.csv) · [波动](closure/spread.csv) · [现场](closure/live.csv)|
 |缓存节省的 token、时间和电量|[缓存对照](closure/cache.csv) · [板端温度和内存](closure/thermal.csv)|
@@ -21,6 +21,6 @@
 |基础对照|[Jetson](orin-weighted-v6/) · Frigg [0.6B](n12-v7-06bmlHU0hrz/) / [1.7B](n12-weighted-17b8nkWam7F/) / [4B](n12-weighted-4bB6mqWuig/)|
 |早期实验|[提示词](../docs/reports/PROMPT_RESEARCH.md) · [缓存](../docs/reports/PROMPT_CACHE.md) · [早期指标](../docs/reports/MAIN_METRICS.md)|
 
-原实验目录名保留运行编号，方便核对日志。板端的 `outputs/sizes-v1/` 采用平铺文件名，本地按上表分类，测试目录保留每组的元数据、逐题日志和汇总。Frigg 训练记录保留输入哈希和功率采样，模型权重不随仓库分发。
+原实验目录名保留运行编号，方便核对日志。板端的 `outputs/sizes-v1/` 和 `outputs/06-q4-control/` 采用平铺文件名，本地按上表分类，测试目录保留每组的元数据、逐题日志和汇总。Frigg 训练记录保留输入哈希和功率采样，模型权重不随仓库分发。
 
 在仓库根目录运行 `./n12 report` 重新生成总表，再运行 `./n12 verify-report` 核验。两条命令均使用本地记录。需要重新跑模型时参阅[复现说明](../docs/reproduction.md)。

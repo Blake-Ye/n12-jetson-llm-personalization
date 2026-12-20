@@ -8,6 +8,11 @@ if [[ ${LOCK_HELD:-0} != 1 ]]; then exec 9>runtime/weighted-test.lock; fi
 flock -w 14400 9
 nvpmodel -q | grep 15W
 case "$name" in
+  06-e[34]-q4)
+    out=outputs/06-q4-control
+    model=models/06-q4-control/${name%-*}-lora-q4.gguf
+    ALIAS=Qwen3-0.6B
+    [[ $* == "test blind" && ! -e $out/$name-init.json ]] || exit 2 ;;
   17-e4-q?) model=models/e4-v1/17-lora-${name##*-}.gguf; ALIAS=Qwen3-1.7B ;;
   06-e3-q8) model=models/follow-80G4wjLA/06-lora-q8.gguf; ALIAS=Qwen3-0.6B ;;
   4b-e0-q4) model=models/weighted-v6/Qwen3-4B-lora-Q4_K_M.gguf; ALIAS=Qwen3-4B ;;
@@ -18,8 +23,8 @@ case "$name" in
   *) exit 2 ;;
 esac
 export ALIAS LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
-if [[ $model == models/sizes-v1/* ]]; then
-  (cd models/sizes-v1 && sha256sum -c "$name.sha256")
+if [[ $model == models/sizes-v1/* || $model == models/06-q4-control/* ]]; then
+  (cd "${model%/*}" && sha256sum -c "$name.sha256")
 else
   sha=$(awk -v key="$name" '$2==key{print $1}' "$out/existing.sha256")
   echo "$sha  $model"|sha256sum -c -

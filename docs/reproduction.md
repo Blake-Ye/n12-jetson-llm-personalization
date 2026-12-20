@@ -20,7 +20,7 @@ Frigg 训练使用 `projects/Lora_Training/.venv`，依赖版本见 [frigg/](../
 
 ## 命令
 
-[工作站流程](../platforms/workstation/README.md) · [Jetson 部署](../platforms/jetson/README.md) · [报告编译](../report/README.md) · [精度覆盖与补测建议](precision.md)
+[工作站流程](../platforms/workstation/README.md) · [Jetson 部署](../platforms/jetson/README.md) · [报告编译](../report/README.md) · [0.6B 4-bit 补测协议](precision.md)
 
 下方 run 和 train 是早期基线。正式报告的 Standard、Branch、Balanced LoRA 都使用 3 轮、学习率 0.00015，分别由工作站的加权训练脚本启动。
 

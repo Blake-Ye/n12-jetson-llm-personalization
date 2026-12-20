@@ -1,0 +1,22 @@
+{
+  "models": ["06-e3-q4", "06-e4-q4"],
+  "sha": "9ef179e29c9bc458dd45200890e3e82cdab29467165f583c6f0d0492aa74e9bf",
+  "test_sha256": "e24a1bf3b10ca8938ffab2bc00eed4795d0888d2f4b050223d9ed44e3baa784d",
+  "prompt_sha256": "cff5f96f414cdfe62226cde8b4b4b67d90d100e5aa45b10d2337a0d6f73420c2",
+  "quantization": "Q4_K_M",
+  "build": "b1-b671865",
+  "weights": {
+    "06-e3-q4": {
+      "model_sha256": "9b6f70c86a54184bb91b2b06d9d16a0b9ab1d0711b0cfdba86b657910bb7132c",
+      "bf16_sha256": "a0fb7ee89d8a5f1ccd757fc464997717835897fb07758cb6b1350894badf6bee",
+      "training": "results/conditional-F95MKzQx/E3/train_energy_summary.json",
+      "training_sha256": "99edaed47bd92d64a59e110d797c22c651b72df82e6aa06683be1b2e9dad1326"
+    },
+    "06-e4-q4": {
+      "model_sha256": "e41424245e6f28e7999500051a7b2507dd35755966e26f4aabdf5003d875bc0d",
+      "bf16_sha256": "5721741bc9f9cd3bd8d25172f5133edaaf83dfb616fe156557719232f708308e",
+      "training": "results/sizes-v1/training/06-e4/train_energy_summary.json",
+      "training_sha256": "97583338af5dc35d2afa69abdde0a68978f818e6e94655f52a59212048f3c8ae"
+    }
+  }
+}

@@ -196,7 +196,7 @@ def repeats(cases):
 def render(scores,pairs,spread,inventory):
     md=['# N12 实验总表','',
         '本页由原始结果生成。更新用 `./n12 report`，交付前运行 `./n12 verify-report` 检查手改、漏行和源数据变化。','',
-        '[部署概览与精度覆盖](overview.md) · [按题型能耗](by_task.csv) · [匹配轨迹](matched_precision.csv)','',
+        '[4-bit 主对照](4bit.md) · [部署概览与精度覆盖](overview.md) · [按题型能耗](by_task.csv) · [匹配轨迹](matched_precision.csv)','',
         '[主表 CSV](metrics.csv) · [全部同平台配对区间](paired.csv) · [复测逐轮数据](rounds.csv) · [轮间波动](spread.csv)','',
         *inventory,
         'v6 固定 400 题。成功要求计划和最终诊断全部通过。J/题为总焦耳除以 400，J/成功为同一总焦耳除以严格通过数，含失败耗电。Minimal 为短提示，Neither 为选定长提示，E0 为原加权 LoRA，E3 为成对训练加分支加权，E4 进一步调整条件数据与摘要目标。','']
@@ -231,7 +231,8 @@ def render(scores,pairs,spread,inventory):
         '[E4 逐项复核](../e4/README.md) · [E4 冻结设计](../e4/design.md)。主表和追加实验均从逐题日志生成。专题报告中的旧版 Prompt、泛化集、缓存小样本及训练耗电应按各自协议引用。'])
     return '\n'.join(md)+'\n'
 
-KEY=[('0.6B E4 Q8','0.6B E3 Q8'),('4B E3 Q4','4B E0 Q4'),
+KEY=[('0.6B E3 Q4','0.6B E0 Q4'),('0.6B E4 Q4','0.6B E3 Q4'),('0.6B E4 Q4','0.6B E0 Q4'),
+     ('0.6B E4 Q8','0.6B E3 Q8'),('4B E3 Q4','4B E0 Q4'),
      ('4B E4 Q4','4B E3 Q4'),('4B E4 Q8','4B E4 Q4'),('1.7B E4 Q8','4B E4 Q8'),
      ('1.7B E4 Q4','4B E4 Q4'),('1.7B E4 Q8','0.6B E4 Q8'),('1.7B E4 Q8','1.7B E3 Q8'),('1.7B E4 Q4','1.7B E3 Q4'),
      ('1.7B E4 Q8','4B E0 Q4'),('1.7B E4 Q8','1.7B E4 Q4'),('1.7B E3 Q4','1.7B E0 Q4'),('1.7B E3 Q8','1.7B E3 Q4'),('1.7B E3 Q8','4B E0 Q4'),
@@ -254,8 +255,8 @@ def check_tables(scores,root=ROOT/'docs/reports'):
                     f"{name}: {prefix} column {col+1} has {matches[0][col]}, expected {value}")
     for s in scores:
         size,method,precision=s['model'].split()
-        if method=='E4' or (method=='E3' and size=='4B'):
-            continue  # The E4 tables are independently rebuilt from the traces below.
+        if method=='E4' or (method=='E3' and s['model'] not in EXTRA):
+            continue  # Later controls have no row in the historical E3_RESULTS report.
         public={'Minimal':'Base','Neither':'Prompt','E0':'LoRA','E3':'E3'}[method]
         j=f"{s['j_per_query']:.2f}"
         u=f"{s['j_per_success']:.2f}"
@@ -295,6 +296,7 @@ def build():
     require(len(pairs)==math.comb(14+len(sizes.ADDED),2)+36,'pair count')
     general=list(details.summarize_generalization())
     training=list(details.training())
+    training_j = {r['model']: read(ROOT/r['source'])['energy']['overall']['energy_j'] for r in training}
     live=list(details.live())
     cache=list(sizes.cache())
     thermal=list(sizes.thermals())
@@ -304,18 +306,29 @@ def build():
     for split,platform,label,gold,path in details.generalization():
         errors.append(details.error_counts(split,platform,label,lines(path),details.indexed(gold)))
     board = runs["Jetson"]
+    condition_deltas = list(conditional_pairs(general))
+    controls = {sizes.LABELS[name] for name in sizes.SMALL_Q4}
+    def first_inputs(label):
+        return [r["server_turns"][0]["prompt_sha256"] for r in board[label][1]]
+    for label in controls:
+        require(first_inputs(label) == first_inputs("0.6B E0 Q4"), f"{label}: initial inputs")
+    paper_runs = {key:run for key,run in board.items() if key not in controls}
     contents=closure_report.artifacts()
     contents.update({
+        "4bit.md": energy_analysis.four_bit(board, general, training_j, pairs, condition_deltas),
+        "../../docs/n12-energy.html": energy_analysis.calculator(
+            (ROOT/'docs/n12-energy.html').read_text(), board, training_j),
         "overview.md": energy_analysis.overview(board, general),
         "by_task.csv": encode(list(energy_analysis.by_task(board))),
-        "matched_precision.csv": encode(list(energy_analysis.matched_precision(board))),
+        # Keep the manuscript's precision study on its original cohort.
+        "matched_precision.csv": encode(list(energy_analysis.matched_precision(paper_runs))),
     })
     for name,body in e4_report.artifacts().items():
         contents['../e4/'+name]=body
     contents.update({'metrics.csv':encode(scores),'paired.csv':encode(pairs),
                      'rounds.csv':encode(raw),'spread.csv':encode(spread),
                      'training.csv':encode(training),'generalization.csv':encode(general),
-                     'conditional_paired.csv':encode(list(conditional_pairs(general))),
+                     'conditional_paired.csv':encode(condition_deltas),
                      'errors.csv':encode(errors),'live.csv':encode(live),
                      'cache.csv':encode(cache),'thermal.csv':encode(thermal),
                      'README.md':render(scores,pairs,spread,details.inventory(general,training,live,cache))})
