@@ -26,24 +26,26 @@ pdftitle={Energy-Efficient LLM Personalization: Prompt Engineering vs. Parameter
 \section{Introduction}
 Can shorter instructions on an embedded device save enough energy to repay the cost of adapting a large language model (LLM)? A diagnostic assistant makes this question concrete. It must call the right sensors, decide whether an observation warrants another probe, and return a short, verifiable diagnosis. A fast answer that skips a required check has little operational value.
 
-This report studies application-specific personalization of the Qwen3 family~\cite{qwen}. We compare repeated instructions with low-rank adaptation (LoRA), which freezes the original model weights and learns low-rank updates~\cite{lora}. We measure both the cost of serving a fixed number of requests and the cost of obtaining a fixed number of correct diagnoses.
+We adapt three Qwen3 instruction models~\cite{qwen} with 0.6, 1.7 and 4 billion parameters (0.6B, 1.7B and 4B). Low-rank adaptation (LoRA) freezes the original weights and trains small matrix updates~\cite{lora}. Luccioni et al.\ compare deployment costs for a fixed volume of inferences~\cite{power}. For diagnosis we also ask how much energy buys a correct result, since an omitted probe can make a cheap answer unusable.
 
-\lab{Main finding.} Across three model sizes, LoRA increased strict success by 42.00 to 61.50 percentage points over the engineered prompt. On Jetson, only the 0.6B baseline showed a clear reduction in energy per request across sampled scenarios. The 1.7B model illustrates why the denominator matters. Its energy per request rose slightly, yet its energy per correct diagnosis fell by half.
+\lab{Main finding.} Across three model sizes, weighting tool calls and diagnosis fields during LoRA training increased strict success by 42.00 to 61.50 percentage points over the engineered prompt. On Jetson, only the 0.6B model showed a clear reduction in energy per request across sampled scenarios. The 1.7B model illustrates why the denominator matters. Its energy per request rose slightly, yet its energy per correct diagnosis fell by half.
 
 \section{Project Description}
 The primary comparison uses the same 400 requests, tool definitions, decoding limits and four-bit inference format for each of three configurations at each model size.
 
-\textbf{Base (Minimal).} The unmodified instruction model receives the minimum operating contract, including read-only access, evidence rules and the output schema. This baseline retains task instructions because the agent must expose a common interface.
+\textbf{Base.} The original instruction model receives a short prompt specifying read-only access, evidence rules and the output format. All configurations share these interface requirements.
 
-\textbf{Prompt.} The same model receives additional thresholds and worked examples. We use one validation-selected prompt, called \emph{Neither}, across all three sizes.
+\textbf{Prompt.} We add diagnostic thresholds and worked examples without updating weights. We selected one prompt on the validation set and used it for all three sizes.
 
-\textbf{LoRA (E0).} The model learns from diagnostic trajectories. At inference the merged model receives the same short contract as Base. Later training variants are evaluated separately.
+\textbf{Standard LoRA.} We train on diagnostic trajectories, giving more weight to tool calls and diagnosis fields. The merged model uses the short Base prompt. Sections 3 and 4 use this training method throughout. Section 5 tests two refinements.
 
-For $N$ requests, let $e_P$ and $e_L$ denote mean inference joules per request and $E_T$ the energy of one fine-tuning run. The cumulative costs and their crossing are
+Let $N$ count requests, $e_P$ and $e_L$ denote mean joules per request for Prompt and LoRA, and $E_T$ denote joules for one training run. The first whole request count at which LoRA costs no more than Prompt follows from their cumulative energies.
 \begin{align}
- E_{\mathrm{prompt}}(N)&= N e_P,\\
- E_{\mathrm{LoRA}}(N)&= E_T + N e_L,\\
- N_{\mathrm{break\text{-}even}}&=\left\lceil E_T/(e_P-e_L)\right\rceil \qquad (e_P>e_L).
+ E_{\mathrm{prompt}}(N) & = N\,e_P, \label{eq:prompt}\\[3pt]
+ E_{\mathrm{LoRA}}(N)   & = E_T + N\,e_L, \label{eq:lora}\\[5pt]
+ N_{\mathrm{break\text{-}even}} & =
+   \left\lceil \frac{E_T}{e_P-e_L} \right\rceil
+   \quad\text{for } e_P > e_L . \label{eq:cross}
 \end{align}
 If $e_L\geq e_P$, no positive request count recovers the training cost under this model.
 \newpage
@@ -51,49 +53,49 @@ If $e_L\geq e_P$, no positive request count recovers the training cost under thi
 \subsection{Hardware}
 \textbf{Frigg workstation.} An NVIDIA RTX PRO 6000 Blackwell Workstation Edition trained the adapters and ran a separate batch-16 inference comparison. The monitor integrated sampled graphics processing unit (GPU) power over time. Training includes loading, validation and merging. It excludes data preparation, quantization, transfer and other workstation components.
 
-\textbf{Jetson Orin Nano.} The 8 GB board ran in 15 W mode with one active request at a time. Following the platform's rail-monitoring interface~\cite{jetson}, the experiment sampled the \texttt{VDD\_IN} input rail approximately every 100 ms and integrated power with the trapezoidal rule. Each request includes prompt rendering, local communication, generation, tool replay and scoring. The meter counts background board power during each request. Model loading, warm-up, deliberate cooling pauses and idle gaps between requests are excluded.
+\textbf{Jetson Orin Nano.} The 8 GB board ran in 15 W mode with one active request at a time. NVIDIA identifies \texttt{VDD\_IN} as total module power~\cite{jetson}. We sampled it about every 100 ms and integrated by the trapezoidal rule. Tek et al.\ explain why the integration window matters on this board~\cite{tek}. Each request includes prompt rendering, local communication, generation, tool replay and scoring. The meter counts background module power during each request. Model loading, warm-up, deliberate cooling pauses and idle gaps between requests are excluded.
 
 \subsection{Software}
-The Linux and Python workflow used CUDA, Hugging Face Transformers and the Parameter-Efficient Fine-Tuning (PEFT) library~\cite{peft}. LoRA targeted the seven attention and feed-forward projections with rank 16, scale parameter 32 and dropout 0.05. Each run used three epochs, a learning rate of $1.5\times10^{-4}$, effective batch size 16 and seed 42. E0 weighted tool delimiters by $1.5\times$ and selected fields, including tool names and arguments, by $2\times$. Validation scores for plan correctness and strict success determined the checkpoint.
+The Linux and Python workflow used CUDA, Hugging Face Transformers and the Parameter-Efficient Fine-Tuning (PEFT) library~\cite{peft}. LoRA targeted the seven attention and feed-forward projections with rank 16, scale parameter 32 and dropout 0.05. Each run used three epochs, a learning rate of $1.5\times10^{-4}$, effective batch size 16 and seed 42. Standard LoRA weighted tool delimiters by $1.5\times$ and selected fields, including tool names and arguments, by $2\times$. Validation scores for plan correctness and strict success determined the checkpoint.
 
-Jetson Linux R36.4.7 ran \texttt{llama.cpp} revision \texttt{b671865} with a 4,096-token context, greedy decoding, thinking disabled, 256 new tokens per turn, at most six tool calls and no retries. Each baseline service warmed up on a validation request and reused matching key/value (KV) prefixes. The main tests replay frozen sensor observations, so different models encounter the same underlying device state.
+Jetson Linux R36.4.7 ran \texttt{llama.cpp} revision \texttt{b671865} with a 4,096-token context, greedy decoding, thinking disabled, 256 new tokens per turn, at most six tool calls and no retries. Each baseline service warmed up on a validation request and reused matching key/value (KV) prefixes. SGLang also exploits shared prefixes~\cite{sglang}. The main tests replay frozen sensor observations, so different models encounter the same underlying device state.
 
 \subsection{Milestones}
-\textbf{M1. Baselines.} The split contains 1,600 training, 200 validation and 400 test requests. Test scenarios are held apart from training. The four test categories each contain 100 requests for single, parallel, conditional or no-tool behavior.
+\textbf{Baselines.} The split contains 1,600 training, 200 validation and 400 test requests. Test scenarios are held apart from training. The four test categories each contain 100 requests for single, parallel, conditional or no-tool behavior.
 
-\textbf{M2. Personalization.} Each model learned to use six read-only tools. For example, a conditional request may authorize a process list only after a status check shows high load. Calling both tools immediately violates that dependency.
+\textbf{Personalization.} Each model learned to use six read-only tools. For example, a conditional request may authorize a process list only after a status check shows high load. Calling both tools immediately violates that dependency.
 
-\textbf{M3. Characterization.} We measured power, latency, token counts, memory where available, and correctness. Section 3 identifies the timing and memory limits of the logs.
+\textbf{Characterization.} We measured power, latency, token counts, memory where available, and correctness. Section 3 identifies the timing and memory limits of the logs.
 
-\textbf{M4. Break-even.} Section 4 applies equations (1)--(3) to full-precision measurements and reports integer request thresholds, rounded upward.
+\textbf{Break-even.} Section 4 applies equations~\eqref{eq:prompt}--\eqref{eq:cross} to unrounded measurements and reports integer request thresholds, rounded upward.
 
 \subsection{Stretch goals}
-We held rank and target layers fixed (S1), tested four- and eight-bit post-training inference (S2), and examined prompt reuse, output length and request frequency (S3). The study does not estimate the effect of varying rank.
+We tested 4-bit and 8-bit weight quantization after training, then examined prompt reuse, output length and request frequency. Rank and target layers stayed fixed.
 \newpage
 \head{CONTROLLED COMPARISON}
 \section{Quality, latency and inference energy}
-A correct \emph{plan} requires the right tools, arguments, multiplicity and dependencies. Independent calls can occur in either order. A \emph{strict pass} also requires valid JSON, the correct status and action, valid evidence and a grounded summary of at most 25 words. Energy per pass divides all request energy, including failures, by the number of strict passes.
+Like the Berkeley Function Calling Leaderboard~\cite{bfcl}, we test parallel calls and abstention. Our \emph{plan} metric requires the right tools, arguments, multiplicity and dependencies. Independent calls can occur in either order. A \emph{strict pass} also requires valid JSON, the correct status and action, valid evidence and a grounded summary of at most 25 words. Energy per pass divides all request energy, including failures, by the number of strict passes.
 
-\capline{Table 1. Jetson results for the same 400 requests per configuration, Q4\_K\_M.}
+\capline{Table 1. Jetson results for the same 400 requests per configuration, 4-bit weights.}
 \begin{tab}{llrrrrrr}
 Size & Method & Plan (\%) & Pass (\%) & W & s/request & J/request & J/pass\\
 \midrule
 0.6B & Base   &27.75&3.75&9.37&2.114&19.81&528.35\\
      & Prompt &39.25&12.75&9.53&2.360&22.50&176.47\\
-     & LoRA   &83.75&\textbf{74.25}&9.36&1.884&17.64&23.76\\
+     & Standard LoRA &83.75&\textbf{74.25}&9.36&1.884&17.64&23.76\\
 \midrule
 1.7B & Base   &71.00&5.00&10.91&3.358&36.63&732.63\\
      & Prompt &73.75&39.00&10.92&3.248&35.48&90.97\\
-     & LoRA   &89.75&\textbf{81.00}&10.91&3.335&36.39&44.92\\
+     & Standard LoRA &89.75&\textbf{81.00}&10.91&3.335&36.39&44.92\\
 \midrule
 4B   & Base   &72.25&23.50&10.89&7.218&78.59&334.44\\
      & Prompt &72.50&46.00&10.89&7.588&82.65&179.67\\
-     & LoRA   &95.00&\textbf{90.25}&10.86&7.290&79.18&87.74\\
+     & Standard LoRA &95.00&\textbf{90.25}&10.86&7.290&79.18&87.74\\
 \end{tab}
 
 The 4B prompt improved strict success by 22.50 points over Base, while plan accuracy moved by only 0.25 points. Much of the gain therefore came after tool selection. LoRA also improved the plan itself. The 4B model completed 361 requests correctly, compared with 184 for Prompt.
 
-\capline{Table 2. Jetson token processing and workstation inference, Prompt / LoRA E0.}
+\capline{Table 2. Jetson token processing and workstation inference, Prompt / Standard LoRA.}
 \begin{tab}{lrrr}
 Measurement & 0.6B & 1.7B & 4B\\
 \midrule
@@ -107,17 +109,17 @@ Frigg GPU J/request &70.65 / 49.21&125.21 / 69.61&162.97 / 122.27\\
 Frigg peak GPU memory (MiB) &7,914 / 7,152&12,028 / 9,886&24,010 / 18,004\\
 Frigg strict pass (\%) &19.75 / 77.00&40.75 / 86.00&45.00 / 92.75\\
 \end{tab}
-\note{Token counts sum all turns per request. Decode speed excludes the first token of each turn. Frigg used BF16 and batches of 16. Its GPU energy and memory describe a separate workload.}
+\note{Token counts sum all turns per request. Decode speed excludes the first token of each turn. Frigg used the bfloat16 format (BF16) in batches of 16. Its GPU energy and memory describe a separate workload.}
 
-\lab{Why shorter prompts can cost more.} At 1.7B, caching reduced the difference in actual input work to roughly 21 tokens. LoRA generated 6.7 more tokens per request and spent 2.995 s decoding versus 2.868 s for Prompt. That increase outweighed the 0.032 s prefill saving. The server logged prefill duration but the client did not timestamp the first streamed token. End-to-end time to first token remains unmeasured, as does peak process memory on Jetson. During 4B E4 Q8 confirmation, available system memory fell to 858 MiB.
+\lab{Why shorter prompts can cost more.} At 1.7B, caching reduced the difference in actual input work to roughly 21 tokens. LoRA generated 6.7 more tokens per request and spent 2.995 s decoding versus 2.868 s for Prompt. That increase outweighed the 0.032 s prefill saving. The server logged prefill duration but the client did not timestamp the first streamed token. End-to-end time to first token remains unmeasured, as does peak process memory on Jetson.
 
-\lab{Workstation comparison.} On Frigg, the estimated GPU-only request thresholds for E0 were 17,963, 8,127 and 23,835 requests in ascending model size. Batching, precision, hardware and power measurement all changed between platforms. The workstation thresholds therefore cannot predict Jetson payback.
+\lab{Workstation comparison.} For Standard LoRA on Frigg, GPU-only break-even estimates were 17,963, 8,127 and 23,835 requests in ascending model size. Batching, precision, hardware and power measurement all changed between platforms. Fernandez et al.\ also find that workload and platform affect energy savings~\cite{fernandez}.
 \newpage
 \head{CUMULATIVE ENERGY}
 \section{When does fine-tuning pay for itself?}
-We charge one Frigg training run to a single Jetson deployment. The training and inference terms cover different physical components. This accounting estimates energy at the measured devices. It excludes earlier experiments and does not represent facility-wide electricity use.
+Following the emphasis on serving conditions in the ML.ENERGY benchmark~\cite{mlenergy}, we specify a single warm Jetson serving the measured task mix. We add one Frigg GPU training run to Jetson module energy. This excludes development runs and facility overhead.
 
-\capline{Table 3. One E0 training run and its break-even estimates against same-size Prompt.}
+\capline{Table 3. Standard LoRA versus Prompt at the same size and precision.}
 \begin{tab}{lrrrrrr}
  & Training & Peak GPU & Training & Saving per & Break-even & Equal output\\
 Size & min & MiB & J & request (J) & requests & passes\\
@@ -126,14 +128,14 @@ Size & min & MiB & J & request (J) & requests & passes\\
 1.7B&20.26&23,936&451,779&$-0.908$&None&9,811\\
 4B&39.49&49,548&969,955&$+3.466$&279,864&10,551\\
 \end{tab}
-\note{The last column substitutes energy per strict pass for energy per request in (3). It compares expected output at a fixed task mix. It does not assume that repeating a failed query fixes it.}
+\note{The last column substitutes energy per strict pass for energy per request in~\eqref{eq:cross}. It compares expected output at a fixed task mix. It does not assume that repeating a failed query fixes it.}
 
 \begin{center}
 \includegraphics[width=.97\linewidth]{payback.pdf}
 \end{center}
-\note{\textbf{Figure 1.} Projected cumulative energy difference for E0, including training. Below zero, LoRA has consumed less energy. The 1.7B line rises because its per-request saving is negative.}
+\note{\textbf{Figure 1.} Cumulative energy of Standard LoRA, including training, minus Prompt. Below zero, LoRA has consumed less energy. The 1.7B line rises because its per-request saving is negative.}
 
-\capline{Table 4. Projected cumulative energy in megajoules, Prompt / E0 including training.}
+\capline{Table 4. Projected energy in megajoules, Prompt / Standard LoRA including training.}
 \begin{tab}{lrrr}
 Requests & 0.6B & 1.7B & 4B\\
 \midrule
@@ -144,72 +146,131 @@ Requests & 0.6B & 1.7B & 4B\\
 
 At 1,000 requests per day, the 0.6B estimate corresponds to about 79 days and the 4B estimate to 280 days. At 100 requests per day both take ten times as long, assuming the same warm cache and task mix. These are extrapolations from 400 requests per run.
 
-\lab{Sensitivity to workload.} A paired bootstrap resampled 52 scenario groups 10,000 times. The 95\% percentile intervals for per-request savings were $[2.90,6.97]$ J at 0.6B, $[-2.76,1.38]$ J at 1.7B and $[-2.23,9.45]$ J at 4B. Only the first remained positive. For some resampled workloads, 4B never recovers its training cost.
+\lab{Sensitivity to workload.} A paired bootstrap resampled 52 scenario groups 10,000 times. The 95\% percentile intervals for per-request savings were $[2.90,6.97]$ J at 0.6B, $[-2.76,1.38]$ J at 1.7B and $[-2.23,9.45]$ J at 4B. Only the first remained positive. Some workloads have no 4B crossing. We next test whether changing the training data moves that crossing.
 \newpage
-\head{DEPLOYMENT STUDY}
-\section{Training refinements and quantization}
-E3 paired the same request with observations requiring opposite decisions and increased loss weights at branch decisions. E4 retained that weighting, rebalanced 400 conditional examples and standardized 410 training summaries. Training stayed at 1,600 conversations. These changes were evaluated together, so the experiment cannot isolate the effect of any one change.
+\head{TRAINING AND PRECISION}
+\section{Can training refinements change the result?}
+Standard LoRA on 1.7B used slightly more energy per request than Prompt. We therefore tested whether changing the training examples could reduce that cost while preserving the ability to follow conditional instructions.
 
-\capline{Table 5. Main test and conditional confirmation results on Jetson.}
-\begin{tab}{llrrrrrr}
-Size & Variant & Pass /400 & s/request & J/request & J/pass & New /200 & Pairs /100\\
+\textbf{Branch LoRA} pairs the same request with two observations. One requires stopping and the other requires another probe. It raises the loss weight on the first decision after the observation and selected tool and argument tokens to $3\times$.
+
+\textbf{Balanced LoRA} keeps those weights, redistributes 400 conditional examples across six dependencies and ten sentence patterns, and standardizes 410 training summaries. Each model still trains on 1,600 conversations. The comparison measures the combined effect of these changes.
+
+\capline{Table 5. Training method and weight precision on Jetson.}
+\begin{tab}{lllrrrrr}
+Size & LoRA & Weights & Pass /400 & s/req. & J/req. & Conditional /200 & Pairs /100\\
 \midrule
-0.6B & E3 Q8 &332&1.75&18.66&22.48&149&66\\
-     & E4 Q8 &367&1.60&16.98&18.50&142&57\\
+0.6B & Branch &8-bit&332&1.75&18.66&149&66\\
+     & Balanced &8-bit&367&1.60&16.98&142&57\\
 \midrule
-1.7B & E3 Q4 &352&3.22&35.20&40.00&127&42\\
-     & E3 Q8 &357&3.71&43.80&49.08&165&72\\
-     & E4 Q4 &356&2.95&32.11&36.07&113&36\\
-     & E4 Q8 &375&3.39&39.91&42.57&158&72\\
+1.7B & Branch &4-bit&352&3.22&35.20&127&42\\
+     & Branch &8-bit&357&3.71&43.80&165&72\\
+     & Balanced &4-bit&356&2.95&32.11&113&36\\
+     & Balanced &8-bit&375&3.39&39.91&158&72\\
 \midrule
-4B   & E3 Q4 &379&7.06&76.78&81.04&162&71\\
-     & E4 Q4 &386&6.76&73.38&76.04&171&81\\
-     & E4 Q8 &383&7.40&88.83&92.77&171&83\\
+4B   & Branch &4-bit&379&7.06&76.78&162&71\\
+     & Balanced &4-bit&386&6.76&73.38&171&81\\
+     & Balanced &8-bit&383&7.40&88.83&171&83\\
 \end{tab}
-\note{Energy and time refer to the 400-query test. The last two columns use the same frozen confirmation set. Each of 100 requests has a stop case and a continue case. Both must pass to earn one pair. The new phrasing uses known tool dependencies. Q4 and Q8 denote Q4\_K\_M and Q8\_0.}
+\note{Time and energy refer to the main 400 queries. The conditional column counts passes on 200 frozen queries with unfamiliar wording and known dependencies. A pair passes only if the model handles both the stop and continue cases of the same request correctly.}
+
+\subsection{What changed at the branch decision?}
+Quantization can affect accuracy and execution speed differently~\cite{quant}. For 1.7B Balanced LoRA, 8-bit weights gained 55 confirmation passes and lost 10 relative to 4-bit weights. Premature stops fell from 43 to 3. For 4B, the two precisions each passed 171 queries, with seven gains and seven losses. The 4-bit model already had zero premature stops on that set.
+
+A separate workstation probe helps explain the 1.7B result. We supplied the 1.7B Standard LoRA model with the correct first call and identical observations. On 50 cases requiring another tool, the median log-probability advantage of starting a tool call over starting the final JSON fell from 4.14 with BF16 weights to 0.41 with 4-bit weights. Eighteen decisions switched to stopping and none switched back.
+
+This supports a plausible mechanism for early stopping. The probe compared different precisions and an earlier adapter than Table 5. It cannot establish why 4B behaved differently.
+
+\lab{A separate trade-off.} At 1.7B and 8 bits, moving from Branch to Balanced reduced summary-only errors from 23 to 2 on the main test. Premature parallel calls rose from 8 to 22 on confirmation. Both methods passed 72 complete pairs.
+\newpage
+\head{DEPLOYMENT ECONOMICS}
+\subsection{Break-even after training refinement}
+We apply equation~\eqref{eq:cross} to every Balanced LoRA configuration. The first comparison keeps model size fixed. The second asks when replacing a prompted 4B service with a smaller model repays the smaller model's training cost. Both use a 4-bit Prompt reference, so an 8-bit row includes the effect of changing precision.
+
+\capline{Table 6. Balanced LoRA training costs and projected request thresholds.}
+\begin{tab}{llrrrrr}
+& & Training & \multicolumn{2}{c}{Same-size Prompt} & \multicolumn{2}{c}{4B Prompt}\\
+\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Size & Weights & J & J saved/req. & Requests & J saved/req. & Requests\\
+\midrule
+0.6B & 8-bit &371,929&$+5.524$&\textbf{67,324}&$+65.672$&\textbf{5,664}\\
+1.7B & 4-bit &442,507&$+3.372$&131,222&$+50.542$&8,756\\
+1.7B & 8-bit &442,507&$-4.430$&None&$+42.740$&\textbf{10,354}\\
+4B & 4-bit &970,964&$+9.273$&\textbf{104,713}&$+9.273$&104,713\\
+4B & 8-bit &970,964&$-6.182$&None&$-6.182$&None\\
+\end{tab}
+\note{For 4B candidates the two comparisons coincide. Each row charges one training run. Both weight formats share the same adapter per size. Calculations use unrounded joules. None means that mean energy per request did not fall.}
+
+\lab{The 1.7B result depends on deployment.} At 4 bits, Balanced LoRA reduced mean energy to 32.11 J from 35.48 J with the same-size prompt. That reverses the Standard LoRA result. At 8 bits it used 39.91 J, so no request-based crossing exists against the same-size prompt. It still cut energy per pass from 90.97 to 42.57 J. At fixed expected output the training cost is recovered after 9,143 strict passes.
 
 \begin{center}
-\includegraphics[width=.96\linewidth]{deployments.pdf}
+\includegraphics[width=.97\linewidth]{deployments.pdf}
 \end{center}
-\note{\textbf{Figure 2.} E4 deployment choices. Moving left saves energy per successful task. Moving up increases strict success on the main test. The 0.6B E4 model was tested only at Q8.}
+\note{\textbf{Figure 2.} Balanced LoRA on the 400-query test. The upper left favors both accuracy and energy per success. The 0.6B model was tested only at 8 bits in this comparison.}
 
-\lab{A change in failure mode.} At 1.7B Q8, summary-only failures fell from 23 to 2 on the main test. On the confirmation set, premature parallel calls rose from 8 to 22. E4 gained 18 main-test passes but lost seven confirmation passes. Both versions passed 72 complete pairs.
-
-\lab{Choosing precision.} At 1.7B E4, Q8 passed 45 more confirmation cases in total than Q4. At 4B both precisions passed 171 cases, while Q8 cost an additional 16.74 J per main-test pass. For 4B E4 Q4, the measured 970,964 J training cost and 9.273 J saving per request against 4B Prompt Q4 imply a revised crossing of 104,713 requests. This is an exploratory estimate after model refinement.
+\lab{What changes for 4B?} At 4 bits, refining the training data moved estimated payback from 279,864 to 104,713 requests. The 95\% paired interval for savings against Prompt was $[2.20,16.59]$ J per request. At 8 bits, the model consumed 16.74 J more per pass than at 4 bits without a net gain on conditional confirmation. Available system memory fell to 858 MiB during the 8-bit confirmation run.
 \newpage
 \head{SYSTEM VALIDATION}
-\section{Cache reuse and live device diagnosis}
-The deployed agent ran four validation requests in three rotations of three cache modes. Table 6 compares disabled caching with cross-request prefix reuse. The third mode allowed reuse only within a request. Each model produced identical tool calls, observations and final text across all 12 matched trials with caching off and prefix reuse on, ignoring random call identifiers.
+\section{Cache reuse, repeatability and live diagnosis}
+\textbf{Cache reuse.} Each model processed four validation requests in three rotations of three modes. We disabled caching, reused prefixes within a request, or allowed reuse across requests. The two modes in Table 7 produced matching calls, observations and final text on all 12 matched trials per model, ignoring random call identifiers.
 
-\capline{Table 6. Cache measurements and separate live probes for selected E4 models.}
+\capline{Table 7. Balanced LoRA with caching off and cross-request prefix reuse on.}
 \begin{tab}{lrrrr}
- & Prefill tokens & J/request & Energy & Live hits\\
-Model & off / on & off / on & saved & / valid\\
+Model & Prefill tokens, off / on & J/request, off / on & Saved & Correct plans /12\\
 \midrule
-0.6B Q8 &1,942.8 / 159.8&20.71 / 14.37&30.6\%&28/30\\
-1.7B Q8 &2,242.3 / 180.5&53.36 / 35.98&32.6\%&30/30\\
-4B Q4 &2,242.3 / 180.5&110.00 / 64.60&41.3\%&28/30\\
+0.6B 8-bit &1,942.8 / 159.8&20.71 / 14.37&30.6\%&9\\
+1.7B 8-bit &2,242.3 / 180.5&53.36 / 35.98&32.6\%&12\\
+4B 4-bit &2,242.3 / 180.5&110.00 / 64.60&41.3\%&12\\
 \end{tab}
-\note{The four requests form a small cache experiment. The main test already includes prefix reuse. Its measured energy should receive no additional cache discount.}
+\note{The main test already includes prefix reuse. The savings above apply to this four-request workload only. Reuse preserved the three incorrect plans on the smallest model as well.}
 
-Across six configurations, 176 of 180 live trials met the independent control criteria. Each configuration ran five trials per scenario. Scenarios covered healthy and unavailable services, high CPU load, growing process memory, and idle and busy GPUs. A hit required the intended probe to return successfully and the diagnosis to match the control. This is a narrower criterion than a strict replay pass.
+\textbf{Repeatability.} For nine configurations we repeated the same 40 requests, ten per category, in three consecutive rounds. Across configurations the sample standard deviation of the three mean power readings ranged from 0.0008 to 0.0187 W. For the three rows of Table 7, the corresponding standard deviations of mean energy per request were 0.009, 0.051 and 0.027 J, respectively.
 
-In two idle trials, 4B E4 Q4 reported high load after reading GPU utilization of 99.9\% and 96.8\%. The control ran before inference. The model may have contributed to the load it observed. Sampling before inference and during the tool call would help separate this effect from unrelated activity.
+\textbf{Live diagnosis.} Each configuration ran five trials per scenario. We tested healthy and unavailable services, high CPU load, growing process memory, and idle and busy GPUs. A valid trial required independent confirmation of the intended state. A hit required the correct probe and diagnosis. We checked summaries separately.
 
+\capline{Table 8. All live trials. The last column counts hits that also passed the summary check.}
+\begin{tab}{lllrrrr}
+Size & LoRA & Weights & Trials & Valid & Hits / valid & With summary\\
+\midrule
+0.6B & Branch &8-bit&30&30&30/30&25\\
+0.6B & Balanced &8-bit&30&30&28/30&28\\
+1.7B & Branch &8-bit&30&27&27/27&22\\
+1.7B & Balanced &8-bit&30&30&30/30&30\\
+4B & Standard &4-bit&30&29&25/29&25\\
+4B & Balanced &4-bit&30&30&28/30&28\\
+\midrule
+\multicolumn{3}{l}{Total}&180&176&168/176&158\\
+\end{tab}
+
+Three 1.7B Branch trials recorded 75.5\% CPU load under the original lifetime-average control. Later trials used three one-second windows after warm-up. One 4B Standard LoRA trial recorded 50.5\% GPU load. All four fell below the required 80\% and were excluded from the hit denominator.
+
+In two valid idle trials, 4B Balanced LoRA read GPU utilization of 99.9\% and 96.8\% after an idle control. Inference itself may have affected the readings. Both false alarms count as misses.
+\newpage
+\head{INTERPRETATION AND SOURCES}
 \section{Conclusions and limitations}
-For frequent routine queries, 0.6B E4 Q8 used 75.7\% less energy per pass than 4B E4 Q4. Its accuracy cost was 4.75 percentage points on the main test and 14.5 points on conditional confirmation. We recommend 1.7B E4 Q8 for a live demonstration and 4B E4 Q4 when conditional accuracy takes priority. In the E0 comparison, only 0.6B had a strictly positive interval for per-request savings.
+\textbf{Training pays off under specific workloads.} For the standard 4-bit comparison, only 0.6B showed a positive per-request saving throughout its 95\% interval. Balanced LoRA brought 1.7B and 4B below their respective prompt costs at 4 bits. At the measured means, 1.7B 8-bit has no break-even point against its same-size prompt. When it replaces the 4B prompt, the projected break-even point is 10,354 requests.
 
-The study used one board and one training seed per configuration. Three 40-query repeats measure short-term variability only. We reused the main test during development and added model sizes to an existing confirmation set. Neither set establishes performance on unseen tool dependencies. Intervals cover scenario variation without multiple-comparison adjustment.
+\textbf{Choosing a deployment.} With Balanced LoRA, 0.6B at 8 bits used 75.7\% less energy per pass than 4B at 4 bits. It gave up 4.75 percentage points on the main test and 14.5 on conditional confirmation. We favor 0.6B for routine monitoring, 1.7B at 8 bits for a live demonstration, and 4B at 4 bits when conditional accuracy takes priority.
+
+\textbf{Limits.} We used one board and one training seed per configuration. The three rounds measure short-term variation. We revisited the main test during development and added sizes to a known confirmation set. Results cover new wording for familiar dependencies. Interactive users who also change the environment, as in $\tau^2$-Bench~\cite{tau}, remain outside this study. Intervals reflect scenario sampling without adjustment for multiple comparisons.
 
 \begingroup\small
 \setlength{\parskip}{1pt}
-\begin{thebibliography}{9}
-\setlength{\itemsep}{1pt}
-\bibitem{qwen} Qwen Team, \emph{Qwen3 Technical Report}, 2025. \href{https://arxiv.org/abs/2505.09388}{arXiv:2505.09388}.
-\bibitem{lora} E. J. Hu et al., \emph{LoRA: Low-Rank Adaptation of Large Language Models}, ICLR, 2022. \href{https://arxiv.org/abs/2106.09685}{arXiv:2106.09685}.
-\bibitem{peft} Hugging Face, \href{https://huggingface.co/docs/peft/}{PEFT documentation}.
-\bibitem{jetson} NVIDIA, \href{https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html}{Jetson Linux Developer Guide, Orin power and performance}, R36.4.4.
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\bibitem{qwen} A. Yang et al., \href{https://arxiv.org/abs/2505.09388}{Qwen3 Technical Report}. arXiv:2505.09388, 2025.
+\bibitem{lora} E. J. Hu et al., \href{https://arxiv.org/abs/2106.09685}{LoRA: Low-Rank Adaptation of Large Language Models}. ICLR, 2022.
+\bibitem{power} S. Luccioni, Y. Jernite and E. Strubell, \href{https://doi.org/10.1145/3630106.3658542}{Power Hungry Processing: Watts Driving the Cost of AI Deployment?} ACM FAccT, 2024.
+\bibitem{jetson} NVIDIA, \href{https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html}{Jetson Linux Developer Guide, Orin series power monitors}. R36.4.4, updated January 2026.
+\bibitem{tek} A. Tek, L. Wei{\ss}beck, A. Rachmann and H. Poschmann, \href{https://doi.org/10.3390/electronics15153372}{Measurement Boundaries and Sequence-Dependent Hardware-State Realization in Edge-AI Energy Benchmarking: A Blocked Factorial Study on the NVIDIA Jetson Orin Nano}. Electronics 15(15), 3372, 2026.
+\bibitem{peft} Hugging Face, \href{https://huggingface.co/docs/peft/v0.17.0/en/package_reference/lora}{PEFT documentation, LoRA configuration}. Version 0.17.0, 2025.
+\bibitem{sglang} L. Zheng et al., \href{https://proceedings.neurips.cc/paper_files/paper/2024/hash/724be4472168f31ba1c9ac630f15dec8-Abstract-Conference.html}{SGLang: Efficient Execution of Structured Language Model Programs}. NeurIPS, 2024.
+\bibitem{bfcl} S. G. Patil et al., \href{https://proceedings.mlr.press/v267/patil25a.html}{The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models}. ICML, pp. 48371--48392, 2025.
+\bibitem{fernandez} J. Fernandez et al., \href{https://aclanthology.org/2025.acl-long.1563/}{Energy Considerations of Large Language Model Inference and Efficiency Optimizations}. ACL, 2025.
+\bibitem{mlenergy} J.-W. Chung et al., \href{https://arxiv.org/abs/2505.06371}{The ML.ENERGY Benchmark: Toward Automated Inference Energy Measurement and Optimization}. NeurIPS Datasets and Benchmarks, 2025.
+\bibitem{quant} R. Jin et al., \href{https://arxiv.org/abs/2402.16775}{A Comprehensive Evaluation of Quantization Strategies for Large Language Models}. arXiv:2402.16775, 2024.
+\bibitem{tau} V. Barres et al., \href{https://arxiv.org/abs/2506.07982}{$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment}. arXiv:2506.07982, 2025.
 \end{thebibliography}
-\footnotesize\textbf{Reproduction.} N12 commit \texttt{a1a3cce}. Run \texttt{./n12 verify-report} to verify \texttt{results/closure/}. \par Codex assisted with analysis, drafting and typesetting.
+\footnotesize\textbf{Reproduction.} The measurements come from N12 commit \texttt{a1a3cce}. Run \texttt{./n12 verify-report} to verify the source tables. Codex assisted with analysis, drafting and typesetting.
 \endgroup
 \end{document}
