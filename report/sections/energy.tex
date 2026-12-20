@@ -18,13 +18,11 @@ Task & Prompt & Standard & Prompt & Standard & to mean (J)\\
 
 On conditional requests, model turns increased from 2.12 to 2.27 while calls fell from 1.50 to 1.36. Calling both tools immediately accounted for 38 failures with Prompt and nine with Standard LoRA. Premature stops changed only from 21 to 19. Waiting for evidence can cost a model turn even when it avoids an unnecessary probe.
 
-\subsection{What if both precisions generate identical text?}
-\capline{\label{tab:matched}Post-hoc comparison on matching trajectories within each adapter.}
-\begin{tab}{llrrrr}
-Size & LoRA & Matched /400 & 4-bit J & 8-bit J & Increase\\
-\midrule
-\input{generated/matches}\\
-\end{tab}
-Quantization stores an approximation to the merged weights using fewer bits. The two formats can alter both the cost of each generation and the sequence of tool decisions.
+\subsection{What saved energy on the smallest model?}
+At 0.6B, Branch and Balanced LoRA drew nearly the same mean power (9.38 and 9.36 W). Balanced reduced output from 84.2 to 73.3 tokens per request. The total number of model turns changed little, from 731 to 726 across 400 requests. Mean time fell by 0.26 s and energy by 2.48 J per request. The paired 95\% interval for this saving was $[1.63,3.44]$ J.
 
-We retained requests with identical text at every turn and identical tool observations. On the 347 matched 1.7B Balanced LoRA cases, mean decode time rose from 2.659 to 3.032 s. This subset excludes changed decisions. Weight traffic and quantization kernels may contribute, but we did not measure memory bandwidth directly.
+\lab{Where the calls changed.} On the 100 conditional cases in the main test, Branch called several tools before seeing the first result in 35 cases. Balanced did so in none, but stopped too early in 18 cases, up from zero. Mean tool calls fell from 1.64 to 1.30 and energy fell from 20.84 to 16.52 J. Some of that saving came with missed follow-ups.
+
+\lab{A different mix of requests.} On the separate 200-case confirmation set, both models passed 121. Balanced still used 1.80 J less per request, with a paired interval of $[1.12,2.53]$ J. The saving per strict pass was 2.98 J, with an interval of $[-1.46,7.48]$ J. Even when total passes match, the two models can succeed on different cases, so the number of passes in a resampled workload varies.
+
+Several aspects of training changed together. Shorter outputs and fewer unnecessary probes can both reduce elapsed time. The experiment does not isolate the effect of rewriting summaries.

@@ -10,16 +10,14 @@ Can shorter instructions save enough energy on an embedded device to repay the c
 
 We adapt three Qwen3 instruction models~\cite{qwen} with 0.6, 1.7 and 4 billion parameters (0.6B, 1.7B and 4B). Low-rank adaptation (LoRA) freezes the original weights and trains small matrix updates~\cite{lora}. Luccioni et al.\ compare deployment costs for a fixed volume of inferences~\cite{power}. We also measure energy per correct diagnosis, since skipping a required probe can make a cheap answer unusable.
 
-\lab{Main findings.} Weighting tool calls and diagnosis fields during LoRA training raised strict success by 42.00 to 61.50 percentage points over prompting. Only 0.6B initially had a 95\% confidence interval entirely above zero for energy saved per request. After balancing conditional examples and standardizing summaries, 1.7B and 4B at 4 bits also met this criterion. Replacing a prompted 4B model with the refined 8-bit models would recover training energy after an estimated 5,664 requests at 0.6B or 10,354 at 1.7B.
+\lab{Main findings.} At each size, Balanced LoRA achieved the highest strict success rate and the lowest energy per request. The 0.6B model passed 330 of 400 requests and used 19.80 J per pass. Against a prompted 4B service, it would recover training energy after about 5,609 requests. Yet it recognized only one of 22 memory-growth cases. A deployment decision depends on which faults the device must detect.
 
 \section{Project Description}
-The primary comparison uses the same 400 requests, tool definitions, decoding limits and four-bit inference format for each of three configurations at each model size.
+We compare five methods on the same 400 requests at each size, giving 6,000 Jetson trials. We hold the tools, decoding limits and 4-bit weight format fixed. We ask how adaptation affects accuracy and energy, when training pays for itself, and whether smaller models can handle the same diagnostic workload.
 
-\textbf{Base.} The original instruction model receives a short prompt specifying read-only access, evidence rules and the output format. All configurations share these interface requirements.
+\textbf{Base} gives the instruction model a short read-only policy, evidence rules and an output format. \textbf{Prompt} adds diagnostic thresholds and examples. We selected one prompt on validation data for all three sizes.
 
-\textbf{Prompt.} We add diagnostic thresholds and worked examples without updating weights. We selected one prompt on the validation set and used it for all three sizes.
-
-\textbf{Standard LoRA.} We train on diagnostic trajectories, giving more weight to tool calls and diagnosis fields. The merged model uses the short Base prompt. We then vary training examples and weight precision.
+\textbf{Standard LoRA} weights tool calls and diagnosis fields more heavily during training. \textbf{Branch LoRA} adds paired stop and continue examples and emphasizes the decision between them. \textbf{Balanced LoRA} redistributes conditional examples and standardizes summaries. All three use the short Base instructions at inference.
 
 Let $N$ count requests, $e_P$ and $e_L$ denote mean joules per request for Prompt and LoRA, and $E_T$ denote joules for one training run. The ceiling rounds the crossing up to a whole request.
 \begin{align}

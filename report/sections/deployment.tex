@@ -1,28 +1,24 @@
 \head{DEPLOYMENT ECONOMICS}
 \subsection{Break-even after training refinement}
-We apply equation~\eqref{eq:cross} to every Balanced LoRA configuration. The first comparison keeps model size fixed. The second asks when replacing a prompted 4B service with a smaller model repays the smaller model's training cost. Both use a 4-bit Prompt reference, so an 8-bit row includes the effect of changing precision.
+We compare each refined model with both the same-size Prompt and a prompted 4B service. The 4-bit format, workload and cache policy stay fixed.
 
-\capline{\label{tab:deployment}Balanced LoRA training costs and projected request thresholds.}
+\capline{\label{tab:deployment}Training energy, savings and projected break-even workloads.}
 \begin{tab}{llrrrrrr}
-& & Training & \multicolumn{3}{c}{Same-size Prompt} & \multicolumn{2}{c}{4B Prompt}\\
-\cmidrule(lr){4-6}\cmidrule(l){7-8}
-Size & Weights & J & J saved & 95\% CI & Requests & J saved & Requests\\
+& & Training & \multicolumn{4}{c}{Same-size Prompt} & 4B Prompt\\
+\cmidrule(lr){4-7}
+Size & LoRA & J & J saved & 95\% interval & Requests & Passes & Requests\\
 \midrule
-0.6B & 8-bit &371,929&$5.52$&$[3.85,7.38]$&67,324&65.67&5,664\\
-1.7B & 4-bit &442,507&$3.37$&$[1.39,5.90]$&131,222&50.54&8,756\\
-1.7B & 8-bit &442,507&$-4.43$&$[-6.64,-2.24]$&None&42.74&10,354\\
-4B & 4-bit &970,964&$9.27$&$[2.20,16.59]$&104,713&9.27&104,713\\
-4B & 8-bit &970,964&$-6.18$&$[-12.56,0.07]$&None&$-6.18$&None\\
+\input{generated/deployment}\\
 \end{tab}
-\note{Savings are joules per request. The paired 95\% confidence interval (CI) applies to same-size savings. Both formats use the same adapter per size. Thresholds use unrounded means and one training run. None indicates zero or negative mean savings.}
+\note{J saved is the reduction per request. Intervals use paired scenario groups. Requests and Passes are separate break-even estimates at equal request volume and equal expected strict successes, respectively. Calculations use unrounded measurements.}
 
-\lab{The 1.7B result depends on deployment.} At 4 bits, Balanced LoRA reduced mean energy to 32.11 J from 35.48 J with the same-size prompt. That reverses the Standard LoRA result. At 8 bits it used 39.91 J, so no request-based crossing exists against the same-size prompt. It still cut energy per pass from 90.97 to 42.57 J. Dividing the training cost by the saving per strict pass gives an estimated break-even point of 9,143 successful diagnoses.
-
-For example, if the service receives 1,000 requests per day, the projected 10,354-request crossing against 4B Prompt occurs during day 11. This projection assumes a warm service and a stable task mix. The 9,143-pass estimate instead compares expected numbers of correct diagnoses. Repeating an identical failed request need not change its answer.
+\lab{Why the denominator matters.} At 0.6B, Balanced LoRA used 16.34 J per request and passed 82.50\% of requests. Prompt used 22.50 J and passed 12.75\%. At equal request volume, the saving repays 371,929 J after 60,333 requests. At equal expected output, the cost per pass falls from 176.47 to 19.80 J, so the threshold is 2,374 successful diagnoses. Retrying the same failed request may reproduce the error.
 
 \begin{center}
-\includegraphics[width=.97\linewidth]{deployments.pdf}
+\includegraphics[width=.99\linewidth]{deployments.pdf}
 \end{center}
-\note{\textbf{Figure 2.} Balanced LoRA on the 400-query test. The upper left favors both accuracy and energy per success. The 0.6B model was tested only at 8 bits in this comparison.}
+\note{\textbf{Figure 2.} Each arrow connects Standard to Balanced LoRA at the same size. Moving up means more strict passes. Moving left means fewer joules per pass. All points use the 400-request test.}
 
-\lab{What changes for 4B?} At 4 bits, refining the training data moved estimated payback from 279,864 to 104,713 requests. The paired interval for 4-bit savings now lies entirely above zero. At 8 bits, the model consumed 16.74 J more per pass than at 4 bits without a net gain on conditional confirmation. Available system memory fell to 858 MiB during the 8-bit confirmation run.
+\lab{The 1.7B reversal.} Standard LoRA used 0.91 J more per request than Prompt. Branch saved 0.28 J, but its interval includes zero, making the projected crossing sensitive to the task mix. Balanced saved 3.37 J, with a positive lower bound. Replacing 4B Prompt with 1.7B Balanced would recover training energy in 8,756 requests, or about nine days at 1,000 requests per day.
+
+\lab{Cost of greater coverage.} At 4B, Balanced cuts estimated payback from 279,864 to 104,713 requests relative to Standard. It handles 81 complete pairs versus 47 at 0.6B, at a main-test cost of 76.04 versus 19.80 J per pass.

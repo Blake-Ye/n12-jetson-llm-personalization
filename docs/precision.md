@@ -2,7 +2,7 @@
 
 [4-bit 结果与回本估算](../results/closure/4bit.md) · [主测试逐项指标](../results/closure/metrics.csv) · [条件确认](../results/closure/generalization.csv)
 
-本次追加 Qwen3-0.6B 的 Branch LoRA 和 Balanced LoRA。两者分别沿用原训练检查点，统一采用 Q4_K_M，补齐三个模型尺寸、五种方法的主测试对照。原有专题和论文保留此前的实验范围。
+本次追加 Qwen3-0.6B 的 Branch LoRA 和 Balanced LoRA。两者分别沿用原训练检查点，统一采用 Q4_K_M，补齐三个模型尺寸、五种方法的主测试对照。[本版论文](../report/N12.pdf)以同精度对照为主，原有专题保留此前的实验范围。
 
 |项目|固定设置|
 |---|---|

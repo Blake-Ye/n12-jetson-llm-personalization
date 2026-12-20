@@ -61,29 +61,29 @@ ax.tick_params(axis='y',length=0)
 fig.savefig(HERE/'payback.pdf', metadata={'CreationDate': None})
 plt.close(fig)
 
-fig, ax = plt.subplots(figsize=(6.25, 2.18))
-fig.subplots_adjust(left=.123,bottom=.245,right=.965,top=.92)
-ax.grid(axis='y',color='#e2e7eb',lw=.6)
-for size,color,marker in zip(sizes,colors,['o','s','^']):
-    for version in ('E4 Q4','E4 Q8'):
-        name=size+' '+version
-        if name not in board:
-            continue
-        r=board[name]
-        x=float(r['j_per_success'])
-        y=100*float(r['strict_fraction'])
-        ax.scatter(x,y,s=52,marker=marker,color=color,zorder=3)
-        right=(size=='4B')
-        ax.annotate(size+' '+version[-1]+'-bit',(x,y),xytext=(-7 if right else 7,0),
-                    textcoords='offset points',va='center',ha='right' if right else 'left',color=color,weight='bold')
-ax.set(xlim=(10,100),ylim=(88,97.5),yticks=[89,91,93,95,97],ylabel='Strict success (%)',
-       xlabel='Module energy per strict success (J)')
-ax.tick_params(axis='y',length=0)
-fig.savefig(HERE/'deployments.pdf', metadata={'CreationDate': None})
+fig, ax = plt.subplots(figsize=(6.25, 2.25))
+fig.subplots_adjust(left=.123, bottom=.245, right=.965, top=.925)
+ax.grid(axis="y", color="#e2e7eb", lw=.6)
+for size, color in zip(sizes, colors):
+    points = []
+    for version in ("E0 Q4", "E4 Q4"):
+        r = board[f"{size} {version}"]
+        points.append((float(r["j_per_success"]), 100*float(r["strict_fraction"])))
+    start, end = points
+    ax.annotate("", xy=end, xytext=start, arrowprops=dict(
+        arrowstyle="-|>", lw=1.7, color=color, mutation_scale=12, shrinkA=3, shrinkB=0))
+    ax.scatter(*start, s=32, facecolors="white", edgecolors=color, linewidths=1.4, zorder=3)
+    ax.annotate(size, end, xytext=(9, 3), textcoords="offset points",
+                va="center", color=color, weight="bold")
+ax.set(xlim=(10,95), ylim=(72,99.5), yticks=[75,80,85,90,95],
+       ylabel="Strict success (%)", xlabel="Module energy per strict success (J)")
+ax.tick_params(axis="y", length=0)
+fig.savefig(HERE/"deployments.pdf", metadata={"CreationDate": None})
+plt.close(fig)
 # Only machine-readable keys below refer to the archived run names.
 print("Model | Training | Precision | Prompt size | Training J | J saved/request | Requests | Passes")
 for size in sizes:
-    for v in ('E0 Q4','E4 Q4','E4 Q8'):
+    for v in ('E0 Q4','E4 Q4'):
         if size+' '+v in board:
             cost = training[size+' '+v.split()[0]]
             label = 'Standard LoRA' if v.startswith('E0') else 'Balanced LoRA'

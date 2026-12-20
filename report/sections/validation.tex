@@ -1,37 +1,37 @@
 \head{SYSTEM VALIDATION}
 \section{Cache reuse, repeatability and live diagnosis}
-\textbf{Cache reuse.} Each model processed four validation requests in three rotations of three modes. We disabled caching, reused prefixes within a request, or allowed reuse across requests. The two modes in Table~\ref{tab:cache} produced matching calls, observations and final text on all 12 matched trials per model, ignoring random call identifiers.
+We tested cache reuse, repeatability and live diagnosis separately from the frozen replay. Each check covers the 4-bit configurations measured under its own protocol.
 
-\capline{\label{tab:cache}Balanced LoRA with caching off and cross-request prefix reuse on.}
-\begin{tab}{lrrrr}
-Model & Prefill tokens, off / on & J/request, off / on & Saved & Correct plans /12\\
+\subsection{How much work does prefix reuse avoid?}
+We ran each of four validation requests three times per mode on 4B. A cache hit reuses computation on an identical prefix. The agent still obtains a fresh observation when it calls a tool.
+
+\capline{\label{tab:cache}4B cache experiment. Each row summarizes 12 trials.}
+\begin{tab}{llrrrrr}
+LoRA & Reuse & Prefill tokens & s/req. & J/req. & Saved & Plans /12\\
 \midrule
-0.6B 8-bit &1,942.8 / 159.8&20.71 / 14.37&30.6\%&9\\
-1.7B 8-bit &2,242.3 / 180.5&53.36 / 35.98&32.6\%&12\\
-4B 4-bit &2,242.3 / 180.5&110.00 / 64.60&41.3\%&12\\
+Standard & Off & 2,242.3 & 11.46 & 119.61 & --- & 9\\
+& Within request & 1,190.3 & 9.12 & 96.59 & 19.2\% & 9\\
+& Across requests & 180.5 & 6.85 & 74.32 & 37.9\% & 9\\
+\midrule
+Balanced & Off & 2,242.3 & 10.59 & 110.00 & --- & 12\\
+& Within request & 1,190.3 & 8.22 & 86.62 & 21.3\% & 12\\
+& Across requests & 180.5 & 5.98 & 64.60 & 41.3\% & 12\\
 \end{tab}
-\note{The main test already includes prefix reuse. The savings above apply to this four-request workload only. Reuse preserved the three incorrect plans on the smallest model as well.}
+\note{Savings are relative to disabled caching for the same model. Prefill counts newly processed tokens per request. The main test already includes cross-request reuse.}
 
-\textbf{Repeatability.} For nine configurations we repeated the same 40 requests, ten per category, in three consecutive rounds. Across configurations the sample standard deviation of the three mean power readings ranged from 0.0008 to 0.0187 W. For the three rows of Table~\ref{tab:cache}, the corresponding standard deviations of mean energy per request were 0.009, 0.051 and 0.027 J, respectively.
+With cross-request reuse, calls, observations and final text matched the uncached runs in all 12 trials per model, ignoring call identifiers. Only nine Standard trials matched under within-request reuse. These four requests cannot establish a fleet-wide saving.
 
-\textbf{Live diagnosis.} Each configuration ran five trials per scenario. We tested healthy and unavailable services, high CPU load, growing process memory, and idle and busy GPUs. A valid trial required independent confirmation of the intended state. A hit required the correct probe and diagnosis. We checked summaries separately.
+\lab{Repeatability.} We ran three consecutive rounds of 40 fixed requests, ten per category, for all three 1.7B adapters and for Standard and Balanced at 4B. Across these five configurations, the sample standard deviation of round means ranged from 0.0033 to 0.0159 W for power and from 0.007 to 0.058 J per request for energy. The 0.6B additions had one main run each. Their peak chip temperature was $52.94\,^\circ$C, with at least 2,759 MiB available and no recorded overcurrent events.
 
-\capline{\label{tab:live}All live trials. The last column counts hits that also passed the summary check.}
-\begin{tab}{lllrrrr}
-Size & LoRA & Weights & Trials & Valid & Hits / valid & With summary\\
+\subsection{Can inference affect the sensor reading?}
+\capline{\label{tab:live}4B live trials. Each entry gives correct diagnoses over valid trials.}
+\begin{tab}{lrrrrrrr}
+& \multicolumn{2}{c}{Service} & CPU & Memory & \multicolumn{2}{c}{GPU} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){6-7}
+LoRA & Healthy & Down & Busy & Growth & Idle & Busy & Total\\
 \midrule
-0.6B & Branch &8-bit&30&30&30/30&25\\
-0.6B & Balanced &8-bit&30&30&28/30&28\\
-1.7B & Branch &8-bit&30&27&27/27&22\\
-1.7B & Balanced &8-bit&30&30&30/30&30\\
-4B & Standard &4-bit&30&29&25/29&25\\
-4B & Balanced &4-bit&30&30&28/30&28\\
-\midrule
-\multicolumn{3}{l}{Total}&180&176&168/176&158\\
+Standard &5/5&5/5&5/5&5/5&1/5&4/4&25/29\\
+Balanced &5/5&5/5&5/5&5/5&3/5&5/5&28/30\\
 \end{tab}
 
-Three 1.7B Branch trials recorded 75.5\% CPU load under the original lifetime-average control. Later trials used three one-second windows after warm-up. One 4B Standard LoRA trial recorded 50.5\% GPU load. All four fell below the required 80\% and were excluded from the hit denominator.
-
-All eight misses occurred with an idle GPU (22/30 hits). The 0.6B and 4B Balanced LoRA models missed two trials each, and 4B Standard LoRA missed four. In the two 4B Balanced LoRA misses, the probe read 99.9\% and 96.8\% GPU utilization after the independent check confirmed an idle GPU. Inference itself may have affected these readings.
-
-The other five scenarios yielded 146 hits in 146 valid trials. Ten of these hits failed the summary check, all during process memory growth, with five failures each for 0.6B and 1.7B Branch LoRA.
+An independent control confirmed 59 of 60 trials. One Standard GPU load trial reached only 50.5\%, below the required 80\%. A hit required the correct probe and status. All 53 hits also passed the summary check. All six misses occurred on an idle GPU. In two Balanced trials, the agent read 99.9\% and 96.8\% utilization after the control confirmed idle conditions. Inference may have changed the reading. These live results do not validate the smaller models.

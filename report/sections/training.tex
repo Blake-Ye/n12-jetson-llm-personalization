@@ -7,7 +7,7 @@ For each selected weight matrix $W$ we train two smaller matrices $A$ and $B$. F
  W_{\mathrm{merged}} &= W + (\alpha/r) BA, \\
  \mathcal{L} &= -\frac{1}{M}\sum_{t=1}^M w_t\log p_t .
 \end{align}
-For a $d\times k$ matrix, $BA$ uses $r(d+k)$ trainable entries instead of $dk$. We freeze $W$, use rank $r=16$ and scale parameter $\alpha=32$, and apply 5\% dropout on the adapter path. LoRA targets four attention projections and three feed-forward projections per layer. We merge once before quantizing the weights for deployment. Standard LoRA gives tool delimiters weight 1.5 and tool names, arguments, status and action values weight 2. Other target tokens receive weight 1.
+For a $d\times k$ matrix, $BA$ uses $r(d+k)$ trainable entries instead of $dk$. We freeze $W$, use rank $r=16$ and scale parameter $\alpha=32$, and apply 5\% dropout on the adapter path. LoRA targets four attention projections and three feed-forward projections per layer. We merge once and quantize the weights to the 4-bit \texttt{Q4\_K\_M} format for Jetson~\cite{quant}. Standard LoRA gives tool delimiters weight 1.5 and tool names, arguments, status and action values weight 2. Other target tokens receive weight 1.
 
 Each run uses three passes through the data, a learning rate of $1.5\times10^{-4}$, effective batch size 16 and seed 42. Validation plan accuracy and strict success determine the checkpoint. Rank and target layers stay fixed.
 

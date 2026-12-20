@@ -1,6 +1,6 @@
 \head{DATA AND AGENT BEHAVIOR}
 \subsection{How we split the diagnostic tasks}
-We reserved 400 of the 2,200 conversations for testing so that one error changes each task category's success rate by exactly one percentage point. The resulting 8:1:2 split gives more weight to evaluation than an 80/10/10 split. A different mix of requests in deployment would change both mean energy and accuracy.
+We split 2,200 conversations in an 8:1:2 ratio. Each of the four test categories has 100 cases, so one error changes its success rate by one percentage point. A different mix of requests in deployment would change both mean energy and accuracy.
 
 \capline{\label{tab:split}Main dataset. Each category has the same count within a split.}
 \begin{tab}{lrrrrl}
@@ -19,10 +19,10 @@ The model proposes calls. On the main test, a Python executor replays fixed obse
 
 The executor assigns a fresh evidence identifier to each observation. Here the answer is \texttt{unresolved} with action \texttt{collect\_more\_data}. Citing the failed probe as successful evidence would fail the check even if the status were correct.
 
-\capline{\label{tab:case}Same request and frozen device state, four 1.7B deployments.}
-\begin{tab}{llrrl}
-Method & Weights & Turns & J & Observed behavior\\
+\capline{\label{tab:case}One conditional request across four 1.7B methods with 4-bit weights.}
+\begin{tab}{lrrl}
+Method & Turns & J & Observed behavior\\
 \midrule
 \input{generated/case}\\
 \end{tab}
-\note{A turn is one model generation. The cheapest response skipped a required probe. Both successful runs used two probe turns followed by a final answer.}
+\note{A turn is one model generation. The cheapest response skipped a required probe. Only Standard LoRA waited for the first reading, requested the second probe and reported that the probe failed.}
