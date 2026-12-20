@@ -13,7 +13,7 @@ pdftitle={Energy-Efficient LLM Personalization: Prompt Engineering vs. Parameter
 \newcommand{\lab}[1]{\textcolor{teal}{\textbf{#1}}}
 \newcommand{\capline}[1]{\par\smallskip{\small\textbf{#1}\par}\nobreak}
 \newcommand{\note}[1]{{\small #1\par}}
-\newcommand{\head}[1]{\noindent{\sffamily\footnotesize\color{teal}\textbf{N12}\quad EMBEDDED SYSTEMS\hfill #1}\par\vspace{-4pt}{\color{teal}\hrule}\vspace{3pt}}
+\newcommand{\head}[1]{\noindent{\sffamily\footnotesize\color{teal}\textbf{N12}\quad EMBEDDED SYSTEMS\hfill #1}\par\vspace{3pt}{\color{teal}\hrule}\vspace{5pt}}
 \newenvironment{tab}[1]{\par\begingroup\centering\small\setlength{\tabcolsep}{5pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
 \begin{document}
 \head{PROJECT REPORT}
@@ -21,14 +21,14 @@ pdftitle={Energy-Efficient LLM Personalization: Prompt Engineering vs. Parameter
 {\LARGE\bfseries Energy-Efficient LLM Personalization: Prompt Engineering vs. Parameter-Efficient Fine-Tuning\par}
 \smallskip
 {\large\color{ink}Tool-based device diagnosis on NVIDIA Jetson Orin Nano\par}
-% Insert student name, ID and course details here if required.
+{\normalsize Ziqing Ye \qquad Yassine El Mokdadi\par}
 \end{center}
 \section{Introduction}
-Can shorter instructions on an embedded device save enough energy to repay the cost of adapting a large language model (LLM)? A diagnostic assistant makes this question concrete. It must call the right sensors, decide whether an observation warrants another probe, and return a short, verifiable diagnosis. A fast answer that skips a required check has little operational value.
+Can shorter instructions save enough energy on an embedded device to repay the cost of adapting a large language model (LLM)? Our diagnostic assistant must choose sensors, decide when to probe further and return a verifiable diagnosis.
 
-We adapt three Qwen3 instruction models~\cite{qwen} with 0.6, 1.7 and 4 billion parameters (0.6B, 1.7B and 4B). Low-rank adaptation (LoRA) freezes the original weights and trains small matrix updates~\cite{lora}. Luccioni et al.\ compare deployment costs for a fixed volume of inferences~\cite{power}. For diagnosis we also ask how much energy buys a correct result, since an omitted probe can make a cheap answer unusable.
+We adapt three Qwen3 instruction models~\cite{qwen} with 0.6, 1.7 and 4 billion parameters (0.6B, 1.7B and 4B). Low-rank adaptation (LoRA) freezes the original weights and trains small matrix updates~\cite{lora}. Luccioni et al.\ compare deployment costs for a fixed volume of inferences~\cite{power}. We also measure energy per correct diagnosis, since skipping a required probe can make a cheap answer unusable.
 
-\lab{Main finding.} Across three model sizes, weighting tool calls and diagnosis fields during LoRA training increased strict success by 42.00 to 61.50 percentage points over the engineered prompt. On Jetson, only the 0.6B model showed a clear reduction in energy per request across sampled scenarios. The 1.7B model illustrates why the denominator matters. Its energy per request rose slightly, yet its energy per correct diagnosis fell by half.
+\lab{Main findings.} Weighting tool calls and diagnosis fields during LoRA training raised strict success by 42.00 to 61.50 percentage points over prompting. Only 0.6B initially had a 95\% confidence interval entirely above zero for energy saved per request. After balancing conditional examples and standardizing summaries, 1.7B and 4B at 4 bits also met this criterion. Replacing a prompted 4B model with the refined 8-bit models would recover training energy after an estimated 5,664 requests at 0.6B or 10,354 at 1.7B.
 
 \section{Project Description}
 The primary comparison uses the same 400 requests, tool definitions, decoding limits and four-bit inference format for each of three configurations at each model size.
@@ -128,7 +128,7 @@ Size & min & MiB & J & request (J) & requests & passes\\
 1.7B&20.26&23,936&451,779&$-0.908$&None&9,811\\
 4B&39.49&49,548&969,955&$+3.466$&279,864&10,551\\
 \end{tab}
-\note{The last column substitutes energy per strict pass for energy per request in~\eqref{eq:cross}. It compares expected output at a fixed task mix. It does not assume that repeating a failed query fixes it.}
+\note{Peak memory covers the full training run. The 0.6B run used a micro-batch of eight and two gradient accumulation steps. Both larger models used a micro-batch of two and eight steps. A larger micro-batch can increase peak memory even with the same effective batch size of 16. The last column uses energy per strict pass in~\eqref{eq:cross} at a fixed task mix.}
 
 \begin{center}
 \includegraphics[width=.97\linewidth]{payback.pdf}
@@ -188,18 +188,18 @@ This supports a plausible mechanism for early stopping. The probe compared diffe
 We apply equation~\eqref{eq:cross} to every Balanced LoRA configuration. The first comparison keeps model size fixed. The second asks when replacing a prompted 4B service with a smaller model repays the smaller model's training cost. Both use a 4-bit Prompt reference, so an 8-bit row includes the effect of changing precision.
 
 \capline{Table 6. Balanced LoRA training costs and projected request thresholds.}
-\begin{tab}{llrrrrr}
-& & Training & \multicolumn{2}{c}{Same-size Prompt} & \multicolumn{2}{c}{4B Prompt}\\
-\cmidrule(lr){4-5}\cmidrule(l){6-7}
-Size & Weights & J & J saved/req. & Requests & J saved/req. & Requests\\
+\begin{tab}{llrrrrrr}
+& & Training & \multicolumn{3}{c}{Same-size Prompt} & \multicolumn{2}{c}{4B Prompt}\\
+\cmidrule(lr){4-6}\cmidrule(l){7-8}
+Size & Weights & J & J saved & 95\% CI & Requests & J saved & Requests\\
 \midrule
-0.6B & 8-bit &371,929&$+5.524$&\textbf{67,324}&$+65.672$&\textbf{5,664}\\
-1.7B & 4-bit &442,507&$+3.372$&131,222&$+50.542$&8,756\\
-1.7B & 8-bit &442,507&$-4.430$&None&$+42.740$&\textbf{10,354}\\
-4B & 4-bit &970,964&$+9.273$&\textbf{104,713}&$+9.273$&104,713\\
-4B & 8-bit &970,964&$-6.182$&None&$-6.182$&None\\
+0.6B & 8-bit &371,929&$5.52$&$[3.85,7.38]$&67,324&65.67&5,664\\
+1.7B & 4-bit &442,507&$3.37$&$[1.39,5.90]$&131,222&50.54&8,756\\
+1.7B & 8-bit &442,507&$-4.43$&$[-6.64,-2.24]$&None&42.74&10,354\\
+4B & 4-bit &970,964&$9.27$&$[2.20,16.59]$&104,713&9.27&104,713\\
+4B & 8-bit &970,964&$-6.18$&$[-12.56,0.07]$&None&$-6.18$&None\\
 \end{tab}
-\note{For 4B candidates the two comparisons coincide. Each row charges one training run. Both weight formats share the same adapter per size. Calculations use unrounded joules. None means that mean energy per request did not fall.}
+\note{Savings are joules per request. The paired 95\% confidence interval (CI) applies to same-size savings. Both formats use the same adapter per size. Thresholds use unrounded means and one training run. None indicates zero or negative mean savings.}
 
 \lab{The 1.7B result depends on deployment.} At 4 bits, Balanced LoRA reduced mean energy to 32.11 J from 35.48 J with the same-size prompt. That reverses the Standard LoRA result. At 8 bits it used 39.91 J, so no request-based crossing exists against the same-size prompt. It still cut energy per pass from 90.97 to 42.57 J. At fixed expected output the training cost is recovered after 9,143 strict passes.
 
@@ -208,7 +208,7 @@ Size & Weights & J & J saved/req. & Requests & J saved/req. & Requests\\
 \end{center}
 \note{\textbf{Figure 2.} Balanced LoRA on the 400-query test. The upper left favors both accuracy and energy per success. The 0.6B model was tested only at 8 bits in this comparison.}
 
-\lab{What changes for 4B?} At 4 bits, refining the training data moved estimated payback from 279,864 to 104,713 requests. The 95\% paired interval for savings against Prompt was $[2.20,16.59]$ J per request. At 8 bits, the model consumed 16.74 J more per pass than at 4 bits without a net gain on conditional confirmation. Available system memory fell to 858 MiB during the 8-bit confirmation run.
+\lab{What changes for 4B?} At 4 bits, refining the training data moved estimated payback from 279,864 to 104,713 requests. The paired interval for 4-bit savings now lies entirely above zero. At 8 bits, the model consumed 16.74 J more per pass than at 4 bits without a net gain on conditional confirmation. Available system memory fell to 858 MiB during the 8-bit confirmation run.
 \newpage
 \head{SYSTEM VALIDATION}
 \section{Cache reuse, repeatability and live diagnosis}
@@ -244,7 +244,9 @@ Size & LoRA & Weights & Trials & Valid & Hits / valid & With summary\\
 
 Three 1.7B Branch trials recorded 75.5\% CPU load under the original lifetime-average control. Later trials used three one-second windows after warm-up. One 4B Standard LoRA trial recorded 50.5\% GPU load. All four fell below the required 80\% and were excluded from the hit denominator.
 
-In two valid idle trials, 4B Balanced LoRA read GPU utilization of 99.9\% and 96.8\% after an idle control. Inference itself may have affected the readings. Both false alarms count as misses.
+All eight misses occurred with an idle GPU (22/30 hits). The 0.6B and 4B Balanced LoRA models missed two trials each, and 4B Standard LoRA missed four. In the two 4B Balanced LoRA misses, the probe read 99.9\% and 96.8\% GPU utilization after the independent check confirmed an idle GPU. Inference itself may have affected these readings.
+
+The other five scenarios yielded 146 hits in 146 valid trials. Ten of these hits failed the summary check, all during process memory growth, with five failures each for 0.6B and 1.7B Branch LoRA.
 \newpage
 \head{INTERPRETATION AND SOURCES}
 \section{Conclusions and limitations}
@@ -271,6 +273,6 @@ In two valid idle trials, 4B Balanced LoRA read GPU utilization of 99.9\% and 96
 \bibitem{quant} R. Jin et al., \href{https://arxiv.org/abs/2402.16775}{A Comprehensive Evaluation of Quantization Strategies for Large Language Models}. arXiv:2402.16775, 2024.
 \bibitem{tau} V. Barres et al., \href{https://arxiv.org/abs/2506.07982}{$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment}. arXiv:2506.07982, 2025.
 \end{thebibliography}
-\footnotesize\textbf{Reproduction.} The measurements come from N12 commit \texttt{a1a3cce}. Run \texttt{./n12 verify-report} to verify the source tables. Codex assisted with analysis, drafting and typesetting.
+\footnotesize\textbf{Reproduction.} N12 commit \texttt{a1a3cce} identifies the experimental data snapshot. Run \texttt{./n12 verify-report} to verify the source tables. Codex assisted with analysis, drafting and typesetting.
 \endgroup
 \end{document}
