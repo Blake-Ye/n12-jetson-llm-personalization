@@ -106,7 +106,7 @@ def overview(runs, general):
         "Base 是短指令，Prompt 增加规则和示例。Standard LoRA 加权学习关键字段，"
         "Branch LoRA 加入成对条件决策，Balanced LoRA 进一步均衡句式并规范摘要。",
         "",
-        "[报告](../../report/N12.pdf) · [回本计算](../../docs/n12-energy.html) · "
+        "[论文](../../report/paper/N12_paper.pdf) · [回本计算](../../docs/n12-energy.html) · "
         "[完整总表](README.md) · [原始日志索引](precision.csv)",
         "",
         "[按题型拆分](precision_tasks.csv) · [4-bit 与 8-bit 对照](8bit.md) · "

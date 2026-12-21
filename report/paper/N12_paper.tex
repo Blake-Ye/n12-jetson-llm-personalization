@@ -1,0 +1,675 @@
+\documentclass[twocolumn,11pt,a4paper]{article}
+\usepackage[margin=15.5mm,top=18mm,bottom=18mm,columnsep=6mm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor}
+\definecolor{ink}{HTML}{17354A}
+\definecolor{accent}{HTML}{006C70}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=ink,citecolor=accent,
+  pdftitle={Energy-Efficient LLM Personalization on Embedded Edge Hardware: Prompt Engineering, Parameter-Efficient Fine-Tuning, and Quantization Trade-Offs for Tool-Calling Device Diagnosis}]{hyperref}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{1.8pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.08}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\dblfloatpagefraction}{0.80}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\DeclareMathSizes{9}{8}{8}{8}
+\DeclareMathSizes{10}{10}{8}{8}
+\DeclareMathSizes{10.95}{10}{8}{8}
+\clubpenalty=10000
+\widowpenalty=10000
+\brokenpenalty=10000
+\raggedbottom
+\graphicspath{{figures/}}
+
+\newcommand{\parhead}[1]{\noindent\textbf{#1.}\hspace{0.4em}}
+\newcommand{\tabnote}[1]{\vspace{2pt}\par\noindent{\footnotesize\textbf{Note.} #1\par}}
+\newenvironment{inlinetable}[2]{%
+  \par\vspace{6pt}\noindent\begin{minipage}{\columnwidth}\centering
+  \refstepcounter{table}\label{#1}%
+  {\small Table~\thetable: #2\par}\vspace{3pt}%
+  \footnotesize
+}{%
+  \end{minipage}\par\vspace{6pt}%
+}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-9pt plus -2pt minus -2pt}{3.5pt plus 1pt}{\normalfont\large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-6.5pt plus -2pt minus -1pt}{2.5pt plus 1pt}{\normalfont\normalsize\bfseries\color{accent}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-5pt plus -1pt minus -1pt}{2pt}{\normalfont\small\bfseries}}
+\makeatother
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+  {\footnotesize\sffamily\color{accent}\textbf{N12 EMBEDDED SYSTEMS RESEARCH REPORT}}\par
+  \vspace{3pt}
+  {\Large\bfseries\color{ink} Energy-Efficient LLM Personalization on Embedded Edge Hardware:\\
+  Prompt Engineering, Parameter-Efficient Fine-Tuning,\\
+  and Quantization Trade-Offs for Tool-Calling Device Diagnosis\par}
+  \vspace{5pt}
+  {\normalsize Ziqing Ye \qquad Yassine El Mokdadi\par}
+  \vspace{2pt}
+  {\small\color{ink!80} Embedded Systems Project N12\par}
+\end{center}
+\vspace{3pt}
+\hrule height 0.7pt
+\vspace{4pt}
+\noindent{\small\textbf{Abstract---}%
+Deploying a local large language model (LLM) as an embedded diagnostic agent requires choosing between zero-training prompt engineering and parameter-efficient fine-tuning via low-rank adaptation (LoRA).
+We investigate whether shorter system instructions after fine-tuning repay workstation graphics processing unit (GPU) training energy on an 8~GB NVIDIA Jetson Orin Nano running in 15~W mode, and how weight quantization interacts with model scale during multi-step tool calling.
+Using six read-only diagnostic tools, we first conduct 5,600 validation inferences across 14 prompt ablations to establish a competitive shared prompt baseline.
+We then evaluate a complete 30-configuration Jetson deployment matrix spanning three Qwen3 instruction models (0.6B, 1.7B, and 4B), five personalization strategies (Base, Ablation-Selected Prompt, Standard LoRA, Branch LoRA, and Balanced LoRA), and two GGUF weight formats (4-bit \texttt{Q4\_K\_M} and 8-bit \texttt{Q8\_0}), totaling 12,000 main-test inferences, 2,800 paired conditional confirmations, and 180 live hardware fault-injection trials.
+Across all sizes and precisions, fine-tuning lifts end-to-end strict task success by 42.00 to 74.50 percentage points over prompting.
+However, cross-request key-value (KV) prefix caching narrows input computation savings, making inference energy depend strongly on output length, tool-loop behavior, and weight bit-width.
+Raising precision from 4-bit to 8-bit produces size-dependent effects: 0.6B Balanced LoRA gains 9.25 percentage points (82.50\% to 91.75\%) and decodes 11.3\% faster on identical trajectories (50.43 vs.\ 45.33~tokens/s), yet still misses 12 of 22 process memory-growth faults; 1.7B Balanced LoRA doubles conditional pair success (36\% to 72\%) and reaches 20/22 memory-growth recall; 4B Balanced LoRA saturates at 4-bit (96.50\%, 81/100 pairs), whereas 8-bit adds 16.68~J per strict pass (unrounded) and compresses free system memory to 710~MiB.
+Replacing a prompted 4B service with a fine-tuned smaller model recovers training energy within 4,641 to 10,346 requests, compared with 44,566 to 131,222 requests at fixed size.
+Live hardware probes further expose inference self-interference, where local GPU generation triggers false high-load alarms during idle-GPU checks.
+These results show that edge agent personalization must co-design training data, weight precision, caching, fault-class recall, and device memory budgets.
+\par}
+\vspace{3pt}
+\noindent{\small\textbf{Index Terms---}Embedded systems, large language models, tool calling, LoRA, post-training quantization, Jetson Orin Nano, energy efficiency, prefix KV caching.\par}
+\vspace{4pt}
+\hrule height 0.7pt
+\vspace{8pt}
+}]
+
+\section{Introduction}
+\small
+
+Running a local large language model (LLM) on an embedded board enables private, network-independent system diagnostics without cloud latency or telemetry egress.
+Recent position work argues that small language models (SLMs) are structurally well suited for repetitive, scoped agentic subtasks such as tool invocation and structured reporting~\cite{belcak2025slm}.
+Unlike open-ended chat, an embedded diagnostic assistant acts as a closed-loop controller: it must select appropriate read-only sensors, respect conditional dependencies before issuing follow-up probes, refuse out-of-policy modifications, and return a compact, evidence-grounded JavaScript Object Notation (JSON) diagnosis.
+Every unnecessary tool call triggers an extra autoregressive generation turn and hardware read, wasting finite energy, whereas a skipped follow-up probe causes missed hardware faults.
+
+Two practical personalization paths exist for adapting a general-purpose instruction model to this domain: \emph{prompt engineering}, which encodes tool policies, diagnostic thresholds, and worked examples directly in the system prompt at zero training cost, and \emph{parameter-efficient fine-tuning (PEFT)} via low-rank adaptation (LoRA)~\cite{hu2022lora}, which trains compact adapter matrices on diagnostic trajectories and merges them into the backbone so inference uses only a short interface contract.
+Conventional intuition suggests that shorter prompts automatically reduce inference energy enough to amortize training cost.
+On real edge hardware, however, shared-prefix key-value (KV) caching~\cite{zheng2024sglang}, decode-bandwidth limits, post-training quantization~\cite{lin2024awq,jin2024quant}, serving-stack energy effects~\cite{fernandez2025energy,chung2025mlenergy}, and multi-turn tool errors complicate this trade-off.
+
+This study follows the causal progression of building, diagnosing, refining, and metering a tool-calling diagnostic agent on an 8~GB NVIDIA Jetson Orin Nano ($\approx 7.4$~GiB Linux-visible unified random-access memory; 15~W mode) using three Qwen3 instruction models (0.6B, 1.7B, and 4B parameters)~\cite{yang2025qwen3}.
+We organize our investigation around four research questions:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+  \item \textbf{RQ1 (Fair Personalization Baseline):} Against a systematically ablated prompt baseline, how much does LoRA improve tool planning and end-to-end diagnostic reliability across model sizes?
+  \item \textbf{RQ2 (Failure Mechanisms and Refinement):} Why do quantized small LoRA models fail on conditional tool dependencies and diagnostic summaries, and how do paired-branch supervision, decision-token loss weighting, and data rebalancing alter both aggregate accuracy and fault-class recall?
+  \item \textbf{RQ3 (Quantization--Scale Interaction):} How does changing GGUF weight precision from 4-bit (\texttt{Q4\_K\_M}) to 8-bit (\texttt{Q8\_0}) interact with model size across accuracy, conditional generalization, matched-trajectory decode speed, board energy, and unified memory headroom?
+  \item \textbf{RQ4 (Energy Economics and Live Validity):} Under warm KV prefix caching, when does LoRA repay its workstation graphics processing unit (GPU) training energy at equal size or via cross-size downsizing, and what hardware effects appear only during live fault injection?
+\end{itemize}
+
+\parhead{Contributions}
+First, we isolate prompt design before comparing against fine-tuning through 5,600 validation inferences across 14 controlled prompt ablations, documenting rule interference, example-order sensitivity, and cross-size non-transferability.
+Second, we trace conditional degradation in 1.7B LoRA from framework and hardware to 4-bit quantization via controlled second-turn logit probes, then iteratively develop and evaluate \emph{Branch LoRA} and \emph{Balanced LoRA}.
+Third, we deliver a complete 30-configuration Jetson board evaluation ($3\text{ sizes}\times 5\text{ methods}\times 2\text{ precisions}=12,000$ main trials) paired with 14 conditional confirmation runs (2,800 trials), revealing three non-obvious edge phenomena: an 11.3\% decode-throughput advantage for 8-bit over 4-bit at 0.6B, a severe memory-growth recall blind spot masked by high aggregate accuracy at 0.6B, and saturation plus memory exhaustion pressure (710~MiB remaining) at 4B 8-bit.
+Fourth, we quantify prefix-cache interactions, same-size and cross-size break-even thresholds with budget-exhaustion sensitivity analysis, short-term hardware repeatability, and live fault injection exposing inference self-interference on shared embedded GPUs.
+
+The remainder of this paper is structured as follows.
+Section~\ref{sec:related} reviews recent literature (2022--2026).
+Section~\ref{sec:setup} details the diagnostic framework, datasets, metrics, and metering boundaries.
+Section~\ref{sec:methods} presents prompt ablation screening and LoRA refinements.
+Section~\ref{sec:results} reports the 30-configuration Jetson evaluation, conditional generalization, throughput reversal, and fault blind spots.
+Section~\ref{sec:energy} analyzes prefix caching, decode-driven energy shifts, and break-even economics.
+Section~\ref{sec:live} examines hardware limits, repeatability, and live device trials.
+Section~\ref{sec:conclusion} summarizes deployment guidance, limitations, and conclusions.
+
+\section{Background and Related Work}\label{sec:related}
+
+\parhead{Tool-Calling Benchmarks and Agentic SLMs}
+Modern evaluation of tool-augmented LLMs has progressed beyond single-call syntax matching toward parallel execution, abstention, and multi-turn state tracking.
+The Berkeley Function Calling Leaderboard evaluates parallel calls, relevance detection, and multi-turn agent trajectories~\cite{patil2025bfcl}, while $\tau^2$-Bench extends evaluation to dual-control environments where both agent and user modify shared state~\cite{barres2025tau2}.
+Orchestration frameworks such as LLMCompiler exploit task-dependency graphs to parallelize independent calls while preserving sequential prerequisites~\cite{kim2024llmcompiler}.
+At the same time, agentic systems suffer from tool overuse and instruction overload: SMART trains models to suppress unnecessary invocations~\cite{qian2025smart}, and IFScale demonstrates that instruction-following accuracy degrades rapidly as simultaneous prompt constraints grow, exhibiting strong positional bias~\cite{jaroslawicz2025ifscale}.
+Motivated by these workloads, Belcak et al.~\cite{belcak2025slm} argue that specialized SLMs can replace large generalist LLMs in narrow agentic loops, and Qwen3 provides open-weight instruction models down to 0.6B parameters with native function calling~\cite{yang2025qwen3}.
+Our work tests this SLM thesis directly on an embedded board, revealing where 0.6B and 1.7B succeed and where fault-class recall breaks down.
+
+\parhead{PEFT and Quantization Sensitivity}
+LoRA freezes pretrained weights and trains low-rank updates that merge back without altering inference graph topology~\cite{hu2022lora}; Quantized LoRA (QLoRA) further reduces fine-tuning memory via 4-bit base weights~\cite{dettmers2023qlora}.
+For on-device deployment, post-training weight-only methods such as Activation-aware Weight Quantization (AWQ) compress models to 4 bits to ease memory-bandwidth limits~\cite{lin2024awq}.
+Systematic evaluations of quantized instruction models across knowledge, alignment, and efficiency find that 4-bit quantization largely preserves aggregate benchmark performance and that perplexity tracks most general benchmarks, while cautioning that quantization can slow decoding depending on hardware support~\cite{jin2024quant}.
+However, aggregate benchmarks do not isolate single-token branching sensitivity in multi-step conditional tool calling, which our controlled second-turn logit probes and 30-configuration Jetson matrix quantify.
+
+\parhead{LLM Serving Energy and Embedded Measurement}
+Empirical energy studies establish that deployment energy depends heavily on task structure, output length, batching, and serving stack~\cite{luccioni2024power,fernandez2025energy}.
+The ML.ENERGY benchmark emphasizes reporting explicit serving conditions rather than isolated throughput~\cite{chung2025mlenergy}, and SGLang demonstrates substantial prefill savings via cross-request RadixAttention KV-prefix reuse~\cite{zheng2024sglang}.
+On NVIDIA Jetson Orin hardware, Arya and Simmhan~\cite{arya2025edge} profile power, throughput, and quantization trade-offs on AGX Orin, while Tek et al.~\cite{tek2026orin} show on the Jetson Orin Nano that measurement boundaries and prior thermal/power states materially shift onboard total module input power (\texttt{VDD\_IN} rail) energy~\cite{nvidia2026orin}.
+We build directly on these principles by combining strictly bounded \texttt{VDD\_IN} metering, explicit prefix-cache characterization, cross-size break-even modeling, and live hardware verification.
+
+\section{System, Dataset, and Experimental Protocol}\label{sec:setup}
+
+\subsection{Diagnostic Tools and Agent Contract}
+The agent operates on an 8~GB Jetson Orin Nano with six read-only diagnostic tools:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \texttt{get\_jetson\_status}: returns 1-minute Linux load average (\texttt{load\_1m}, fault threshold $\ge 4.0$), available random-access memory (RAM), disk utilization, thermal zones, and fan speed.
+  \item \texttt{get\_gpu\_and\_power}: returns GPU utilization percentage (threshold $\ge 80\%$) and rail power telemetry.
+  \item \texttt{get\_top\_processes}: returns top-$k$ processes sorted by central processing unit (CPU) usage (\texttt{cpu\_percent}, threshold $\ge 80\%$) or resident set size (RSS).
+  \item \texttt{get\_process\_memory\_history}: samples a monitored process's RSS sequence to detect monotonic memory growth ($\ge 15\%$ increase).
+  \item \texttt{get\_service\_health}: probes a local Hypertext Transfer Protocol (HTTP) endpoint for healthy vs.\ unresponsive state.
+  \item \texttt{get\_service\_logs\_tail}: returns recent lines from the monitored service log.
+\end{enumerate}
+Note that \texttt{get\_jetson\_status} reports Linux \texttt{load\_1m} (runnable plus uninterruptible-sleep tasks), distinct from per-process CPU percentage returned by \texttt{get\_top\_processes}.
+On every tool response, the executor assigns a fresh evidence identifier (e.g., \texttt{E001}).
+The agent must finish with a single JSON object containing four fields: \texttt{status} (one of seven labels: \texttt{healthy}, \texttt{high\_\allowbreak load}, \texttt{memory\_\allowbreak growth}, \texttt{service\_\allowbreak unresponsive}, \texttt{thermal\_\allowbreak warning}, \texttt{unresolved}, \texttt{info}), \texttt{action\_code}, \texttt{evidence\_ids} (citing only successful probes), and a \texttt{summary} of at most 25 words grounded in observed values.
+
+\subsection{Datasets and Split Discipline}
+To ensure fair cross-model comparisons without transient hardware noise, main evaluations run live model inference on Jetson while a local Python executor replays frozen sensor snapshots.
+We partition 2,200 conversations in an 8:1:2 ratio across four balanced task categories (Table~\ref{tab:dataset}): \emph{single-tool}, \emph{parallel multi-tool} (independent probes allowed in either order), \emph{conditional} (follow-up probe authorized only if the prerequisite reading crosses a threshold), and \emph{no-tool} (out-of-policy modification requests requiring refusal without probing).
+The generator forbids cross-split overlap in case identifiers, scenario group identifiers, lowercased questions, and exact sensor snapshots.
+The 400 test cases span 52 scenario groups and 244 distinct question texts.
+
+To probe conditional generalization beyond main-test phrasing, we freeze a 200-case \emph{conditional confirmation set} consisting of 100 requests, each paired with two observations: one requiring immediate stopping and one requiring a follow-up tool call.
+A pair passes only if both branches achieve strict success.
+We disclose transparently that the 400-case main test set was consulted during iterative error analysis across development cycles, and the confirmation set was reused when adding 0.6B, 4B, and 8-bit evaluations; hence neither represents an untouched blind benchmark, though all model weights and frozen test files are cryptographically verified by Secure Hash Algorithm 256-bit (SHA-256) digests.
+
+\begin{inlinetable}{tab:dataset}{Main Dataset Splits and Conditional Confirmation Set}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Split & Cases & /Cat. & Grps & Share & Role \\
+\midrule
+Training & 1,600 & 400 & 635 & 72.73\% & Fit LoRA adapters \\
+Validation & 200 & 50 & 49 & 9.09\% & Prompt \& ckpt sel. \\
+Main Test & 400 & 100 & 52 & 18.18\% & 30-config eval \\
+\midrule
+Cond.\ Conf. & 200 & --- & 100 & --- & 100 stop/cont.\ pairs \\
+\bottomrule
+\end{tabular}}
+\tabnote{Original training combines 872 rule-generated and 728 teacher trajectories; validation, test, and confirmation use rule-generated trajectories. Confirmation tests unfamiliar wording across the same six tool dependencies.}
+\end{inlinetable}
+
+\subsection{Evaluation Metrics and Statistical Protocol}
+Evaluating only first-turn tool calls rewards models that skip follow-ups, whereas evaluating only final tool sets rewards models that prematurely fire conditional tools in turn~1.
+We therefore track five complementary metrics:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{Tool Sample-F1:} mean $2|P\cap G|/(|P|+|G|)$ over predicted ($P$) and required ($G$) tool-name sets per query (scoring empty-empty as 1).
+  \item \textbf{Tool Plan Accuracy:} exact match of tool names, arguments, call multiplicity, and sequential dependency order.
+  \item \textbf{Diagnosis Macro-F1:} unweighted macro-F1 across the seven diagnostic status labels.
+  \item \textbf{Strict Task Success:} requires a correct plan, valid JSON, correct status and action code, valid evidence identifiers, and a grounded summary ($\le 25$ words).
+  \item \textbf{Fault Recall \& Budget Exhaustion:} true-positive detection and false positives on the 22 \texttt{memory\_growth} test cases, plus counts of queries hitting the 6-call cap.
+\end{itemize}
+
+For paired differences between any two Jetson deployments, we apply 10,000-iteration paired bootstrap resampling (seed~42) clustered by the 52 scenario groups on the main test (and by the 100 request pairs on confirmation), reporting 95\% percentile confidence intervals (CIs) without multiple-comparison adjustment.
+
+\subsection{Hardware Platforms and Energy Accounting}
+\parhead{Frigg Workstation}
+All LoRA training runs and batch-16 bfloat16 (BF16) reference evaluations ran on an NVIDIA RTX PRO 6000 Blackwell Workstation Edition.
+Training energy $E_T$ integrates GPU power over model loading, fitting, validation, and adapter merging, excluding dataset creation, quantization, file transfer, and non-GPU host draw.
+
+\parhead{Jetson Orin Nano}
+All 30 primary inference configurations and 14 confirmation runs executed on an 8~GB Jetson Orin Nano locked to 15~W mode under Jetson Linux R36.4.7 using \texttt{llama.cpp} revision \texttt{b671865} (4,096 context, greedy decoding, Qwen3 thinking mode disabled, 256 max new tokens/turn, max 6 tool calls, zero retries, single active request).
+Each server warmed up on a validation request and enabled cross-request KV prefix reuse.
+Following~\cite{nvidia2026orin,tek2026orin}, we sampled total module input power $P_i$ on the \texttt{VDD\_IN} rail roughly every 100~ms and integrated each request via the trapezoidal rule:
+\begin{align}
+  E_{\mathrm{request}} &\simeq \sum_{i} \frac{1}{2}(P_i + P_{i+1})(t_{i+1} - t_i), \label{eq:trap}\\
+  e_{\mathrm{pass}} &= \frac{\sum_{j=1}^{N} E_j}{S} = \frac{e_{\mathrm{request}}}{S / N}, \label{eq:epass}
+\end{align}
+where $S>0$ is the strict pass count among $N$ requests and $e_{\mathrm{request}}$ is mean energy per request.
+Each request window covers prompt rendering, local HTTP communication, generation, tool replay, scoring, and background module power, excluding model loading, warm-up, paced cooling pauses, and idle gaps.
+An external hardware guard enforced thermal ($T_j < 67^\circ\text{C}$), available RAM ($\ge 700$~MiB), fan rotation, and overcurrent checks throughout all runs.
+
+For $N$ deployment requests, cumulative energies of Prompt ($e_P$) and LoRA ($e_L$) plus one training run ($E_T$) and the integer break-even point are:
+\begin{align}
+  E_{\mathrm{prompt}}(N) &= N\,e_P,\;\; E_{\mathrm{LoRA}}(N) = E_T + N\,e_L, \label{eq:cum}\\
+  N_{\mathrm{break\text{-}even}} &= \left\lceil \frac{E_T}{e_P - e_L} \right\rceil \quad \text{for } e_P > e_L. \label{eq:be}
+\end{align}
+If $e_L \ge e_P$, no positive request count recovers training energy at equal request volume.
+We also evaluate \emph{equal-output} break-even by substituting $e_{\mathrm{pass}}$ into~\eqref{eq:be}, and \emph{cross-size} break-even by taking $e_P$ from a prompted 4B baseline.
+Because $E_T$ meters workstation GPU power while $e_P, e_L$ meter Jetson module \texttt{VDD\_IN} power, break-even figures represent measured-device operational estimates rather than facility-wide electricity use.
+
+\section{Prompt Baseline Screening and LoRA Refinements}\label{sec:methods}
+
+\subsection{Why Prompt Engineering Required Systematic Ablation}
+Comparing a heavily tuned LoRA model against an ad-hoc prompt risks overstating fine-tuning benefits.
+In initial explorations on the 300 tool-needed main-test queries (Frigg BF16), adding detailed diagnostic rules to 1.7B paradoxically lowered first-turn exact call accuracy from 72.0\% (216/300, short Base prompt) to 69.7\% (209/300, Detailed Prompt).
+We therefore ran two structured prompt-engineering stages on the Frigg workstation before freezing our prompt baseline.
+
+First, we evaluated ten prompt adaptations for 1.7B and 4B, covering tool-description rewrites, parameter few-shot examples, explicit task classification, two-stage inference, and custom text calling protocols.
+Two failure modes stood out: (i) conflicts matching example default values (e.g., emitting \texttt{limit=5} when asked for 7 processes) rose on 1.7B from 7 (unprompted baseline coincidence) to 23 once parameter examples were added; and (ii) replacing Qwen3's native tool-calling format with a staged text protocol caused 242 of 400 queries to exhaust the tool budget.
+We therefore retained Qwen3's native tool-calling interface.
+
+Second, we executed a controlled 14-prompt ablation across 1.7B and 4B on the 200-case validation set ($2\times 14\times 200 = 5,600$ BF16 inferences), inspired by instruction-interference, parallel-dependency, and tool-overuse findings~\cite{kim2024llmcompiler,qian2025smart,jaroslawicz2025ifscale}.
+Table~\ref{tab:prompt_abl} summarizes key ablations, which reveal three patterns governing baseline selection:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{Rule conflict in $2\times 2$ planning ablation:} The full prompt contained two explicit planning rules (one encouraging parallel calls for independent metrics, and one requiring sequential waits for conditional checks). Removing \emph{both} rules (\emph{Neither}) raised strict success from 31.5\% to 41.0\% on 1.7B and from 50.0\% to 52.0\% on 4B, while improving plan accuracy on both models.
+  \item \textbf{Severe order sensitivity:} Merely reversing the order of the three few-shot examples without changing content dropped 1.7B strict success from 31.5\% to 17.0\%, nearly matching deleting all examples (16.5\%).
+  \item \textbf{Cross-size non-transferability:} Subsequent follow-up prompts tailored for 1.7B (shortened evidence rules) raised 1.7B to 43.0\% but dropped 4B from 50.0\% to 41.5\%; conversely, paired conditional examples boosted 4B to 56.0\% while collapsing 1.7B to 20.5\% with 44 budget exhaustions.
+\end{enumerate}
+
+\begin{inlinetable}{tab:prompt_abl}{Key Validation Prompt Ablations (Frigg BF16, 200 Cases/Model)}
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Qwen3-1.7B} & \multicolumn{3}{c}{Qwen3-4B} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Prompt Variant & Plan & Strict & Exh. & Plan & Strict & Exh. \\
+\midrule
+Minimal (Base) & 67.5\% & 4.0\% & 2 & 63.5\% & 31.5\% & 0 \\
+Full Detailed & 64.5\% & 31.5\% & 5 & 77.0\% & 50.0\% & 0 \\
+No Parallel Rule & 66.0\% & 36.0\% & 7 & 77.5\% & 52.5\% & 0 \\
+No Conditional Rule & 61.0\% & 37.5\% & 7 & 79.0\% & 57.0\% & 0 \\
+\textbf{Neither (Selected)} & \textbf{69.0\%} & \textbf{41.0\%} & 9 & \textbf{78.5\%} & \textbf{52.0\%} & 0 \\
+No Examples & 60.5\% & 16.5\% & 7 & 69.0\% & 41.0\% & 0 \\
+Reverse Examples & 62.5\% & 17.0\% & 8 & 73.5\% & 54.5\% & 0 \\
+Scope Limit & 68.5\% & 39.0\% & 6 & 68.5\% & 39.0\% & 0 \\
+\bottomrule
+\end{tabular}}
+\tabnote{Exh.\ = queries exhausting the 6-call budget. Among variants improving both plan accuracy and strict success on both sizes (also No Parallel Rule and No Grounding), \textbf{Neither} achieved the highest 1.7B plan accuracy (69.0\%) and strict success (41.0\%) while improving both metrics on 4B, and led an exploratory 20-case Jetson check (11/20 vs.\ 9/20 for Full). 0.6B adopted this shared baseline without a separate search.}
+\end{inlinetable}
+
+We therefore froze \emph{Neither} as our shared \textbf{Ablation-Selected Prompt} (referred to as \emph{Prompt}) across all three model sizes, avoiding per-size prompt cherry-picking while acknowledging it represents a shared cross-size baseline rather than a per-size optimum.
+
+\subsection{Standard LoRA and Isolating Quantization Early Stopping}
+For each targeted $d\times k$ linear projection $W$ (all seven attention and feed-forward projections per layer), LoRA trains low-rank matrices $A$ ($r\times k$) and $B$ ($d\times r$) with $r=16$, $\alpha=32$, and dropout $0.05$, merged before quantization as:
+\begin{equation}\label{eq:lora}
+  W_{\mathrm{merged}} = W + \frac{\alpha}{r}BA.
+\end{equation}
+All adapters train for 3 epochs on 1,600 conversations with learning rate $1.5\times 10^{-4}$, effective batch size 16, cosine decay, and seed~42, masking user prompts and tool observations so loss applies only to $M$ supervised assistant tokens with per-token weight $w_t$:
+\begin{equation}\label{eq:wloss}
+  \mathcal{L} = -\frac{1}{M}\sum_{t=1}^{M} w_t \log p_\theta(y_t \mid y_{<t}, x).
+\end{equation}
+\textbf{Standard LoRA} assigns $w_t=1.5$ to tool-call delimiters and $w_t=2.0$ to tool names, arguments, status, and action fields ($w_t=1.0$ elsewhere).
+Best checkpoints are chosen by closed-loop validation score.
+
+Deploying 1.7B Standard LoRA to Jetson at 4-bit outperformed Prompt by 42.00 percentage points (81.00\% vs.\ 39.00\%), yet conditional strict success dropped from 73\% on workstation BF16 to 54\% on Jetson 4-bit.
+To separate hardware, runtime engine, and quantization effects, we evaluated the exact same merged 1.7B checkpoint across four environments (Table~\ref{tab:isolate}).
+Switching from Hugging Face Transformers BF16 to \texttt{llama.cpp} BF16 changed strict success by only 0.75 points (3 early stops in both), whereas quantizing to 4-bit \texttt{Q4\_K\_M} on the \emph{same} workstation \texttt{llama.cpp} binary raised premature stops from 3 to 21, matching Jetson's 19 premature stops.
+
+\begin{inlinetable}{tab:isolate}{Isolating 1.7B Standard LoRA Conditional Degradation (400 Test Cases)}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Environment & Strict /400 & Cond.\ Plan & Cond.\ Strict & Early Stop \\
+\midrule
+Frigg TF BF16 & 344 (86.00\%) & 78/100 & 73/100 & 3 \\
+Frigg \texttt{llama.cpp} BF16 & 341 (85.25\%) & 77/100 & 72/100 & 3 \\
+Frigg \texttt{llama.cpp} 4-bit & 321 (80.25\%) & 59/100 & 54/100 & 21 \\
+Jetson \texttt{llama.cpp} 4-bit & 324 (81.00\%) & 60/100 & 54/100 & 19 \\
+\bottomrule
+\end{tabular}}
+\tabnote{TF = Hugging Face Transformers on the Frigg workstation. All three \texttt{llama.cpp} runs shared identical first-turn prompt SHA-256 hashes.}
+\end{inlinetable}
+
+We further conducted a controlled second-turn logit probe by feeding identical correct first-turn calls and sensor observations to BF16 and 4-bit \texttt{llama.cpp}.
+Across 50 cases requiring a follow-up tool call, the median log-probability advantage of starting a tool call over starting the final JSON collapsed from \textbf{4.14} (BF16) to \textbf{0.41} (4-bit); 18 decisions flipped from continuing to premature stopping, with 0 reverse flips.
+Quantization thus compressed the decision margin directly at the post-observation branch token.
+
+\subsection{Training Refinements: Branch LoRA and Balanced LoRA}
+To strengthen post-observation branching under quantization, we tested two training interventions while holding dataset size fixed at 1,600 conversations:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{Branch LoRA:} replaces the 400 conditional training cases with 200 paired stop/continue requests sharing identical user wording and first-turn parameters but opposing observations, and raises loss weight to $w_t=3.0$ on conditional first-call fields, end-of-turn tokens, the first token generated after observation, and parallel call-boundary tokens. In a $2\times 2$ workstation ablation on 0.6B (4-bit holdout), combining paired data and branch weighting reached 162/200 validation passes and 94/200 conditional holdout passes, outperforming Standard (154 / 71), Data-only (142 / 69), and Weight-only (136 / 80).
+  \item \textbf{Balanced LoRA:} when 1.7B Branch LoRA was subsequently evaluated at 8-bit to remove residual 4-bit early stopping (reaching 393/400 correct plans vs.\ 357/400 strict passes), auditing its remaining 36 plan-correct failures revealed 23 \emph{summary-only} rejections (rounding errors, word-limit violations, or missing metrics) and 13 status errors concentrated around threshold boundaries (11 cases at 14.9\%--15.1\% RSS growth; 2 at \texttt{load\_1m}=4.01). Balanced LoRA keeps Branch weighting, redistributes the 400 conditional cases evenly across all six tool dependencies and ten sentence patterns with parameter counterfactuals and threshold-boundary cases, and standardizes 410 teacher summaries to cite tool readings concisely. Because these changes were applied jointly, results reflect their combined effect.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{Complete 30-Configuration Jetson Orin Nano Main-Test Results (15~W Mode, 400 Requests/Config, Warm Prefix Cache)}
+\label{tab:master30}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{4-bit (\texttt{Q4\_K\_M})} & \multicolumn{4}{c}{8-bit (\texttt{Q8\_0})} & \multicolumn{2}{c}{8-bit $-$ 4-bit} & Mem.\ Gr. \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}\cmidrule(l){13-13}
+Size & Method & Plan\% & Pass\% & s/req & J/pass & Plan\% & Pass\% & s/req & J/pass & $\Delta$Pass (pp) [95\% CI] & $\Delta$s/req & 4b / 8b \\
+\midrule
+0.6B & Base & 27.75 & 3.75 & 2.11 & 528.35 & 50.00 & 3.25 & 2.01 & 659.12 & $-0.50\ [-2.99,+1.93]$ & $-0.11$ & 0 / 0 \\
+ & Prompt & 39.25 & 12.75 & 2.36 & 176.47 & 48.75 & 17.25 & 1.95 & 121.34 & $+4.50\ [-1.09,+10.71]$ & $-0.41$ & 0 / 0 \\
+ & Standard LoRA & 83.75 & 74.25 & 1.88 & 23.76 & 87.25 & 77.50 & 1.77 & 24.34 & $+3.25\ [-2.14,+9.45]$ & $-0.11$ & \textbf{12} / \textbf{12} \\
+ & Branch LoRA & 81.50 & 73.50 & 2.01 & 25.60 & 91.50 & 83.00 & 1.75 & 22.45 & $+9.50\ [+2.04,+18.53]$ & $-0.25$ & 7 / 9 \\
+ & Balanced LoRA & 88.00 & 82.50 & 1.75 & 19.80 & \textbf{95.25} & \textbf{91.75} & \textbf{1.60} & \textbf{18.50} & $+9.25\ [+3.83,+15.52]$ & $-0.14$ & $1^\dagger$ / 10 \\
+\midrule
+1.7B & Base & 71.00 & 5.00 & 3.36 & 732.63 & 73.75 & 12.75 & 4.01 & 369.27 & $+7.75\ [+3.20,+13.67]$ & $+0.65$ & 0 / 0 \\
+ & Prompt & 73.75 & 39.00 & 3.25 & 90.97 & 71.50 & 40.50 & 4.25 & 122.98 & $+1.50\ [-3.85,+6.86]$ & $+1.00$ & 10 / 9 \\
+ & Standard LoRA & 89.75 & 81.00 & 3.33 & 44.92 & 93.50 & 85.25 & 3.85 & 53.10 & $+4.25\ [-1.52,+11.36]$ & $+0.51$ & \textbf{20} / \textbf{20} \\
+ & Branch LoRA & 96.25 & 88.00 & 3.22 & 40.00 & \textbf{98.25} & 89.25 & 3.71 & 48.99 & $+1.25\ [-1.69,+4.29]$ & $+0.50$ & 13 / 16 \\
+ & Balanced LoRA & 92.75 & 89.00 & \textbf{2.95} & \textbf{36.07} & 97.25 & \textbf{93.75} & 3.39 & 42.54 & $+4.75\ [+1.16,+8.78]$ & $+0.44$ & 15 / \textbf{20} \\
+\midrule
+4B & Base & 72.25 & 23.50 & 7.22 & 334.44 & 68.75 & 29.00 & 7.74 & 321.61 & $+5.50\ [-1.18,+12.70]$ & $+0.52$ & 1 / 1 \\
+ & Prompt & 72.50 & 46.00 & 7.59 & 179.67 & 71.25 & 45.25 & 8.09 & 214.62 & $-0.75\ [-4.67,+3.06]$ & $+0.50$ & 13 / 12 \\
+ & Standard LoRA & 95.00 & 90.25 & 7.29 & 87.74 & 98.00 & 92.25 & 7.94 & 103.33 & $+2.00\ [-0.81,+6.20]$ & $+0.65$ & 21 / 20 \\
+ & Branch LoRA & 98.75 & 94.75 & 7.06 & 81.04 & 99.00 & 96.25 & 7.78 & 97.03 & $+1.50\ [+0.47,+2.92]$ & $+0.72$ & \textbf{22} / \textbf{22} \\
+ & Balanced LoRA & \textbf{99.25} & \textbf{96.50} & \textbf{6.76} & \textbf{76.04} & 98.75 & 95.75 & 7.40 & 92.71 & $-0.75\ [-2.16,+0.39]$ & $+0.65$ & 19 / 15 \\
+\bottomrule
+\end{tabular}}
+\tabnote{Bold marks the best value per model size across both precisions ($^\dagger$marks the severe 0.6B Balanced 4-bit leak-detection blind spot). Mean board power is 9.36--9.53~W (0.6B 4-bit), 10.60--10.72~W (0.6B 8-bit), 10.86--10.95~W (1.7B/4B 4-bit), 11.72--11.77~W (1.7B 8-bit), and 11.99--12.05~W (4B 8-bit). Mem.\ Gr.\ reports true-positive detections out of 22 \texttt{memory\_growth} test cases. Differences use unrounded values; all 8-bit results come from a unified full rerun, and 95\% CIs resample 52 scenario groups 10,000 times.}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_pareto_precision.pdf}
+  \caption{Main-test deployment trade-offs on Jetson Orin Nano (400 requests). (a)~Trajectory from Standard LoRA (4-bit) to Balanced LoRA (4-bit and 8-bit) in strict task success versus module energy per strict pass; marker shape encodes size (circle = 0.6B, square = 1.7B, triangle = 4B), and upper-left is preferred. (b)~Paired 8-bit minus 4-bit strict success differences with 95\% scenario-clustered bootstrap CIs across all nine LoRA configurations, showing the largest 8-bit gains at 0.6B--1.7B (declining monotonically with scale for Balanced LoRA: $+9.25$ to $+4.75$ to $-0.75$~pp) and saturation at 4B.}
+  \label{fig:pareto}
+\end{figure*}
+
+\section{Full 30-Configuration Edge Evaluation}\label{sec:results}
+
+Table~\ref{tab:master30} presents the complete 30-configuration Jetson Orin Nano matrix ($3\text{ sizes}\times 5\text{ methods}\times 2\text{ precisions}=12,000$ metered inferences), and Fig.~\ref{fig:pareto} visualizes both the accuracy--energy Pareto frontier and paired 8-bit minus 4-bit strict-success differences.
+
+\subsection{Personalization Gains Over Prompt Engineering (RQ1)}
+Across all six size--precision strata, LoRA substantially outperforms the ablation-selected Prompt baseline.
+At 4-bit, Standard LoRA increases strict success over Prompt by $+61.50$ percentage points (pp) at 0.6B (12.75\% to 74.25\%), $+42.00$~pp at 1.7B (39.00\% to 81.00\%), and $+44.25$~pp at 4B (46.00\% to 90.25\%).
+Notably, at 4B 4-bit, Prompt raises strict success by $+22.50$~pp over Base while moving plan accuracy by only $+0.25$~pp (72.25\% to 72.50\%), indicating that prompting primarily improves post-tool formatting whereas LoRA repairs tool planning itself (95.00\% at Standard; 99.25\% at Balanced).
+At 8-bit, Balanced LoRA widens the margin over 8-bit Prompt to $+74.50$~pp at 0.6B (17.25\% to 91.75\%), $+53.25$~pp at 1.7B (40.50\% to 93.75\%), and $+50.50$~pp at 4B (45.25\% to 95.75\%).
+In addition, 1.7B Balanced LoRA (8-bit) exceeds 4B Balanced LoRA (8-bit) on Tool Sample-F1 (99.75\% vs.\ 99.58\%) and Diagnosis Macro-F1 (94.95\% vs.\ 93.70\%), demonstrating that parameter scaling alone does not dominate every metric.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_conditional_throughput.pdf}
+  \caption{Asymmetric quantization effects across model scale. (a)~Paired conditional confirmation success (/100) showing substantial 8-bit recovery for 0.6B and 1.7B and saturation for 4B Balanced LoRA. (b)~Matched identical-trajectory decode throughput for Balanced LoRA using \texttt{llama.cpp}'s inter-token decode definition: 0.6B decodes 11.3\% faster at 8-bit, whereas 1.7B and 4B slow down by 12.4\% and 10.9\%.}
+  \label{fig:cond_speed}
+\end{figure*}
+
+\newpage
+\subsection{Scale-Dependent Quantization and Conditional Generalization (RQ2 \& RQ3)}
+Comparing 4-bit and 8-bit across Balanced LoRA exposes a monotonic precision-sensitivity gradient on the 400-case main test (Fig.~\ref{fig:pareto}b): $+9.25$~pp $[+3.83,+15.52]$ at 0.6B, $+4.75$~pp $[+1.16,+8.78]$ at 1.7B, and $-0.75$~pp $[-2.16,+0.39]$ at 4B.
+Table~\ref{tab:cond} and Fig.~\ref{fig:cond_speed}a show that main-test averages actually \emph{understate} how severely 4-bit quantization harms conditional generalization in smaller models.
+On the 200-case confirmation set:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{1.7B exhibits the largest precision recovery:} raising 1.7B Balanced LoRA from 4-bit to 8-bit improves confirmation strict success by $+22.5$~pp $[+15.5,+29.5]$ (113 to 158/200) and doubles complete pair success from 36 to 72/100 ($+36$~pp $[+26,+46]$), reducing premature stops from 43 to 3.
+\newpage
+  \item \textbf{0.6B also gains substantially:} 8-bit lifts confirmation strict success by $+14.0$~pp $[+6.0,+22.0]$ for Branch (121 to 149/200; pairs 44 to 66) and $+10.5$~pp $[+4.5,+17.0]$ for Balanced (121 to 142/200; pairs 47 to 57).
+  \item \textbf{4B saturates at 4-bit:} 4B Balanced LoRA passes exactly 171/200 cases at both precisions (7 gains, 7 losses; pairs 81 vs.\ 83, CI $[-3,+8]$), with zero premature stops already at 4-bit.
+  \item \textbf{Branch vs.\ Balanced trade-off on novel wording:} while Balanced LoRA wins on main-test summaries (cutting 1.7B 8-bit summary-only errors from 23 to 2), Branch LoRA retains higher confirmation strict success at 0.6B 8-bit (74.5\% vs.\ 71.0\%, where Balanced raised premature stops from 10 to 17 while trimming premature parallel calls from 14 to 10) and at 1.7B 8-bit (82.5\% vs.\ 79.0\%, where Balanced increased premature parallel calls from 8 to 22).
+\end{itemize}
+
+\begin{inlinetable}{tab:cond}{Jetson Conditional Confirmation (200 Cases = 100 Stop/Continue Pairs)}
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Strict /200} & \multicolumn{2}{c}{Pairs /100} & \multicolumn{2}{c}{8-bit $-$ 4-bit} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Size & LoRA & 4b & 8b & 4b & 8b & $\Delta$Strict (pp) [95\% CI] & $\Delta$Pair \\
+\midrule
+0.6B & Branch & 121 & 149 & 44 & 66 & $+14.0\ [+6.0,+22.0]$ & $+22$ \\
+ & Balanced & 121 & 142 & 47 & 57 & $+10.5\ [+4.5,+17.0]$ & $+10$ \\
+\midrule
+1.7B & Branch & 127 & 165 & 42 & 72 & $+19.0\ [+13.0,+25.5]$ & $+30$ \\
+ & Balanced & 113 & 158 & 36 & 72 & $+22.5\ [+15.5,+29.5]$ & $+36$ \\
+\midrule
+4B & Standard & 110 & 122 & 41 & 52 & $+6.0\ [+1.0,+11.0]$ & $+11$ \\
+ & Branch & 162 & 165 & 71 & 75 & $+1.5\ [-2.5,+6.0]$ & $+4$ \\
+ & Balanced & 171 & 171 & 81 & 83 & $0.0\ [-4.0,+4.0]$ & $+2$ \\
+\bottomrule
+\end{tabular}}
+\tabnote{Standard LoRA was evaluated on this confirmation set at 4B only. All 95\% CIs resample the 100 paired requests 10,000 times.}
+\end{inlinetable}
+
+\subsection{The 0.6B Decode Throughput Reversal}
+A counterintuitive hardware finding appears in Table~\ref{tab:master30}: across all five personalization methods at 0.6B, 8-bit completes requests \emph{faster} than 4-bit (e.g., 1.60 vs.\ 1.75~s for Balanced LoRA, $\Delta=-0.144$~s $[-0.196,-0.100]$), even though 0.6B Balanced 8-bit generates slightly \emph{more} output tokens (74.50 vs.\ 73.29), tool calls (1.225 vs.\ 1.200), and turns (1.850 vs.\ 1.815).
+To isolate execution speed from behavioral differences, we filtered main-test cases where 4-bit and 8-bit Balanced LoRA produced identical tool observations, turn counts, and final raw text (Fig.~\ref{fig:cond_speed}b), computing inter-token decode throughput $(N_{\mathrm{gen}}-1)/t_{\mathrm{dec}}$ per turn to match \texttt{llama.cpp}'s timing convention.
+On these matched trajectories, 0.6B decodes \textbf{11.3\% faster} at 8-bit (50.43 vs.\ 45.33~tokens/s across $n=267$ identical cases; all-400 mean 50.51 vs.\ 45.39~tokens/s) while drawing higher power (10.60 vs.\ 9.36~W), yielding a slight per-query energy rise ($+0.63$~J $[+0.23,+1.06]$) and a lower point estimate in energy per strict pass (18.50 vs.\ 19.80~J; difference $-1.31$~J $[-3.28,+0.03]$, marginally crossing zero).
+By contrast, 1.7B ($n=347$) and 4B ($n=359$) slow down by \textbf{12.4\%} (27.39 to 24.01~tokens/s) and \textbf{10.9\%} (12.22 to 10.89~tokens/s) at 8-bit, increasing matched-trajectory energy by $+20.5\%$ and $+21.3\%$.
+This reversal is consistent with bit-unpacking and dequantization compute overhead in \texttt{Q4\_K\_M} exceeding memory-read savings when the full weight footprint is small ($\approx 378$~MiB at 4-bit, $\approx 610$~MiB at 8-bit), before transitioning to memory-bandwidth dominance at 1.7B and 4B; confirming the exact kernel bottleneck requires GPU hardware performance counters.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_fault_energy.pdf}
+  \caption{Diagnostic reliability and inference energy decomposition. (a)~Overall strict task success versus \texttt{memory\_growth} fault recall (/22, rounded half-up to nearest integer), exposing severe leak-detection blind spots in 0.6B Balanced LoRA even at 8-bit (91.75\% overall vs.\ 45.5\% recall). (b)~Per-task energy contribution relative to 1.7B Prompt (4-bit): Standard LoRA's longer no-tool/single outputs and extra conditional turns add $+0.91$~J overall, whereas Balanced LoRA reverses this to $-3.37$~J.}
+  \label{fig:fault}
+\end{figure*}
+
+\newpage
+\subsection{Aggregate Accuracy Masks a Memory-Growth Blind Spot}
+Inspecting per-fault recall reveals a critical operational hazard hidden by aggregate strict success (Fig.~\ref{fig:fault}a and Table~\ref{tab:master30}, rightmost column).
+At 0.6B 4-bit, Balanced LoRA achieves 82.50\% overall strict success (gaining 33 net passes over Standard LoRA, $+8.25$~pp $[+2.59,+14.66]$), yet detects only \textbf{1 of 22} \texttt{memory\_growth} faults (4.5\% recall), labeling 21 growth cases as \texttt{healthy} including 14 where it called the right memory-history tool and quoted the numbers accurately (e.g., reporting an RSS rise from 22,763 to 34,670~KiB, a 52.3\% jump over the 15\% threshold, as healthy).
+
+Upgrading 0.6B Balanced LoRA to 8-bit lifts aggregate strict success to 91.75\% and improves memory-growth recall tenfold, yet it still detects only \textbf{10 of 22} cases (45.5\% recall, 4 false positives), missing more than half of all memory leaks.
+Only at 1.7B Balanced 8-bit does memory-growth recall reach 20/22 (90.9\%, 11 false positives).
+At 4B, Branch LoRA detects 22/22 at both 4-bit (13 false positives) and 8-bit (12 false positives), whereas 4B Balanced drops from 19/22 (4-bit) to 15/22 (8-bit).
+Notably, Balanced LoRA degrades \texttt{memory\_growth} recall relative to Standard LoRA at both 0.6B ($12\to 1$ at 4-bit; $12\to 10$ at 8-bit) and 4B ($21\to 19$ at 4-bit; $20\to 15$ at 8-bit), consistent with its added negative threshold-boundary training cases (14.9\% RSS growth labeled \texttt{healthy}, Section~\ref{sec:methods}) shifting decision boundaries conservatively.
+Evaluating embedded diagnostic models on overall pass rate alone would therefore misidentify 0.6B Balanced LoRA as safe for standalone leak monitoring.
+
+\newpage
+\section{Inference Energy Mechanics and Break-Even Economics (RQ4)}\label{sec:energy}
+
+\subsection{Prefix KV Caching and Why Shorter Prompts Can Cost More}
+A core finding of our embedded characterization is that shortening the system prompt via LoRA does \emph{not} automatically reduce per-request energy once prefix caching is active.
+Table~\ref{tab:cache} reports two separate Jetson cache studies: an earlier Prompt-side study on 1.7B (4-bit Prompt v2) and a LoRA-side study across 0.6B, 1.7B, and 4B (each rotating disabled, within-request, and cross-request prefix reuse across four validation queries $\times$ three rounds).
+Cross-request prefix reuse cuts prefill tokens by 91.8\%--95.6\% and module energy by 55.7\% on the long Prompt and 30.6\%--41.3\% on short-prompt LoRA models, while preserving identical tool calls, observations, and output text (ignoring random tool-call IDs) across all 12/12 cross-request trials (within-request reuse, omitted from Table~\ref{tab:cache}, showed minor event drift on 4B Standard 4-bit and 0.6B Branch 8-bit).
+
+\begin{inlinetable}{tab:cache}{Jetson Prefix KV-Cache Impact (Off vs.\ Cross-Request Reuse)}
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Prefill & s/req & J/req & Saved & Exact \\
+\midrule
+1.7B Pr.\ v2 4b & 3591/160 & 5.49/2.31 & 56.05/24.82 & 55.7\% & 12/12 \\
+\midrule
+0.6B Bal 8b & 1943/160 & 2.00/1.38 & 20.71/14.37 & 30.6\% & 12/12 \\
+1.7B Bal 8b & 2242/181 & 4.77/3.10 & 53.36/35.98 & 32.6\% & 12/12 \\
+4B Std 4b & 2242/181 & 11.46/6.85 & 119.61/74.32 & 37.9\% & 12/12 \\
+4B Bal 4b & 2242/181 & 10.59/5.98 & 110.00/64.60 & 41.3\% & 12/12 \\
+\bottomrule
+\end{tabular}}
+\tabnote{Columns show Off/On values. Main 400-case evaluations already include cross-request prefix reuse; these savings must not be double-counted. The top row uses an earlier Prompt~v2 pilot; bottom rows use the unified LoRA cache protocol. Exact counts matching events vs.\ caching off (ignoring random call IDs).}
+\end{inlinetable}
+
+Because warm prefix caching amortizes the shared system prompt across requests, switching 1.7B (4-bit) from Prompt to Standard LoRA cuts logical input tokens by 45.4\% (3,309 to 1,806) but cuts uncached prefill tokens by only 7.3\% (285 to 264), saving just 32~ms of prefill time.
+Meanwhile, Standard LoRA generates 6.73 more output tokens per request (83.92 vs.\ 77.19), adding 127~ms of bandwidth-bound decoding and raising mean energy by $+0.91$~J $[-1.38,+2.76]$ (35.48 to 36.39~J).
+Fig.~\ref{fig:fault}b decomposes this shift by task type:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{No-tool ($+0.751$~J contribution):} identical 19.13 uncached tokens, yet Standard LoRA emits 8.94 extra tokens (more verbose refusal wording and JSON spacing), adding 280~ms of decode.
+  \item \textbf{Single ($+0.460$~J) and Conditional ($+0.396$~J):} on conditional queries, Prompt rushed both calls in turn~1 on 38 failed cases (mean 2.12 turns), whereas Standard LoRA waited for prerequisite observations (2.27 turns; 9 premature parallel calls); waiting for evidence costs an extra decode turn.
+  \item \textbf{Parallel ($-0.699$~J):} partially offsets the increase.
+\end{itemize}
+By standardizing concise summaries and reducing mean output to 73.41 tokens, 1.7B Balanced LoRA (4-bit) reverses this outcome to 32.11~J (saving $+3.37$~J $[+1.39,+5.90]$ vs.\ Prompt).
+By contrast, workstation Frigg BF16 inference ran batch-16 without cross-request prefix reuse, yielding GPU-only Standard LoRA savings of 21.44--55.60~J/request (break-even 8,127--23,835 requests).
+Consistent with Fernandez et al.'s finding that serving stack, batching, and workload geometry strongly shape inference energy~\cite{fernandez2025energy}, uncached batch-16 workstation projections do not predict cached single-request edge payback.
+
+\begin{table*}[t]
+\centering
+\caption{Workstation Training Energy and Projected Jetson Break-Even Thresholds (Balanced and Standard LoRA)}
+\label{tab:payback}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrrrrrr@{}}
+\toprule
+ & & & Train $E_T$ & \multicolumn{4}{c}{vs.\ Same-Size \& Same-Precision Prompt} & \multicolumn{2}{c}{vs.\ 4B Prompt (Same Prec.)} \\
+\cmidrule(lr){5-8}\cmidrule(l){9-10}
+Size & LoRA & Prec. & (J) & J saved/req & 95\% CI (J) & Break-even req & Equal passes & J saved/req & Break-even req \\
+\midrule
+0.6B & Standard & 4-bit & 385,127 & $+4.86$ & $[+2.90,+6.97]$ & 79,262 & 2,522 & $+65.01$ & 5,925 \\
+ & Balanced & 4-bit & 371,929 & $+6.16$ & $[+4.36,+8.13]$ & 60,333 & 2,374 & $+66.31$ & 5,609 \\
+ & Balanced & 8-bit & 371,929 & $+3.96$ & $[+2.46,+5.82]$ & 93,903 & 3,617 & $+80.15$ & \textbf{4,641} \\
+\midrule
+1.7B & Standard & 4-bit & 451,779 & $-0.91$ & $[-2.76,+1.38]$ & None & 9,811 & $+46.26$ & 9,766 \\
+ & Balanced & 4-bit & 442,507 & $+3.37$ & $[+1.39,+5.90]$ & 131,222 & 8,061 & $+50.54$ & 8,756 \\
+ & Balanced & 8-bit & 442,507 & $+9.93^*$ & $[+4.54,+16.04]$ & \textbf{44,566}$^*$ & 5,501 & $+57.24$ & \textbf{7,731} \\
+\midrule
+4B & Standard & 4-bit & 969,955 & $+3.47$ & $[-2.23,+9.45]$ & 279,864 & 10,551 & $+3.47$ & 279,864 \\
+ & Balanced & 4-bit & 970,964 & $+9.27$ & $[+2.20,+16.59]$ & \textbf{104,713} & 9,370 & $+9.27$ & 104,713 \\
+ & Balanced & 8-bit & 970,964 & $+8.34$ & $[+0.91,+15.94]$ & 116,355 & 7,965 & $+8.34$ & 116,355 \\
+\bottomrule
+\end{tabular}}
+\tabnote{Each adapter is trained once (0.6B micro-batch 8 / 2 grad-accum steps, peak GPU memory 55,944--57,240~MiB; 1.7B and 4B micro-batch 2 / 8 steps, peak 23,936--24,004~MiB and 49,548--49,706~MiB) and exported to both precisions. Differences and break-even counts use unrounded values. Replacing 4B Prompt \textbf{4-bit} (82.65~J) with 0.6B/1.7B Balanced 8-bit requires 5,663 / 10,346 requests. Branch LoRA (omitted for brevity) has same-size break-even counts of 105,304 (0.6B 4b), 168,688 (0.6B 8b), 1,627,010 (1.7B 4b), 74,321 (1.7B 8b), 166,563 (4B 4b), and 261,842 (4B 8b). $^*$1.7B Prompt 8-bit hit the 6-call cap on 25/400 queries; excluding those 25 queries from both runs yields $+6.86$~J/req (unrounded) and 64,475 break-even requests.}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_energy_payback.pdf}
+  \caption{Training-energy amortization on Jetson Orin Nano. (a)~Cumulative energy difference (Balanced LoRA 8-bit including training minus same-size 8-bit Prompt); dashed orange curve shows sensitivity after excluding the 25 budget-exhausted Prompt queries (44,566 vs.\ 64,475 requests). (b)~Log-scale comparison showing that cross-size replacement of a prompted 4B service pays back $5.8\times$--$20.2\times$ faster than same-size adaptation.}
+  \label{fig:payback}
+\end{figure*}
+
+\subsection{Training Cost and Break-Even Analysis}
+Table~\ref{tab:payback} and Fig.~\ref{fig:payback} compare same-size, equal-output, and cross-size break-even thresholds across Standard LoRA (baseline fine-tuning) and Balanced LoRA (lowest-energy, highest-accuracy refinement); Branch LoRA break-even counts are summarized in Table~\ref{tab:payback}'s note.
+Three economic takeaways govern deployment:
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+  \item \textbf{Same-size payback depends critically on refinement and runaway avoidance:} Under Standard LoRA (4-bit), only 0.6B achieves a strictly positive saving CI ($+4.86$~J $[+2.90,+6.97]$, 79,262 requests); 1.7B never breaks even, and 4B's 279,864-request estimate spans zero. With Balanced LoRA, all six 4-bit and 8-bit configurations exhibit strictly positive same-size savings (44,566 to 131,222 requests). However, a critical sensitivity check is needed for 1.7B 8-bit: 1.7B Prompt 8-bit exhausted the 6-call budget on \textbf{25 of 400 queries} (6.25\% of cases), contributing \textbf{35.2\%} of the total observed energy gap. Excluding those 25 paired queries lowers 1.7B Prompt 8-bit from 49.81 to 46.08~J and Balanced 8-bit from 39.88 to 39.21~J, leaving a still-substantial $+6.86$~J/request saving (unrounded; 64,475 break-even requests). Preventing runaway tool loops is thus a real operational energy advantage of fine-tuning.
+  \item \textbf{Denominator choice alters payback by an order of magnitude:} Because Prompt fails 54\%--87\% of requests, measuring energy per strict pass (\emph{Equal passes}) lowers training payback to just \textbf{2,374--9,370 correct diagnoses} across all Balanced LoRA deployments.
+  \item \textbf{Cross-size downsizing yields the fastest payback:} Replacing a prompted 4B service with a fine-tuned smaller model recovers training energy in \textbf{4,641--5,663 requests} at 0.6B Balanced 8-bit or \textbf{7,731--10,346 requests} at 1.7B Balanced 8-bit (Fig.~\ref{fig:payback}b), roughly 5--10 days at 1,000 requests/day, while raising strict success from $\sim$46\% to 91.75\%--93.75\%.
+\end{enumerate}
+
+\section{Hardware Limits, Repeatability, and Live Validation}\label{sec:live}
+
+\subsection{Thermal, Memory, and Repeatability Telemetry}
+Across nine configurations tested over three consecutive 40-request rounds (10 per category, warm prefix cache), hardware metering showed high short-term stability: round-mean power standard deviations ranged from \textbf{0.0008 to 0.0187~W} (coefficient of variation $<0.16\%$), per-request energy standard deviations ranged from \textbf{0.006 to 0.058~J}, and strict pass counts varied by exactly 0 across rounds.
+
+Across all 37 loading and inference blocks in the full 8-bit campaign (7,400 inferences spanning 10.7 hours), junction temperature peaked at \textbf{58.59~$^\circ$C} (well below the 67~$^\circ$C cutoff), fan cooling remained active, and \textbf{zero} new overcurrent events occurred.
+Unified memory across the 22 active inference blocks (\texttt{test} and \texttt{blind}) exposed a sharp ceiling on the 8~GB ($\approx 7.4$~GiB Linux-visible) Orin Nano (the 15 \texttt{load} blocks remained slightly higher at 4,729--4,742, 3,355--3,498, and 751--790~MiB):
+\begin{itemize}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{0.6B 8-bit:} 4,633--4,690~MiB minimum available RAM (0~MiB swap rise).
+  \item \textbf{1.7B 8-bit:} 3,163--3,409~MiB minimum available RAM (max 146~MiB swap rise).
+  \item \textbf{4B 8-bit:} \textbf{710--778~MiB} minimum available RAM (just 10~MiB above our 700~MiB safety stop), triggering one automatic queue pause when pre-load free RAM fell below the 6,050~MiB admission guard until reclamation restored 6,158~MiB.
+\end{itemize}
+For reference, 4B 4-bit in the separate 4-bit batch maintained 2,680--2,699~MiB on main-test blocks (2,460--2,686~MiB across confirmation, cache, and live blocks).
+Combined with its lack of accuracy gain over 4-bit, 4B 8-bit is unsuitable for shared-memory 8~GB embedded deployment.
+
+\newpage
+\subsection{Live Fault Injection and Inference Self-Interference}
+Frozen snapshots validate repeatability but cannot verify end-to-end sensor execution on a live kernel.
+We therefore ran an independent live hardware fault-injection batch across six models and six real scenarios (5 trials each, 180 total trials): responding HTTP service, closed port, single-core CPU busy loop, 72~MiB timed RSS ramp, idle GPU, and a 20~s Compute Unified Device Architecture (CUDA) kernel load probe.
+An independent external control verified each physical state prior to invoking the agent.
+Table~\ref{tab:live} summarizes all 180 trials.
+
+\begin{inlinetable}{tab:live}{Live Jetson Hardware Fault-Injection Trials (6 Scenarios $\times$ 5 Trials)}
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Size & LoRA (Prec.) & Valid & Hits & w/ Sum. & Non-Idle & Idle GPU & J/trial \\
+\midrule
+0.6B & Branch (8b) & 30 & 30/30 & 25 & 25/25 & 5/5 & 17.83 \\
+ & Balanced (8b) & 30 & 28/30 & 28 & 25/25 & 3/5 & 15.57 \\
+1.7B & Branch (8b)$^\dagger$ & 27 & 27/27 & 22 & 22/22 & 5/5 & 39.83 \\
+ & Balanced (8b) & 30 & \textbf{30/30} & \textbf{30} & 25/25 & 5/5 & 34.68 \\
+4B & Standard (4b) & 29 & 25/29 & 25 & 24/24 & 1/5 & 71.06 \\
+ & Balanced (4b) & 30 & 28/30 & 28 & 25/25 & 3/5 & 64.23 \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Total}} & \textbf{176} & \textbf{168/176} & \textbf{158} & \textbf{146/146} & \textbf{22/30} & --- \\
+\bottomrule
+\end{tabular}}
+\tabnote{Independent live batch prior to the full 8-bit rerun. $^\dagger$1.7B Branch 8-bit used an earlier lifetime-average \texttt{ps} CPU control (3 trials read 75.5\% $<$ 80\%); all later models used three consecutive 1~s \texttt{/proc/stat} windows after warm-up (5/5 valid). One 4B Standard GPU-load trial reached 50.5\% and was excluded. J/trial includes injected fixture load and module baseline.}
+\end{inlinetable}
+
+Live hardware execution surfaced three phenomena that frozen replay cannot expose:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{100\% hit rate on all five active/service scenarios:} across all 146 valid non-idle trials, every model invoked the required live sensor and identified the ground-truth fault (146/146). Ten hits failed the separate summary check (all during RSS memory growth: 5 each for 0.6B and 1.7B Branch LoRA), whereas Balanced LoRA achieved 100\% summary compliance on every live hit, with \textbf{1.7B Balanced 8-bit achieving 30/30 valid hits and 30/30 summary passes}.
+  \item \textbf{Inference self-interference on shared GPU:} all 8 misses across 176 valid trials occurred exclusively in the \texttt{idle\_gpu} scenario (22/30 hits: 2 misses each for 0.6B and 4B Balanced; 4 misses for 4B Standard). In 7 of the 8 misses, the live GPU probe read \textbf{86.7\%--99.9\%} utilization immediately after the pre-inference control verified an idle GPU (0.6B Balanced: 98.5\%, 99.9\%; 4B Balanced: 99.9\%, 96.8\%; 4B Standard: 99.9\%, 99.9\%, 86.7\%), because local CUDA inference saturated the integrated GPU being monitored; the remaining 4B Standard miss read an idle 0.8\% and misparsed it as 80\%. Production edge agents therefore require either pre-inference telemetry snapshots or CPU-offloaded/isolated probe sampling.
+  \item \textbf{Reconciling live vs.\ benchmark memory-growth recall:} 0.6B Balanced 8-bit hit 5/5 live RSS ramps despite only 10/22 recall on the main test because the live ramp injects a rapid 72~MiB growth far above the 15\% threshold, whereas 11 of its 12 benchmark misses occur at borderline 15.0\%--15.1\% growth (plus one 62.7\% multi-tool case).
+\end{enumerate}
+
+\section{Deployment Guidance, Limitations, and Conclusion}\label{sec:conclusion}
+
+\subsection{Hardware-Aware Deployment Matrix}
+No single configuration dominates across energy, conditional reliability, fault coverage, and memory safety.
+Table~\ref{tab:deploy} synthesizes our Jetson Orin Nano deployment recommendations.
+We explicitly recommend \emph{against} deploying 4B 8-bit on an 8~GB board due to severe memory pressure (710~MiB remaining) and zero accuracy benefit over 4B 4-bit.
+
+\begin{inlinetable}{tab:deploy}{Recommended Jetson Orin Nano (8~GB, 15~W) Deployment Tiers}
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Priority & Config & Main / Cond. & Mem.\ Gr. & s / J/pass \\
+\midrule
+Ultra-low & 0.6B Bal 8b$^\ddagger$ & 91.75\% / 71.0\% & 10/22 & 1.60 / 18.50 \\
+Balanced & \textbf{1.7B Bal 8b} & \textbf{93.75\% / 79.0\%} & \textbf{20/22} & \textbf{3.39 / 42.54} \\
+Max cond. & 4B Bal 4b & 96.50\% / 85.5\% & 19/22 & 6.76 / 76.04 \\
+\bottomrule
+\end{tabular}}
+\tabnote{$^\ddagger$0.6B Balanced 8-bit saves 75.7\% J/pass vs.\ 4B Balanced 4-bit but requires a deterministic external memory-leak watchdog given its 10/22 recall. For novel conditional phrasing at 1.7B, Branch 8-bit reaches 82.5\% (165/200) at 48.99~J/pass. 1.7B Balanced 8-bit is our default live-device recommendation (30/30 live hits, 3,163--3,409~MiB free RAM).}
+\end{inlinetable}
+
+\subsection{Limitations}
+First, every adapter was trained with a single random seed on one workstation and deployed on one Jetson Orin Nano board; our bootstrap CIs capture scenario-composition variation rather than multi-seed training variance or cross-board hardware drift.
+Second, 0.6B inherited the shared prompt baseline selected via 1.7B and 4B ablations without a dedicated 0.6B prompt search, so its LoRA-over-Prompt margin reflects gains over a shared cross-size prompt rather than a 0.6B-optimal prompt.
+Third, the 400-case main test set was revisited across prompt and training iterations, and the 200-case confirmation set tests new wording over the same six tool dependencies rather than unseen tool schemas or dual-control interactive users~\cite{barres2025tau2}.
+Fourth, Balanced LoRA bundled multiple data and summary changes, preventing single-factor causal attribution; similarly, confirming the exact GPU kernel bottleneck behind 0.6B's 8-bit decode speedup requires hardware performance counters.
+Fifth, live trials and cache ablations ran in separate experimental batches from the unified 8-bit rerun, conditional confirmation omitted 0.6B and 1.7B Standard LoRA, and break-even accounting combines workstation GPU training energy with Jetson \texttt{VDD\_IN} module energy, omitting host peripherals, data preparation, and development iterations.
+
+\subsection{Conclusion}
+We investigated prompt engineering, iterative LoRA fine-tuning, and 4-bit vs.\ 8-bit quantization for tool-calling device diagnosis on an NVIDIA Jetson Orin Nano across 30 primary deployment configurations (12,000 main-test and 2,800 conditional confirmation inferences, supplemented by 180 live hardware trials, 1,080 repeatability trials, and cache ablations).
+Answering RQ1--RQ4:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item Even after 14 controlled prompt ablations, LoRA outperforms the shared prompt baseline by 42.00--74.50~pp across all sizes and precisions.
+  \item Quantization-induced early stopping in 1.7B arises from compressed post-observation logit margins (4.14 to 0.41); combining paired conditional supervision, decision-token weighting, and grounded summaries improves overall reliability, yet aggregate accuracy masks a severe memory-growth blind spot at 0.6B (1/22 at 4-bit; 10/22 at 8-bit).
+  \item Weight precision interacts across model scales: main-test Balanced LoRA gains decline monotonically with size ($+9.25$~pp at 0.6B and $+4.75$~pp at 1.7B, both with 95\% bootstrap CIs excluding zero, saturating at 4B), whereas conditional pair recovery peaks at 1.7B ($+36$~pp) and matched-trajectory decode throughput reverses direction ($+11.3\%$ faster at 0.6B vs.\ $-12.4\%$ and $-10.9\%$ at 1.7B and 4B); at 4B, 8-bit compresses free RAM to 710~MiB.
+  \item Warm KV prefix caching shifts inference energy dominance from prompt length to output length, turn count, and runaway tool loops; while same-size Balanced LoRA repays training in 44.6k--131.2k requests (2.4k--9.4k strict passes), cross-size downsizing from a prompted 4B service pays back in 4.6k--10.3k requests.
+\end{enumerate}
+Effective embedded LLM personalization therefore cannot treat prompt length, model size, or low-bit quantization in isolation; reliable, low-energy edge agents emerge only from joint optimization of training supervision, bit-width, prefix caching, fault-specific recall, and shared-hardware telemetry isolation.
+
+\begingroup
+\small
+\setlength{\parskip}{0.5pt}
+\begin{thebibliography}{18}
+\setlength{\itemsep}{2pt}
+
+\bibitem{belcak2025slm}
+P.~Belcak, G.~Heinrich, S.~Diao, Y.~Fu, X.~Dong, S.~Muralidharan, Y.~C.~Lin, and P.~Molchanov, ``Small Language Models are the Future of Agentic AI,'' \emph{arXiv:2506.02153}, 2025.
+
+\bibitem{hu2022lora}
+E.~J.~Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu, Y.~Li, S.~Wang, L.~Wang, and W.~Chen, ``LoRA: Low-Rank Adaptation of Large Language Models,'' in \emph{Proc.\ ICLR}, 2022.
+
+\bibitem{zheng2024sglang}
+L.~Zheng \emph{et al.}, ``SGLang: Efficient Execution of Structured Language Model Programs,'' in \emph{Proc.\ NeurIPS}, 2024.
+
+\bibitem{lin2024awq}
+J.~Lin, J.~Tang, H.~Tang, S.~Yang, W.-M.~Chen, W.-C.~Wang, G.~Xiao, X.~Dang, C.~Gan, and S.~Han, ``AWQ: Activation-aware Weight Quantization for On-Device LLM Compression and Acceleration,'' in \emph{Proc.\ MLSys}, 2024.
+
+\bibitem{jin2024quant}
+R.~Jin, J.~Du, W.~Huang, W.~Liu, J.~Luan, B.~Wang, and D.~Xiong, ``A Comprehensive Evaluation of Quantization Strategies for Large Language Models,'' in \emph{Findings of ACL}, 2024.
+
+\bibitem{fernandez2025energy}
+J.~Fernandez, C.~Na, V.~Tiwari, Y.~Bisk, S.~Luccioni, and E.~Strubell, ``Energy Considerations of Large Language Model Inference and Efficiency Optimizations,'' in \emph{Proc.\ ACL}, 2025.
+
+\bibitem{chung2025mlenergy}
+J.-W.~Chung, J.~J.~Ma, R.~Wu, J.~Liu, O.~J.~Kweon, Y.~Xia, Z.~Wu, and M.~Chowdhury, ``The ML.ENERGY Benchmark: Toward Automated Inference Energy Measurement and Optimization,'' in \emph{Proc.\ NeurIPS Datasets and Benchmarks Track}, 2025.
+
+\bibitem{yang2025qwen3}
+A.~Yang \emph{et al.} (Qwen Team), ``Qwen3 Technical Report,'' \emph{arXiv:2505.09388}, 2025.
+
+\bibitem{patil2025bfcl}
+S.~G.~Patil, H.~Mao, F.~Yan, C.~C.-J.~Ji, V.~Suresh, I.~Stoica, and J.~E.~Gonzalez, ``The Berkeley Function Calling Leaderboard (BFCL): From Tool Use to Agentic Evaluation of Large Language Models,'' in \emph{Proc.\ ICML}, pp.~48371--48392, 2025.
+
+\bibitem{barres2025tau2}
+V.~Barres \emph{et al.}, ``$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment,'' \emph{arXiv:2506.07982}, 2025.
+
+\bibitem{kim2024llmcompiler}
+S.~Kim, S.~Moon, R.~Tabrizi, N.~Lee, M.~W.~Mahoney, K.~Keutzer, and A.~Gholami, ``An LLM Compiler for Parallel Function Calling,'' in \emph{Proc.\ ICML}, 2024.
+
+\bibitem{qian2025smart}
+C.~Qian, E.~C.~Acikgoz, H.~Wang, X.~Chen, A.~Sil, D.~Hakkani-T\"{u}r, G.~Tur, and H.~Ji, ``SMART: Self-Aware Agent for Tool Overuse Mitigation,'' in \emph{Findings of ACL}, 2025.
+
+\bibitem{jaroslawicz2025ifscale}
+D.~Jaroslawicz, B.~Whiting, P.~Shah, and K.~Maamari, ``How Many Instructions Can LLMs Follow at Once?,'' \emph{arXiv:2507.11538}, 2025.
+
+\bibitem{dettmers2023qlora}
+T.~Dettmers, A.~Pagnoni, A.~Holtzman, and L.~Zettlemoyer, ``QLoRA: Efficient Finetuning of Quantized LLMs,'' in \emph{Proc.\ NeurIPS}, 2023.
+
+\bibitem{luccioni2024power}
+S.~Luccioni, Y.~Jernite, and E.~Strubell, ``Power Hungry Processing: Watts Driving the Cost of AI Deployment?,'' in \emph{Proc.\ ACM FAccT}, 2024.
+
+\bibitem{arya2025edge}
+M.~Arya and Y.~Simmhan, ``Understanding the Performance and Power of LLM Inferencing on Edge Accelerators,'' \emph{arXiv:2506.09554}, 2025.
+
+\bibitem{tek2026orin}
+A.~Tek, L.~Wei{\ss}beck, A.~Rachmann, and H.~Poschmann, ``Measurement Boundaries and Sequence-Dependent Hardware-State Realization in Edge-AI Energy Benchmarking: A Blocked Factorial Study on the NVIDIA Jetson Orin Nano,'' \emph{Electronics}, vol.~15, no.~15, art.~3372, 2026.
+
+\bibitem{nvidia2026orin}
+NVIDIA, ``Jetson Linux Developer Guide: Orin Series Power and Performance (R36.4.4, latest archived R36.4.x power-telemetry guide),'' updated Jan.\ 2026. [Online]. Available: \href{https://docs.nvidia.com/jetson/archives/r36.4.4/DeveloperGuide/SD/PlatformPowerAndPerformance/JetsonOrinNanoSeriesJetsonOrinNxSeriesAndJetsonAgxOrinSeries.html}{docs.nvidia.com/jetson/archives/r36.4.4}
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

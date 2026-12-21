@@ -19,7 +19,7 @@ Frigg 远程操作（需要 SSH，可能使用 GPU）
   run | train | eval ID | collect ID | base4b
   zero | staged | papers | ablate | refine | branch-study | grounding-study
 
-正式报告 report/N12.pdf    复现步骤 docs/reproduction.md
+正式论文 report/paper/N12_paper.pdf    复现步骤 docs/reproduction.md
 HELP
 }
 
@@ -38,7 +38,8 @@ case "${1:-help}" in
       verify-report) exec "$py" -B analysis/experiment_index.py --check ;;
       paper)
         "$py" -B analysis/experiment_index.py --check
-        exec "$py" -B report/scripts/build.py ;;
+        MPLCONFIGDIR=/tmp/mpl uv run --no-project --offline --with matplotlib python report/paper/scripts/make_figures.py
+        (cd report/paper && TECTONIC_CACHE_DIR="$PWD/../../.build/tex-cache" ../../.build/tectonic --only-cached N12_paper.tex && rm -f N12_paper-Overleaf.zip && zip -rq N12_paper-Overleaf.zip N12_paper.tex figures/fig1_pareto_precision.pdf figures/fig2_conditional_throughput.pdf figures/fig3_fault_energy.pdf figures/fig4_energy_payback.pdf scripts/make_figures.py) ;;
     esac ;;
   build|metrics|audit|run|train|eval|collect|base4b|zero|staged|papers|ablate|refine|branch-study|grounding-study)
     exec bash platforms/workstation/frigg.sh "$@" ;;
