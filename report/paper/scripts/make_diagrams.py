@@ -177,7 +177,7 @@ def build_fig1() -> tuple[str, float, float]:
     <text x="300" y="44.8" text-anchor="middle" font-size="7.3" font-weight="bold" fill="{TEXT}">llama.cpp b671865 (Qwen3 0.6B / 1.7B / 4B)</text>
     <text x="300" y="54.5" text-anchor="middle" font-size="6.5" fill="{SUB}">-ngl 99 · -np 1 · -fa on · FP16 KV · --cache-ram 0</text>
     <rect x="202" y="58.8" width="196" height="12.8" rx="2.5" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.75"/>
-    <text x="300" y="67.6" text-anchor="middle" font-size="6.6" font-weight="bold" fill="{TEAL_DK}">In-Slot KV Prefix Cache (91.8–95.6% prefill cut)</text>
+    <text x="300" y="67.6" text-anchor="middle" font-size="6.4" font-weight="bold" fill="{TEAL_DK}">In-Slot KV Prefix Cache (pilot: 91.8–95.6% cut)</text>
   </g>
 
   <!-- TRANSFER ARROWS ON TOP OF CONTAINERS: FRIGG -> JETSON -->
@@ -224,7 +224,7 @@ def build_fig1() -> tuple[str, float, float]:
     <circle cx="310" cy="138" r="5" fill="{TEAL}"/>
     <text x="310" y="140.3" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#FFFFFF">4</text>
     <text x="357" y="141" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{TEAL_DK}">JSON Diagnosis</text>
-    <text x="353" y="151.5" text-anchor="middle" font-size="6.5" fill="{SUB}">status, action, E-IDs</text>
+    <text x="353" y="151.5" text-anchor="middle" font-size="6.2" fill="{SUB}">status, action, E-IDs, sum.</text>
   </g>
 
   <!-- Agent Loop Orthogonal Connectors -->
@@ -248,27 +248,27 @@ def build_fig1() -> tuple[str, float, float]:
   <g data-kind="node" id="node-ram">
     <rect x="410" y="34" width="84" height="122" rx="3.5" fill="#FFFFFF" stroke="{BORDER_GREY}" stroke-width="0.85"/>
     <text x="452" y="45" text-anchor="middle" font-size="7.0" font-weight="bold" fill="{INK}">7.4 GiB Unified RAM</text>
-    <text x="452" y="54" text-anchor="middle" font-size="6.4" fill="{SUB}">8-bit Block Min Free</text>
+    <text x="452" y="54" text-anchor="middle" font-size="6.3" fill="{SUB}">8-bit Active Min Free</text>
 
-    <!-- 0.6B 8b: 4.6 GiB free (2.8 used) -->
-    <text x="416" y="67.5" font-size="6.6" font-weight="bold" fill="{TEXT}">0.6B 8b</text>
-    <text x="488" y="67.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="{TEAL_DK}">4.6 GiB</text>
+    <!-- 0.6B 8b: 4,633 MiB active min free -->
+    <text x="416" y="67.5" font-size="6.5" font-weight="bold" fill="{TEXT}">0.6B 8b</text>
+    <text x="488" y="67.5" text-anchor="end" font-size="6.1" font-weight="bold" fill="{TEAL_DK}">4,633 MiB</text>
     <rect x="{rx0}" y="70.5" width="{rw}" height="10" rx="1.5" fill="{TEAL}" stroke="{INK}" stroke-width="0.5"/>
-    <rect x="{rx0}" y="70.5" width="{ram_x(2.8)-rx0:.1f}" height="10" rx="1.5" fill="{MUTED}" stroke="{INK}" stroke-width="0.5"/>
+    <rect x="{rx0}" y="70.5" width="{ram_x(2.86)-rx0:.1f}" height="10" rx="1.5" fill="{MUTED}" stroke="{INK}" stroke-width="0.5"/>
     <line x1="{cliff_x:.1f}" y1="69.5" x2="{cliff_x:.1f}" y2="81.5" stroke="{RED}" stroke-width="1.05" stroke-dasharray="2.0 1.4"/>
 
-    <!-- 1.7B 8b: 3.3 GiB free (4.1 used) -->
-    <text x="416" y="93.5" font-size="6.6" font-weight="bold" fill="{TEXT}">1.7B 8b</text>
-    <text x="488" y="93.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="{ORANGE_DK}">3.3 GiB</text>
+    <!-- 1.7B 8b: 3,163 MiB active min free -->
+    <text x="416" y="93.5" font-size="6.5" font-weight="bold" fill="{TEXT}">1.7B 8b</text>
+    <text x="488" y="93.5" text-anchor="end" font-size="6.1" font-weight="bold" fill="{ORANGE_DK}">3,163 MiB</text>
     <rect x="{rx0}" y="96.5" width="{rw}" height="10" rx="1.5" fill="{ORANGE}" stroke="{INK}" stroke-width="0.5"/>
-    <rect x="{rx0}" y="96.5" width="{ram_x(4.1)-rx0:.1f}" height="10" rx="1.5" fill="{MUTED}" stroke="{INK}" stroke-width="0.5"/>
+    <rect x="{rx0}" y="96.5" width="{ram_x(4.31)-rx0:.1f}" height="10" rx="1.5" fill="{MUTED}" stroke="{INK}" stroke-width="0.5"/>
     <line x1="{cliff_x:.1f}" y1="95.5" x2="{cliff_x:.1f}" y2="107.5" stroke="{RED}" stroke-width="1.05" stroke-dasharray="2.0 1.4"/>
 
-    <!-- 4B 8b: 710-778 MiB free (6.67 used) -->
-    <text x="416" y="119.5" font-size="6.6" font-weight="bold" fill="{TEXT}">4B 8b</text>
-    <text x="488" y="119.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="{RED_DK}">0.71 GiB</text>
+    <!-- 4B 8b: 710 MiB active min free -->
+    <text x="416" y="119.5" font-size="6.5" font-weight="bold" fill="{TEXT}">4B 8b</text>
+    <text x="488" y="119.5" text-anchor="end" font-size="6.1" font-weight="bold" fill="{RED_DK}">710 MiB</text>
     <rect x="{rx0}" y="122.5" width="{rw}" height="10" rx="1.5" fill="{RED}" stroke="{INK}" stroke-width="0.5"/>
-    <rect x="{rx0}" y="122.5" width="{ram_x(6.67)-rx0:.1f}" height="10" rx="1.5" fill="{MUTED}" stroke="{INK}" stroke-width="0.5"/>
+    <rect x="{rx0}" y="122.5" width="{ram_x(6.71)-rx0:.1f}" height="10" rx="1.5" fill="{MUTED}" stroke="{INK}" stroke-width="0.5"/>
     <line x1="{cliff_x:.1f}" y1="121.5" x2="{cliff_x:.1f}" y2="136.0" stroke="{RED}" stroke-width="1.1" stroke-dasharray="2.0 1.4"/>
 
     <text x="452" y="144.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="{RED_DK}">700 MiB guard cliff</text>
@@ -351,7 +351,7 @@ def build_fig2() -> tuple[str, float, float]:
   <!-- Margin Bars Block -->
   <g data-kind="node" id="node-margins">
     <rect x="12" y="68" width="252" height="63" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.75"/>
-    <text x="138" y="79" text-anchor="middle" font-size="6.8" font-weight="bold" fill="{INK}">Median Log-Prob Margin: log P(&lt;tool_call&gt;) − log P({{JSON}})</text>
+    <text x="138" y="79" text-anchor="middle" font-size="6.7" font-weight="bold" fill="{INK}">Median Log-Prob Margin: log P(&lt;tool_call&gt;) − log P({{&quot;...)</text>
     <line x1="{bx0}" y1="84" x2="{bx0}" y2="125" stroke="{INK}" stroke-width="0.9"/>
 
     <!-- BF16 Bar -->
@@ -395,8 +395,8 @@ def build_fig2() -> tuple[str, float, float]:
     <rect x="288" y="68" width="204" height="34" rx="3.5" fill="#FFFFFF" stroke="{BLUE}" stroke-width="0.9"/>
     <rect x="293" y="73" width="46" height="24" rx="2.5" fill="{BLUE_CHIP}" stroke="{BLUE}" stroke-width="0.8"/>
     <text x="316" y="87.5" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{INK}">Branch</text>
-    <text x="345" y="81.5" font-size="6.8" font-weight="bold" fill="{TEXT}">+200 paired cond. + w = 3.0 on {tstar}</text>
-    <text x="345" y="93.0" font-size="6.6" fill="{BLUE}">1.7B 8b: 88% main · 72/100 conf.</text>
+    <text x="345" y="81.5" font-size="6.5" font-weight="bold" fill="{TEXT}">200 stop/cont. pairs + w = 3.0 on {tstar}</text>
+    <text x="345" y="93.0" font-size="6.3" fill="{BLUE}">1.7B 8b: 89.25% main · 72/100 pairs</text>
   </g>
   <line x1="390" y1="102" x2="390" y2="110.5" stroke="{TEAL}" stroke-width="1.05" marker-end="url(#arr-teal)"/>
 
@@ -405,8 +405,8 @@ def build_fig2() -> tuple[str, float, float]:
     <rect x="288" y="112" width="204" height="36" rx="3.5" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.95"/>
     <rect x="293" y="117" width="46" height="26" rx="2.5" fill="{TEAL}" stroke="{TEAL_DK}" stroke-width="0.7"/>
     <text x="316" y="132.5" text-anchor="middle" font-size="6.9" font-weight="bold" fill="#FFFFFF">Balanced</text>
-    <text x="345" y="126.0" font-size="6.6" font-weight="bold" fill="{INK}">Pattern/thresh + 410 clean sum.</text>
-    <text x="345" y="137.5" font-size="6.6" font-weight="bold" fill="{TEAL_DK}">1.7B 8b: 93.75% strict (23 to 2 err.)</text>
+    <text x="345" y="126.0" font-size="6.5" font-weight="bold" fill="{INK}">Regen. 200 pairs + 410 clean sum.</text>
+    <text x="345" y="137.5" font-size="6.2" font-weight="bold" fill="{TEAL_DK}">1.7B 8b: 93.75% main · 23→2 sum.-only</text>
   </g>
 
   <!-- Caveat strip -->
@@ -433,26 +433,26 @@ def build_fig8() -> tuple[str, float, float]:
 
   <!-- TOP TIMELINE PHASE BANDS -->
   <g data-kind="node" id="phase-1">
-    <rect x="8" y="21" width="68" height="36" rx="3" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.85"/>
-    <text x="42" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="{TEAL_DK}">1. Pre-Control</text>
-    <text x="42" y="41.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">0.0% · 306 MHz</text>
-    <text x="42" y="51.0" text-anchor="middle" font-size="6.2" fill="{SUB}">4.59–4.68 W (30/30)</text>
+    <rect x="8" y="21" width="64" height="36" rx="3" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.85"/>
+    <text x="40" y="31.5" text-anchor="middle" font-size="6.6" font-weight="bold" fill="{TEAL_DK}">1. Pre-Control</text>
+    <text x="40" y="41.5" text-anchor="middle" font-size="6.2" fill="{TEXT}">0.0% · 306 MHz</text>
+    <text x="40" y="51.0" text-anchor="middle" font-size="6.0" fill="{SUB}">4.59–4.68 W (30/30)</text>
   </g>
-  <line x1="76" y1="39" x2="84.5" y2="39" stroke="{INK}" stroke-width="0.95" marker-end="url(#arr-ink)"/>
+  <line x1="72" y1="39" x2="79.5" y2="39" stroke="{INK}" stroke-width="0.95" marker-end="url(#arr-ink)"/>
 
   <g data-kind="node" id="phase-2">
-    <rect x="86" y="21" width="70" height="36" rx="3" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="0.85"/>
-    <text x="121" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="{ORANGE_DK}">2. Turn-1 CUDA</text>
-    <text x="121" y="41.5" text-anchor="middle" font-size="6.3" fill="{TEXT}">510–624.8 MHz</text>
-    <text x="121" y="51.0" text-anchor="middle" font-size="6.4" fill="{SUB}">8.1–11.1 W active</text>
+    <rect x="81" y="21" width="65" height="36" rx="3" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="0.85"/>
+    <text x="113.5" y="31.5" text-anchor="middle" font-size="6.6" font-weight="bold" fill="{ORANGE_DK}">2. Turn-1 CUDA</text>
+    <text x="113.5" y="41.5" text-anchor="middle" font-size="6.1" fill="{TEXT}">Emits tool call</text>
+    <text x="113.5" y="51.0" text-anchor="middle" font-size="6.1" fill="{SUB}">Shared SM87 GPU</text>
   </g>
-  <line x1="156" y1="39" x2="164.5" y2="39" stroke="{RED}" stroke-width="1.0" marker-end="url(#arr-red)"/>
+  <line x1="146" y1="39" x2="153.5" y2="39" stroke="{RED}" stroke-width="1.0" marker-end="url(#arr-red)"/>
 
   <g data-kind="node" id="phase-3">
-    <rect x="166" y="21" width="70" height="36" rx="3" fill="{RED_BG}" stroke="{RED}" stroke-width="0.9"/>
-    <text x="201" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="{RED_DK}">3. sysfs Read</text>
-    <text x="201" y="41.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">post-CUDA load</text>
-    <text x="201" y="51.0" text-anchor="middle" font-size="6.4" font-weight="bold" fill="{RED_DK}">24/24 elevated</text>
+    <rect x="155" y="21" width="81" height="36" rx="3" fill="{RED_BG}" stroke="{RED}" stroke-width="0.9"/>
+    <text x="195.5" y="31.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="{RED_DK}">3. Post-CUDA sysfs</text>
+    <text x="195.5" y="41.5" text-anchor="middle" font-size="5.8" fill="{TEXT}">510–624.8 MHz · 8.1–11.1 W</text>
+    <text x="195.5" y="51.0" text-anchor="middle" font-size="6.2" font-weight="bold" fill="{RED_DK}">24/24 elevated load</text>
   </g>
 
   <!-- MIDDLE EMPIRICAL LOAD DISTRIBUTION -->

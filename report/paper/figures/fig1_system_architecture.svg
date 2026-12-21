@@ -66,7 +66,7 @@
     <text x="300" y="44.8" text-anchor="middle" font-size="7.3" font-weight="bold" fill="#1A2530">llama.cpp b671865 (Qwen3 0.6B / 1.7B / 4B)</text>
     <text x="300" y="54.5" text-anchor="middle" font-size="6.5" fill="#3D4F5C">-ngl 99 · -np 1 · -fa on · FP16 KV · --cache-ram 0</text>
     <rect x="202" y="58.8" width="196" height="12.8" rx="2.5" fill="#EAF6F4" stroke="#009988" stroke-width="0.75"/>
-    <text x="300" y="67.6" text-anchor="middle" font-size="6.6" font-weight="bold" fill="#006C70">In-Slot KV Prefix Cache (91.8–95.6% prefill cut)</text>
+    <text x="300" y="67.6" text-anchor="middle" font-size="6.4" font-weight="bold" fill="#006C70">In-Slot KV Prefix Cache (pilot: 91.8–95.6% cut)</text>
   </g>
 
   <!-- TRANSFER ARROWS ON TOP OF CONTAINERS: FRIGG -> JETSON -->
@@ -113,7 +113,7 @@
     <circle cx="310" cy="138" r="5" fill="#009988"/>
     <text x="310" y="140.3" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#FFFFFF">4</text>
     <text x="357" y="141" text-anchor="middle" font-size="6.9" font-weight="bold" fill="#006C70">JSON Diagnosis</text>
-    <text x="353" y="151.5" text-anchor="middle" font-size="6.5" fill="#3D4F5C">status, action, E-IDs</text>
+    <text x="353" y="151.5" text-anchor="middle" font-size="6.2" fill="#3D4F5C">status, action, E-IDs, sum.</text>
   </g>
 
   <!-- Agent Loop Orthogonal Connectors -->
@@ -137,27 +137,27 @@
   <g data-kind="node" id="node-ram">
     <rect x="410" y="34" width="84" height="122" rx="3.5" fill="#FFFFFF" stroke="#7A8690" stroke-width="0.85"/>
     <text x="452" y="45" text-anchor="middle" font-size="7.0" font-weight="bold" fill="#17354A">7.4 GiB Unified RAM</text>
-    <text x="452" y="54" text-anchor="middle" font-size="6.4" fill="#3D4F5C">8-bit Block Min Free</text>
+    <text x="452" y="54" text-anchor="middle" font-size="6.3" fill="#3D4F5C">8-bit Active Min Free</text>
 
-    <!-- 0.6B 8b: 4.6 GiB free (2.8 used) -->
-    <text x="416" y="67.5" font-size="6.6" font-weight="bold" fill="#1A2530">0.6B 8b</text>
-    <text x="488" y="67.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="#006C70">4.6 GiB</text>
+    <!-- 0.6B 8b: 4,633 MiB active min free -->
+    <text x="416" y="67.5" font-size="6.5" font-weight="bold" fill="#1A2530">0.6B 8b</text>
+    <text x="488" y="67.5" text-anchor="end" font-size="6.1" font-weight="bold" fill="#006C70">4,633 MiB</text>
     <rect x="416" y="70.5" width="72" height="10" rx="1.5" fill="#009988" stroke="#17354A" stroke-width="0.5"/>
-    <rect x="416" y="70.5" width="27.2" height="10" rx="1.5" fill="#E2E8F0" stroke="#17354A" stroke-width="0.5"/>
+    <rect x="416" y="70.5" width="27.8" height="10" rx="1.5" fill="#E2E8F0" stroke="#17354A" stroke-width="0.5"/>
     <line x1="481.3" y1="69.5" x2="481.3" y2="81.5" stroke="#CC3311" stroke-width="1.05" stroke-dasharray="2.0 1.4"/>
 
-    <!-- 1.7B 8b: 3.3 GiB free (4.1 used) -->
-    <text x="416" y="93.5" font-size="6.6" font-weight="bold" fill="#1A2530">1.7B 8b</text>
-    <text x="488" y="93.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="#A84A00">3.3 GiB</text>
+    <!-- 1.7B 8b: 3,163 MiB active min free -->
+    <text x="416" y="93.5" font-size="6.5" font-weight="bold" fill="#1A2530">1.7B 8b</text>
+    <text x="488" y="93.5" text-anchor="end" font-size="6.1" font-weight="bold" fill="#A84A00">3,163 MiB</text>
     <rect x="416" y="96.5" width="72" height="10" rx="1.5" fill="#EE7733" stroke="#17354A" stroke-width="0.5"/>
-    <rect x="416" y="96.5" width="39.9" height="10" rx="1.5" fill="#E2E8F0" stroke="#17354A" stroke-width="0.5"/>
+    <rect x="416" y="96.5" width="41.9" height="10" rx="1.5" fill="#E2E8F0" stroke="#17354A" stroke-width="0.5"/>
     <line x1="481.3" y1="95.5" x2="481.3" y2="107.5" stroke="#CC3311" stroke-width="1.05" stroke-dasharray="2.0 1.4"/>
 
-    <!-- 4B 8b: 710-778 MiB free (6.67 used) -->
-    <text x="416" y="119.5" font-size="6.6" font-weight="bold" fill="#1A2530">4B 8b</text>
-    <text x="488" y="119.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="#991F0C">0.71 GiB</text>
+    <!-- 4B 8b: 710 MiB active min free -->
+    <text x="416" y="119.5" font-size="6.5" font-weight="bold" fill="#1A2530">4B 8b</text>
+    <text x="488" y="119.5" text-anchor="end" font-size="6.1" font-weight="bold" fill="#991F0C">710 MiB</text>
     <rect x="416" y="122.5" width="72" height="10" rx="1.5" fill="#CC3311" stroke="#17354A" stroke-width="0.5"/>
-    <rect x="416" y="122.5" width="64.9" height="10" rx="1.5" fill="#E2E8F0" stroke="#17354A" stroke-width="0.5"/>
+    <rect x="416" y="122.5" width="65.3" height="10" rx="1.5" fill="#E2E8F0" stroke="#17354A" stroke-width="0.5"/>
     <line x1="481.3" y1="121.5" x2="481.3" y2="136.0" stroke="#CC3311" stroke-width="1.1" stroke-dasharray="2.0 1.4"/>
 
     <text x="452" y="144.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#991F0C">700 MiB guard cliff</text>

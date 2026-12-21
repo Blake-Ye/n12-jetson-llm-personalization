@@ -125,7 +125,7 @@ def make_fig3_pareto():
         ax1.scatter(x_b8, y_b8, s=46, marker=mk, facecolors=col, edgecolors=C_DARK, linewidths=0.7, zorder=5)
 
     # Non-overlapping labels cleanly inside axes
-    ax1.annotate("0.6B Bal 8b", (18.50, 91.75), xytext=(5, 7), textcoords="offset points", ha="left", color=C_TEAL, fontsize=7.0, weight="bold")
+    ax1.annotate("0.6B Bal 8b", (18.50, 91.75), xytext=(0, 8), textcoords="offset points", ha="center", color=C_TEAL, fontsize=7.0, weight="bold")
     ax1.annotate("0.6B Bal 4b", (19.80, 82.50), xytext=(7, -3), textcoords="offset points", ha="left", color=C_TEAL, fontsize=6.7)
     ax1.annotate("0.6B Std 4b", (23.76, 74.25), xytext=(7, -3), textcoords="offset points", ha="left", color=C_TEAL, fontsize=6.6, alpha=0.88)
 
@@ -321,9 +321,9 @@ def make_fig5_memory_growth():
     ax1.bar(x + w, [s[3] for s in stats], width=w, color=C_RED,  edgecolor=C_DARK, lw=0.55, hatch="\\\\", label="All recall (/22)")
 
     # Highlight critical 0/4 & 1/22 collapse at 0.6B Bal 4b
-    ax1.annotate("0/4 clear\n1/22 all", (0.15, 6), xytext=(0.48, 32), ha="center", fontsize=6.4, weight="bold", color=C_RED,
+    ax1.annotate("0/4 clear\n1/22 all", (0.12, 6), xytext=(0.14, 34), ha="center", fontsize=6.2, weight="bold", color=C_RED,
                  arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=0.9),
-                 bbox=dict(boxstyle="round,pad=0.14", fc="#FDEEEB", ec=C_RED, lw=0.5))
+                 bbox=dict(boxstyle="round,pad=0.12", fc="#FDEEEB", ec=C_RED, lw=0.5))
     ax1.annotate("3/4", (1.0, 75), xytext=(2, 3), textcoords="offset points", ha="center", fontsize=6.2, color=C_TEAL, weight="bold")
     ax1.annotate("45%", (1 + w, 45.5), xytext=(2, 3), textcoords="offset points", ha="center", fontsize=6.2, color=C_RED, weight="bold")
     ax1.annotate("68%", (6 + w, 68.2), xytext=(3.5, 3), textcoords="offset points", ha="center", fontsize=6.2, color=C_RED, weight="bold")
@@ -338,7 +338,7 @@ def make_fig5_memory_growth():
     ax2.grid(True, linestyle="--", alpha=0.65)
     ax2.plot([0, 105], [0, 105], ls="--", color=C_GREY, lw=1.0, zorder=1)
     ax2.fill_between([0, 105], [0, 105], [0, 0], color="#FDEEEB", alpha=0.32, zorder=0)
-    ax2.text(68, 15, "Worse than chance\n(J = TPR \u2212 FPR < 0)", fontsize=6.3, color=C_RED, ha="center", style="italic")
+    ax2.text(68, 15, "Observed J < 0\n(TPR \u2212 FPR < 0)", fontsize=6.3, color=C_RED, ha="center", style="italic")
     ax2.text(26, 86, "Chance diagonal\n(J = 0)", fontsize=6.3, color=C_GREY, ha="center")
     ax2.annotate("", xy=(54, 54), xytext=(37, 79), arrowprops=dict(arrowstyle="-|>", color=C_GREY, lw=0.75))
 
@@ -373,7 +373,8 @@ def make_fig5_memory_growth():
         dx, dy, ha = offsets[nm]
         lbl_txt = "1.7B Std/Bal 8b" if nm == "1.7B Bal 8b" else nm
         ax2.annotate(lbl_txt, (fpr, tpr), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=6.2, color=col,
-                     weight="bold" if nm in ("0.6B Bal 4b", "1.7B Bal 8b", "4B Br 4b", "4B Bal 8b") else "normal")
+                     weight="bold" if nm in ("0.6B Bal 4b", "1.7B Bal 8b", "4B Br 4b", "4B Bal 8b") else "normal",
+                     bbox=dict(boxstyle="round,pad=0.06", fc="white", ec="none", alpha=0.86) if fpr >= 85 else None)
 
     ax2.set(xlim=(-5, 108), ylim=(-5, 108), xlabel="Boundary FPR at 14.9% (%, n=11)", ylabel="Boundary TPR at 15.0–15.1% (%, n=18)")
     ax2.set_title("(b) Near-threshold RSS (18 pos., 11 neg.)", pad=17, fontsize=8.3)
