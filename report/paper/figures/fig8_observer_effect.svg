@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 160" width="244pt" height="160pt" font-family="'Arimo', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0.5 1 L 7 4 L 0.5 7 z" fill="#17354A"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0.5 1 L 7 4 L 0.5 7 z" fill="#0077BB"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0.5 1 L 7 4 L 0.5 7 z" fill="#009988"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0.5 1 L 7 4 L 0.5 7 z" fill="#EE7733"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0.5 1 L 7 4 L 0.5 7 z" fill="#CC3311"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="244" height="160" fill="#FFFFFF"/>
+  <rect x="2" y="2" width="240" height="156" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.75"/>
+
+  <text x="122" y="14" text-anchor="middle" font-size="7.5" font-weight="bold" fill="#17354A">Shared-GPU Observer Effect on Live idle_gpu Trials</text>
+
+  <!-- TOP TIMELINE PHASE BANDS -->
+  <g data-kind="node" id="phase-1">
+    <rect x="8" y="21" width="68" height="36" rx="3" fill="#EAF6F4" stroke="#009988" stroke-width="0.85"/>
+    <text x="42" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="#006C70">1. Pre-Control</text>
+    <text x="42" y="41.5" text-anchor="middle" font-size="6.4" fill="#1A2530">0.0% · 306 MHz</text>
+    <text x="42" y="51.0" text-anchor="middle" font-size="6.4" fill="#3D4F5C">4.64 W (30/30 ok)</text>
+  </g>
+  <line x1="76" y1="39" x2="84.5" y2="39" stroke="#17354A" stroke-width="0.95" marker-end="url(#arr-ink)"/>
+
+  <g data-kind="node" id="phase-2">
+    <rect x="86" y="21" width="70" height="36" rx="3" fill="#FEF8F2" stroke="#EE7733" stroke-width="0.85"/>
+    <text x="121" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="#A84A00">2. Turn-1 CUDA</text>
+    <text x="121" y="41.5" text-anchor="middle" font-size="6.4" fill="#1A2530">SM87 624.8 MHz</text>
+    <text x="121" y="51.0" text-anchor="middle" font-size="6.4" fill="#3D4F5C">~10.5 W decode</text>
+  </g>
+  <line x1="156" y1="39" x2="164.5" y2="39" stroke="#CC3311" stroke-width="1.0" marker-end="url(#arr-red)"/>
+
+  <g data-kind="node" id="phase-3">
+    <rect x="166" y="21" width="70" height="36" rx="3" fill="#FDEEEB" stroke="#CC3311" stroke-width="0.9"/>
+    <text x="201" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="#991F0C">3. sysfs Read</text>
+    <text x="201" y="41.5" text-anchor="middle" font-size="6.4" fill="#1A2530">nvgpu decay race</text>
+    <text x="201" y="51.0" text-anchor="middle" font-size="6.4" font-weight="bold" fill="#991F0C">24/24 perturbed</text>
+  </g>
+
+  <!-- MIDDLE EMPIRICAL LOAD DISTRIBUTION -->
+  <g data-kind="node" id="dist-panel">
+    <rect x="8" y="63" width="228" height="60" rx="3" fill="#F9FBFC" stroke="#CBD5E1" stroke-width="0.75"/>
+    <text x="122" y="73.5" text-anchor="middle" font-size="6.6" font-weight="bold" fill="#17354A">Agent get_gpu_and_power() Load Reading (6 Models, 30 Trials)</text>
+
+    <!-- Scale guide lines -->
+    <line x1="50.0" y1="78" x2="50.0" y2="110" stroke="#CBD5E1" stroke-width="0.6"/>
+    <line x1="138.0" y1="78" x2="138.0" y2="110" stroke="#CBD5E1" stroke-width="0.6" stroke-dasharray="2 2"/>
+    <line x1="226.0" y1="78" x2="226.0" y2="110" stroke="#CBD5E1" stroke-width="0.6"/>
+
+    <!-- Cold row (6 trials: 0.0-0.8%) -->
+    <text x="46" y="88.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="#006C70">Cold (6)</text>
+    <circle cx="50.9" cy="86.0" r="3.0" fill="#009988" stroke="#17354A" stroke-width="0.5"/>
+    <text x="58.8" y="88.5" font-size="6.4" fill="#006C70">0.0–0.8% (5/6 zero; 612–625 MHz)</text>
+
+    <!-- Warm row (24 trials: 24.3%-99.9%) -->
+    <text x="46" y="104.0" text-anchor="end" font-size="6.5" font-weight="bold" fill="#991F0C">Warm (24)</text>
+    <!-- 17/24 below 80% (phase luck: 24.3% to 78.4%) -->
+    <rect x="92.8" y="97.0" width="95.2" height="9.5" rx="1.8" fill="#FDE3C8" stroke="#EE7733" stroke-width="0.8"/>
+    <text x="140.4" y="103.8" text-anchor="middle" font-size="6.1" font-weight="bold" fill="#A84A00">17/24 &lt;80% (luck)</text>
+    <!-- 7/24 >= 80% (false alarms: 86.7% to 99.9%) -->
+    <text x="214.2" y="94.5" text-anchor="middle" font-size="5.8" font-weight="bold" fill="#991F0C">86.7–99.9%</text>
+    <rect x="202.6" y="97.0" width="23.2" height="9.5" rx="1.8" fill="#CC3311" stroke="#991F0C" stroke-width="0.7"/>
+    <text x="214.2" y="103.8" text-anchor="middle" font-size="6.1" font-weight="bold" fill="#FFFFFF">7</text>
+
+    <!-- 80% Fault Threshold Line -->
+    <line x1="190.8" y1="77" x2="190.8" y2="111" stroke="#CC3311" stroke-width="1.0" stroke-dasharray="2.5 1.5"/>
+
+    <!-- X-axis ticks -->
+    <text x="50.0" y="118.5" text-anchor="middle" font-size="6.2" fill="#3D4F5C">0%</text>
+    <text x="92.8" y="118.5" text-anchor="middle" font-size="6.2" fill="#A84A00">24.3%</text>
+    <text x="190.8" y="118.5" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#991F0C">80% fault</text>
+    <text x="226.0" y="118.5" text-anchor="end" font-size="6.2" fill="#3D4F5C">100%</text>
+  </g>
+
+  <!-- BOTTOM VALID MITIGATIONS -->
+  <g data-kind="node" id="mitigations">
+    <rect x="8" y="128" width="228" height="26" rx="3" fill="#EAF6F4" stroke="#009988" stroke-width="0.85"/>
+    <text x="122" y="138.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#006C70">Valid Mitigations: (1) Pre-inference snapshot · (2) Settle delay</text>
+    <text x="122" y="148.5" text-anchor="middle" font-size="6.4" fill="#1A2530">(3) Isolated inference  [CPU sysfs probe alone is insufficient]</text>
+  </g>
+</svg>
