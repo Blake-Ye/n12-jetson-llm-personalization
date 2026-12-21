@@ -11,6 +11,7 @@ from main_metrics import sample_f1
 
 
 def interval(rows, delta):
+    # Keep related validation cases together when resampling paired changes in percentage points.
     grouped = defaultdict(list)
     for row, d in zip(rows, delta, strict=True):
         grouped[row["group_id"]].append(d)
@@ -97,6 +98,7 @@ def analyze(folder):
         ("条件首轮多调", lambda x: len(x["turn1_calls"]) > 1),
     ]:
         sub = [r for r in full if r["query_type"] == "conditional"]
+        # Does the effect of the parallel rule change when the conditional rule is present?
         diff = [
             test(a) - test(b) - test(c) + test(d)
             for a, b, c, d in zip(

@@ -26,6 +26,7 @@ def report_link(path):
 
 
 def sample_f1(row):
+    # Score unique tool names per question. Two empty sets mean a correct no-tool decision.
     actual = {o["tool"] for o in row["observations"]}
     gold = set(row["expected_all_tools"])
     return 2 * len(actual & gold) / (len(actual) + len(gold)) if actual or gold else 1.0

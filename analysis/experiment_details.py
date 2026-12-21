@@ -93,6 +93,7 @@ def summarize_generalization():
 
 
 def error_counts(split,platform,model,rows,truth):
+    # Assign each failure one primary cause. Conditional cases also get a branch diagnosis.
     failures = Counter()
     branches = Counter()
     for r in rows:
@@ -131,6 +132,7 @@ def live_run(path,model,sha=None):
             if sha:
                 assert r['model_sha256']==sha
                 if kind=='cpu':
+                    # Later runs logged three control windows. The first protocol used one reading.
                     windows=r['control']['cpu_windows']
                     assert len(windows)==3 and min(windows)==r['control']['proc_stat_cpu_percent']
                     assert not r['fixture_ok'] or min(windows)>=80

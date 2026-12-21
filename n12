@@ -35,6 +35,7 @@ case "${1:-help}" in
   help|-h|--help) usage ;;
   map)
     check_local_command "$@"
+    # The first text block in README.md doubles as the terminal directory map.
     exec awk '/^```text$/ {show=1; next} show && /^```$/ {exit} show {print}' README.md ;;
   summary)
     check_local_command "$@"
@@ -45,6 +46,7 @@ case "${1:-help}" in
     exec "$py" -B -m pytest -q -rs -p no:cacheprovider tests ;;
   report|verify-report|paper)
     check_local_command "$@"
+    # Only "report" rewrites the tables. Check them before building the paper.
     if [[ $1 == report ]]; then exec "$py" -B analysis/experiment_index.py; fi
     "$py" -B analysis/experiment_index.py --check
     if [[ $1 == verify-report ]]; then exit 0; fi

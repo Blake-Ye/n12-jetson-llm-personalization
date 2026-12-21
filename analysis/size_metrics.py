@@ -56,6 +56,7 @@ def verify_design():
             assert digest(reference/f'{split}.jsonl')==sha
         inputs=(DIR/'training'/run/'inputs.sha256').read_text().splitlines()
         hashes={path:sha for sha,path in map(str.split,inputs)}
+        # These are byte-for-byte checks of the training sources, including comments.
         for f in ('train_lora','decision_loss','data_prep','energy_monitor','eval_sft','plan'):
             path=f'train_scripts/{f}.py'
             assert hashes[path]==digest(FT/path),path
@@ -128,6 +129,7 @@ def cache():
                 base_energy=cost['j_per_query']
                 base_seconds=cost['seconds_per_query']
                 base_prefill=prefill
+            # Compare each trace with its uncached counterpart to expose changes in model behavior.
             matches=sum(signature(r)==signature(lookup[r['rep'],'off',r['case_id']]) for r in block)
             plans=sum(compare(truth[r['case_id']],event_batches(r['events']))['plan_ok'] for r in block)
             yield dict(model=LABELS[name],mode=mode,n=len(block),plan_count=plans,**cost,

@@ -26,6 +26,23 @@ docs/                                reproduction.md 记录运行步骤，report
 
 在终端运行 `./n12 map` 可查看同一份目录说明。用 VS Code 打开 [N12.code-workspace](N12.code-workspace) 可以折叠配套脚本、隐藏原始日志和兼容链接。直接打开仓库文件夹可查看所有文件。
 
+<details>
+<summary>English code guide · 从数据生成到板端评测</summary>
+
+Follow one diagnostic request through the project. Some archived runs record source checksums, so the notes for those files live here.
+
+| Stage | Where to look | What to look for |
+|---|---|---|
+| Dataset | [build.py](platforms/workstation/build.py) · [data_prep.py](platforms/workstation/utils/data_prep.py) | `make_row` replays tool calls. `derive_ground_truth` turns the returned readings into a diagnosis and lists the supporting evidence IDs. |
+| Prompt selection | [ablation.py](platforms/workstation/train_scripts/ablation.py) · [paper_prompts.py](platforms/workstation/train_scripts/paper_prompts.py) | `prompts()` builds 14 validation variants. The selected `neither` variant removes both routing rules. Separate experiments vary tool descriptions and call formats. |
+| LoRA training | [train_lora.py](platforms/workstation/train_scripts/train_lora.py) · [decision_loss.py](platforms/workstation/train_scripts/decision_loss.py) | Each assistant turn becomes a training example. The loss ignores the input and gives extra weight to decisions such as stopping or calling another tool. |
+| Training energy | [energy_monitor.py](platforms/workstation/train_scripts/energy_monitor.py) | `GpuEnergyMonitor` integrates GPU power over time on Frigg and records each training phase separately. |
+| Jetson inference | [serve.sh](platforms/jetson/service/serve.sh) · [replay.py](platforms/jetson/runtime/replay.py) | The local server generates one turn at a time. `measured()` records elapsed time and integrates whole-board power over the request. |
+| Scoring | [eval_sft.py](platforms/workstation/train_scripts/eval_sft.py) · [plan.py](Jetson/n12_agent/plan.py) | `_case_steps` returns observations after each batch. `_score_rollout` checks the full plan, final JSON, diagnosis, evidence and summary. |
+| Results | [experiment_index.py](analysis/experiment_index.py) · [precision_study.py](analysis/precision_study.py) | `./n12 verify-report` rebuilds the comparisons in memory and checks them against the saved tables. |
+
+</details>
+
 | 想做什么 | 从这里开始 |
 |---|---|
 | 找 Prompt 是怎么选的 | [14 组消融设计](docs/reports/ABLATION.md) · [验证结果](results/n12-v6-ablcJ4g5R3I/validation.md) |

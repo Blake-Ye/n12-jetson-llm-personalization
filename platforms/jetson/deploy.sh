@@ -22,6 +22,7 @@ ssh -o BatchMode=yes orin 'mkdir -p ~/projects/N12/{runtime,models,outputs,train
 rsync -az --exclude __pycache__ Jetson/{n12_agent,tests,scripts,pyproject.toml,uv.lock} "$dest/"
 rsync -az "${board[@]}" "$dest/orin/"
 cd platforms/workstation
+# Follow the shared scorer and data helper symlinks so they work on the board.
 rsync -azL train_scripts/{ablation,data_prep,energy_monitor,eval_sft,paper_prompts,plan}.py "$dest/train_scripts/"
 rsync -az prompts "$dest/"
 rsync -az data/v6/{test.jsonl,val.jsonl,manifest.json} "$dest/data/v6/"

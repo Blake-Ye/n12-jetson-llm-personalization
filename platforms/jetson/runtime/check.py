@@ -9,6 +9,7 @@ def check():
                 raise ValueError(split)
     row = json.loads((folder/"val.jsonl").read_text().splitlines()[0])
     template = renderer()
+    # Hash the complete first turn to catch changes in tool schemas or chat formatting.
     for name, expected in {
         "base": "d927ca2c4499127b1356286a12f4911f7f1186bd76f9ee9bf6bc52677bdea911",
         "prompt": "afa3c4b68d5df6b7e38ff9d1861747c4a5e2ea44b24e478a3164533b6060bba0",

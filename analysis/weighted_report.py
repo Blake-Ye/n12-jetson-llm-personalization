@@ -29,6 +29,7 @@ def payback(training, reference, new):
 
 
 def audit_row(case, idx, prompt, row):
+    # Replay saved replies through the same tool executor and scorer used during inference.
     steps = _case_steps(case, idx, prompt, max_tool_calls=6, max_retries=0)
     next(steps)
     for i, output in enumerate(row["turn_outputs"], 1):
@@ -45,6 +46,7 @@ def audit_row(case, idx, prompt, row):
     samples = row["power_samples_s_w"]
     assert len(samples) >= 2 and all(w > 0 for t, w in samples)
     assert all(b[0] > a[0] for a, b in zip(samples, samples[1:]))
+    # Integrate VDD_IN watts over the measured intervals in seconds to recover board joules.
     energy = sum((b-a)*(x+y)/2 for (a,x),(b,y) in zip(samples, samples[1:]))
     assert math.isclose(energy, row["board_j"])
     assert math.isclose(1000*(samples[-1][0]-samples[0][0]), row["wall_ms"])
@@ -74,6 +76,7 @@ def measure(size, profile, cases, hashes, data_sha):
     energy = sum(r["board_j"] for r in rows)
     good = sum(r["e2e_strict_ok"] for r in rows)
     per = energy/400
+    # Failed attempts still consume energy. Only strict successes count in the denominator.
     unit = energy/good if good else None
     summary = read(folder/"summary.json")
     assert math.isclose(summary["board_j_per_query"], per)

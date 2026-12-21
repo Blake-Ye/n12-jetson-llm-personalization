@@ -64,6 +64,7 @@ def compare(run, size, original):
         print(kind, "v2/staged", {
             k: [sum(pair[i][k] for pair in sub) for i in (0,1)]
             for k in ("plan_ok","e2e_strict_ok")})
+    # Compare final answers on cases where both planners retrieved the same correct evidence.
     same = [(x, y) for x, y in pairs if y["tool_needed"] and x["plan_ok"]
             and y["plan_ok"] and x["observations"] == y["observations"]]
     print("Matched correct plans and observations", len(same),

@@ -30,9 +30,11 @@ def main():
                     output=record.completion_tokens, outcome=record.outcome,
                     events=record.events[1:], failure=record.failure)
 
+    # "within" starts each question cold. "prefix" also reuses tokens across questions.
     order = ["off", "within", "prefix"]
     with out.open("x") as f:
         for rep in range(3):
+            # Rotate the order and prime each mode with the same unmeasured case.
             for mode in order[rep:] + order[:rep]:
                 call(4, "off")
                 for i in (2, 5, 6, 14):

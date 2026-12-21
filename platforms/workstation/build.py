@@ -113,6 +113,7 @@ def make_row(
 ):
     replay = ReplayExecutor(snap, scenario=scenario)
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": query}]
+    # One batch is one assistant turn. A dependent call waits for the previous batch's results.
     for i, batch in enumerate(batches):
         calls, returns = [], []
         for j, (name, args) in enumerate(batch):
@@ -294,6 +295,7 @@ def generated(split):
                 hint = ""
                 batches = [calls]
                 if dag:
+                    # Decide whether to continue from the reading returned by the first call.
                     first_obs = ReplayExecutor(snap, scenario=scenario).execute(
                         *calls[0]
                     )
@@ -370,6 +372,7 @@ def split_rows(split):
     from collections import defaultdict
 
     rng = random.Random(601)
+    # Each of the four task types gets this quota, for 1,600 / 200 / 400 cases in total.
     n = {"train": 400, "val": 50, "test": 100}[split]
     candidates = list(generated(split))
     teachers = list(teacher_rows()) if split == "train" else []
@@ -415,6 +418,7 @@ def export_row(split, row):
             k: v for k, v in row.items()
             if k not in ("expected_calls", "gold_diagnosis")
         }
+    # Keep test references outside the conversation. Only the system and user turns remain.
     return {**row, "messages": row["messages"][:2]}
 
 
@@ -433,6 +437,7 @@ def main():
     seen = set()
     for split in ("val", "test", "train"):
         rows = split_rows(split)
+        # A new case ID alone cannot rule out a repeated question, scenario group or snapshot.
         keys = {(k, r[k]) for r in rows for k in ("case_id", "group_id")}
         keys.update(("query", r["messages"][1]["content"].lower()) for r in rows)
         keys.update(

@@ -21,6 +21,7 @@ def read(path):
 
 
 def error(row, case):
+    # Find the first failed decision, from the prerequisite call through the final diagnosis.
     gold = expected_batches(case)
     batches = row['turn_batches']
     if row['plan_ok']:
@@ -71,6 +72,7 @@ def diagnose():
     assert a.keys() == b.keys() == {k for k, r in gold.items() if r['query_type'] == 'conditional'}
     assert all(a[k]['sha'] == b[k]['sha'] and a[k]['follow'] == b[k]['follow'] for k in a)
     yes = [k for k in a if a[k]['follow']]
+    # A positive margin favors another tool call over starting the final JSON answer.
     result['forced'] = dict(
         follow_n=len(yes),
         flips=Counter(a[k]['output'] + ' -> ' + b[k]['output'] for k in yes),

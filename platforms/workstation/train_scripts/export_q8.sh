@@ -6,6 +6,7 @@ mkdir "$out"
 quant=orin-q4-v6/build/bin/llama-quantize
 sha256sum "$quant" >"$out/sources.sha256"
 for size in 0.6B 1.7B 4B; do
+  # The short and optimized prompts share the same unmodified weights for each size.
   types=(tied lora)
   if [[ $size == 4B ]]; then types=(base lora branch-lora); fi
   for kind in "${types[@]}"; do

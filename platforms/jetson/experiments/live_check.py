@@ -10,6 +10,7 @@ from n12_agent.telemetry import JetsonTelemetry
 def proc_cpu_pct(pid,window=1.0):
     def ticks():
         raw=Path(f'/proc/{pid}/stat').read_text()
+        # Skip the parenthesized process name before reading user and system CPU ticks.
         f=raw[raw.rfind(')')+2:].split()
         return int(f[11])+int(f[12])
     t0,c0=time.monotonic(),ticks()
@@ -86,10 +87,12 @@ def main():
                     def baseline():
                         d=getattr(sensor,tool)()
                         if kind=='cpu':
+                            # Require sustained load on one core across all three control windows.
                             windows=[round(proc_cpu_pct(child.pid),2) for _ in range(3)]
                             return dict(data=d,pid=child.pid,cpu_windows=windows,proc_stat_cpu_percent=min(windows))
                         if kind!='rss':time.sleep(1)
                         return dict(data=d)
+                    # Check the fixture before inference can affect the GPU reading.
                     before=measured(read,baseline)
                     def query():
                         rec=run_diagnostic(question,model,name,sensor,profile='base',
@@ -107,6 +110,7 @@ def main():
                     else:
                         valid=data['state']==('responding' if kind=='healthy' else 'unavailable')
                     valid=valid and (not child or child.poll() is None)
+                    # Record diagnosis and fixture validity separately so invalid trials remain auditable.
                     observed=[o for o in result['observations'] if o['tool']==tool and o['ok']]
                     hit=bool(observed and (result['diagnosis'] or {}).get('status')==gold)
                     print(json.dumps(dict(run=run,kind=kind,expected=gold,fixture_ok=valid,hit=hit,

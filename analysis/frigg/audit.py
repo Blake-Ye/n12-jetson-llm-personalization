@@ -24,6 +24,7 @@ def check_power(samples, report):
         dt = b["elapsed_s"] - a["elapsed_s"]
         assert dt >= 0
         if a["phase"] != b["phase"]:
+            # The monitor closes one phase and opens the next at the same timestamp.
             assert dt == 0
             continue
         phase = a["phase"]
@@ -96,6 +97,7 @@ def main(folder, *, neither=False, validation=False):
             diagnosis = (root / "prompts/diagnosis.md").read_text()
             assert hashlib.sha256(diagnosis.encode()).hexdigest() == profile["diagnosis_sha256"]
         elif zero:
+            # Zero removes the task instructions. Qwen still receives the available tool schemas.
             prompt = ""
             assert profile["system_prompt_chars"] == 0
             rendered = (logs / f"input_{name}.txt").read_text()

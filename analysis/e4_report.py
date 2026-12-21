@@ -16,6 +16,7 @@ BLIND = OUT/'blind.jsonl'
 
 
 def verify_training():
+    # Compare Branch and Balanced LoRA with the same backbone, hyperparameters and validation set.
     old, new = (read(d/'train_energy_summary.json') for d in [OLD, OUT])
     freeze = read(OUT/'freeze.json')
     assert digest(BLIND) == freeze['sha']
@@ -84,6 +85,7 @@ def paired(a,b,blind):
         assert x['case_id']==y['case_id'] and x['group_id']==y['group_id']
         assert x['server_turns'][0]['prompt_sha256']==y['server_turns'][0]['prompt_sha256']
         groups[x['group_id']].append((x['e2e_strict_ok'],y['e2e_strict_ok']))
+    # Confirmation scores whole pairs. The main test scores individual questions within groups.
     if blind:
         assert len(groups)==100 and all(len(v)==2 for v in groups.values())
         units = [(int(all(y for x,y in v))-int(all(x for x,y in v)),1) for v in groups.values()]

@@ -2,6 +2,7 @@
 import json
 from statistics import mean
 
+# Preserve the original log keys and translate them only when displaying results.
 METHODS = {
     "Minimal": "Base", "Neither": "Prompt", "E0": "Standard LoRA",
     "E3": "Branch LoRA", "E4": "Balanced LoRA",

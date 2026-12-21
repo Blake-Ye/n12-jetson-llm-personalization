@@ -20,6 +20,7 @@ def extras(rows):
     gold = [set(r["expected_all_tools"]) for r in rows]
     hits = sum(len(a & g) for a,g in zip(actual,gold))
     pred, ref = sum(map(len,actual)), sum(map(len,gold))
+    # Count correct diagnoses among true memory-growth cases, even if the summary fails.
     memory = [r for r in rows if r["gold_status"] == "memory_growth"]
     return dict(tool_micro_precision=hits/pred if pred else "", tool_micro_recall=hits/ref if ref else "",
                 summary_accuracy=mean(r["summary_ok"] for r in rows),
@@ -57,6 +58,7 @@ def confirmation(path, label, cases, cfg=None):
         assert r["idx"]==i and r["group_id"]==case["group_id"]
         audit_row(case,i,prompt,r)
     pairs = {}
+    # One pair passes only when both the stop and continue cases pass the strict check.
     for case,r in zip(cases,rows):
         pairs.setdefault(r["group_id"],[]).append(r["e2e_strict_ok"])
     assert len(pairs)==100 and all(len(pair)==2 for pair in pairs.values())
@@ -115,6 +117,7 @@ def artifacts(index, board, general, training_j, cases, chunks, draws):
         assert all(meta[k]==m[k] for k in ("model","model_sha256","system_sha256","profile"))
         assert meta["build"]==cfg["build"] and meta["warm_val"] and meta["paced"] and meta["sample_period_s"]==.1
         score,rows = index.read_run("Jetson",hi,DIR/name/"predictions.jsonl",None,cases)
+        # Check the initial inputs before pairing runs. Later turns may legitimately diverge.
         assert all(x["server_turns"][0]["prompt_sha256"]==y["server_turns"][0]["prompt_sha256"]
                    for x,y in zip(board[lo][1],rows,strict=True))
         selected[lo] = board[lo]
@@ -135,6 +138,7 @@ def artifacts(index, board, general, training_j, cases, chunks, draws):
     assert len(selected)==30 and len(confirm)==14 and len(health)==37
     for r in metrics:
         stem,precision=r["model"].rsplit(" ",1)
+        # Recover training energy only when each request saves joules against the matched prompt.
         prompt=selected[f"{r['size']} Neither {precision}"][0]
         saved=prompt["j_per_query"]-r["j_per_query"]
         r["payback_requests"]=math.ceil(training_j[stem]/saved) if stem in training_j and saved>0 else ""

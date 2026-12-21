@@ -59,6 +59,7 @@ def read_run(platform,label,path,key,cases):
     good=sum(r['e2e_strict_ok'] for r in rows)
     prompt=FT/'prompts'/('neither.md' if 'Neither' in label else 'base.md')
     folder=path.parent
+    # Jetson logs whole-board energy per request. Frigg logs GPU energy for batched inference.
     if platform=='Jetson':
         report=folder/'summary.json'
         meta=read(folder/'metadata.json')
@@ -100,6 +101,7 @@ def read_run(platform,label,path,key,cases):
     return score,rows
 
 def draws_for(cases,expected=52):
+    # Resample scenario groups together and reuse the same draws for every model.
     groups=defaultdict(list)
     for i,c in enumerate(cases):
         groups[c['group_id']].append(i)
@@ -123,6 +125,7 @@ def samples(rows,chunks,draws,board):
     return result
 
 def differences(platform,a,b):
+    # Every reported change is left minus right. A negative energy change means a saving.
     left,x,dx=a
     right,y,dy=b
     delta=[int(i['e2e_strict_ok'])-int(j['e2e_strict_ok']) for i,j in zip(x,y,strict=True)]
@@ -345,6 +348,7 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--check',action='store_true')
     args=parser.parse_args()
+    # Both commands regenerate the tables in memory. Only the write path updates the archive.
     contents=build()
     for name,body in contents.items():
         path=OUT/name

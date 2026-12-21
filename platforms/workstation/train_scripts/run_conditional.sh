@@ -6,6 +6,7 @@ py=../../.venv/bin/python
 for variant in "$@"; do
   data=paired
   flags=()
+  # E1 adds paired examples, E2 adds branch weighting, and E3 combines both (Branch LoRA).
   case "$variant" in
     E1) ;;
     E2) data=original; flags=(--branch-weighting);;

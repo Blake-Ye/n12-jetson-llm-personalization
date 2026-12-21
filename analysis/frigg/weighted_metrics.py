@@ -23,6 +23,7 @@ def rebuild():
         train = read(logs / "train_energy_summary.json")
         report = read(logs / "eval_summary.json")
         h = train["hyperparams"]
+        # Micro-batch size can vary with GPU memory, while the effective batch stays at 16.
         common = {k: v for k, v in h.items() if k not in ("batch_size", "grad_accum")}
         current = (common, report["config"], train["gpu_name"])
         if settings is None:

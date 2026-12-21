@@ -17,6 +17,7 @@ build() {
   "$py" -B -m pytest -q -p no:cacheprovider tests
 }
 prepare() {
+  # Send a self-contained copy of the scripts, prompts and splits for this run.
   path=$(ssh frigg "mktemp -d $remote/n12-v6-${1:-}XXXXXXXX")
   run_id=${path##*/}
   [[ "$run_id" =~ ^n12-v6-(4b-)?[a-zA-Z0-9]+$ ]]
@@ -40,6 +41,7 @@ collect() {
   audit_run "$dst"
 }
 audit_run() {
+  # Historical runs use different subdirectories for each size and prompt format.
   local part
   local parts=(".")
   case "${1##*/}" in

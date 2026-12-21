@@ -14,6 +14,7 @@ int main() {
     auto end=std::chrono::steady_clock::now()+std::chrono::seconds(20);
     while (std::chrono::steady_clock::now()<end) {
         probe<<<128,256>>>(out);
+        // Finish each launch before checking the deadline so GPU work cannot queue up.
         if (cudaDeviceSynchronize()!=cudaSuccess) return 2;
     }
     cudaFree(out);

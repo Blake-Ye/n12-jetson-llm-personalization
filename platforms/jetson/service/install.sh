@@ -7,6 +7,7 @@ mkdir -p runtime models outputs
 exec 9>runtime/install.lock
 flock -n 9 || { echo 'Installation in progress' >&2; exit 1; }
 fetch() {
+  # Verify cached files as well as new downloads before using them in a run.
   local file=$1 url=$2 sha=$3
   if [[ -f "$file" ]]; then
     echo "$sha  $file" | sha256sum -c -

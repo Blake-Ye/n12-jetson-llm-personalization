@@ -35,12 +35,15 @@ def main():
     def play(row,i):
         return run_case(row,i,prompt,template,args)
     blocks=[]
+    # Confirmation uses new paired questions. Repeats reuse fixed test indices
+    # to measure run-to-run variation on exactly the same workload.
     if not repeat_only:
         raw=(dest/'blind.jsonl').read_bytes()
         assert hashlib.sha256(raw).hexdigest()==freeze['sha']
         blocks.append(('blind',list(enumerate(map(json.loads,raw.splitlines())))))
     blocks.extend((f'repeat-{k}',[(i,test[i]) for i in freeze['repeat']]) for k in range(0 if blind_only else freeze['rounds']))
     for block,items in blocks:
+        # Warm the cache on a validation question outside the measured time and energy window.
         play(warm,4)
         with (dest/f'{name}-{block}.jsonl').open('x') as f:
             for j,(idx,case) in enumerate(items):

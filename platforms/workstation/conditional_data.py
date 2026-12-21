@@ -9,6 +9,7 @@ import build as b
 from plan import summary_matches, evidence_matches
 
 OUT = b.ROOT/"data/conditional-v1"
+# Branch LoRA uses TRAIN wording. HOLD tests new phrasing of the same tool dependencies.
 TRAIN = [
     "Begin with {a}. A finding that {c} warrants a second query for {b}. Otherwise finish there.",
     "Defer {b} until you have examined {a}. It is required only in the event that {c}.",
@@ -58,6 +59,7 @@ def pair(i,edge,fmt,rng,hold):
     fault="high_load" if edge==(J,P) else b.FAULT[a]
     if i%10==2:
         base[z]={"ok":False,"error":"Probe unavailable"}
+    # Both cases ask the same question. The first reading determines whether to stop or continue.
     for positive in (False,True):
         snap=copy.deepcopy(base)
         v=snap[a]
@@ -96,6 +98,7 @@ def generate(n,hold):
     formats=HOLD if hold else TRAIN
     rows=[r for i,edge in enumerate(edges) for r in pair(i,edge,formats[i%len(formats)],rng,hold)]
     if hold:
+        # Independent requests check whether the model still batches parallel calls.
         for i in range(100):
             batch,labels=calls(rng.sample(list(b.N12_TELEMETRY_TOOLS),2+i%2),rng,True)
             query="Gather these independent readings together in one pass: "+" and ".join(labels)+"."

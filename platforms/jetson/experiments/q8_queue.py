@@ -54,6 +54,7 @@ def preflight(cfg):
 
 
 def idle_server():
+    # Only the project's idle default server may be stopped to free memory.
     if free(18080):
         require(subprocess.run(["pgrep", "-x", "llama-server"], stdout=subprocess.DEVNULL).returncode == 1, "other model service")
         return None
@@ -119,6 +120,7 @@ def run(name, row, cfg, initial):
     require(free(18081) and free(18080), "occupied port")
     require("15W" in subprocess.check_output(["nvpmodel","-q"], text=True), "wrong power mode")
     require(digest(model) == row["model_sha256"], "weight changed")
+    # These MiB thresholds reserve room for loading. The runtime guard stays active afterwards.
     required = {"0.6B":2000, "1.7B":3600, "4B":6050}[size]
     for attempt in range(60):
         before = guard(initial)
@@ -154,6 +156,7 @@ def run(name, row, cfg, initial):
         require(meta["system_sha256"] == row['system_sha256'] and meta['model_sha256'] == row['model_sha256'], "metadata mismatch")
         require(summary["count"] == 400 and len((OUT/name/'predictions.jsonl').read_text().splitlines()) == 400, "incomplete main test")
         log(name, "test done", summary['strict_success'], summary['board_j_per_query'])
+        # The frozen manifest selects which models also run the paired confirmation set.
         if row["confirm"]:
             require(row["profile"] == "lora", "confirmation requires short prompt")
             time.sleep(12)

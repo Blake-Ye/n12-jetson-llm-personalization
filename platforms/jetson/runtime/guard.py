@@ -19,6 +19,8 @@ def snapshot():
 
 
 def check(s, initial):
+    # Temperatures and free memory use absolute limits. Swap growth and new
+    # overcurrent events are measured relative to the start of this run.
     if not all(0 < s[k] < 70 for k in ("cpu","gpu","tj")):
         raise RuntimeError("Temperature outside experiment bounds")
     if s["available_mib"] < 650 or s["swap_mib"] > initial["swap_mib"]+256:
@@ -33,6 +35,7 @@ def main():
     print(json.dumps(first), flush=True)
     if len(sys.argv) == 1:
         return
+    # A separate process group lets cleanup target only the command and its children.
     child = subprocess.Popen(sys.argv[1:], start_new_session=True, stdout=sys.stderr)
     try:
         while child.poll() is None:

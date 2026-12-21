@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # From the board project root, after staging the two models and the frozen inputs.
+# Test 4-bit 0.6B Branch (e3) and Balanced (e4) LoRA on the main and confirmation sets.
 set -euo pipefail
 out=outputs/06-q4-control
 exec 9>runtime/weighted-test.lock

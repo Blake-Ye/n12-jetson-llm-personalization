@@ -1,4 +1,6 @@
 #!/bin/bash
+# Compare prompt variants on validation only. The same cases go to 1.7B and 4B.
+# In ablation.py, "neither" removes both routing rules and keeps the examples.
 set -euo pipefail
 export HF_HUB_OFFLINE=1
 for size in small large; do

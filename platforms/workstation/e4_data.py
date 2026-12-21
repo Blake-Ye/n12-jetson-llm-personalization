@@ -9,6 +9,7 @@ from conditional_data import (b, EDGES, H, M, G, J, P, L, RULES, pair, dump,
 from plan import event_batches
 
 DEST = b.ROOT.parents[1] / 'results/e4'
+# Balanced LoRA keeps the training set size fixed and reserves CONFIRM for evaluation.
 TRAIN = [
     'Check {a}. If {c}, also check {b}. Otherwise stop.',
     'I only need {b} if {c}. Always start with {a}.',
@@ -81,6 +82,7 @@ def training_pairs():
             elif a == M:
                 n = args[M]['samples']
                 start = 1000 * rng.randint(30, 190)
+                # Parts per thousand place examples just below, at and above 15% RSS growth.
                 ratio = (150+i%2 if yes else 149) if boundary else (320 if yes else 40)
                 vals = [start + round(start*ratio*min(j,n-1)/(1000*(n-1))) for j in range(10)]
                 v.update(rss_kib=vals, delta_kib=vals[-1]-start)
@@ -132,6 +134,7 @@ def main():
         if r['query_type'] == 'conditional':
             train[i] = pools[len(r['expected_calls'])].pop()
         elif r['source'] == 'teacher' and r['query_type'] != 'no_tool':
+            # Rebuild concise summaries from the recorded readings and verify the diagnosis.
             rebuilt = b.make_row(r['case_id'],r['group_id'],r['messages'][1]['content'],
                                  r['telemetry_snapshot'],event_batches(r['messages']),scenario=r['scenario'])
             assert rebuilt['gold_diagnosis'] == r['gold_diagnosis']

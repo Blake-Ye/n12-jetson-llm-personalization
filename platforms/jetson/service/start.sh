@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Start the local server in the background and save its PID only after it reports ready.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 port=${PORT:-18080}

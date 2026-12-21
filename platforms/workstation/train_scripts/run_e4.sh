@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Start inside the frozen conditional-F95MKzQx workspace on Frigg.
+# Train 1.7B Balanced LoRA once, then quantize the same merged weights to 4 and 8 bits.
 set -euo pipefail
 out=${1:?experiment}
 test ! -e "$out/model"

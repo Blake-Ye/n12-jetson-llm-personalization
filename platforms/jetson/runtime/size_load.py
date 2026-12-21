@@ -14,6 +14,7 @@ def main():
     print(json.dumps(initial),flush=True)
     deadline=time.monotonic()+120
     while time.monotonic()<deadline:
+        # Signal 0 checks that the server is still alive while the weights load.
         os.kill(pid,0)
         point=snapshot()
         print(json.dumps(point),flush=True)

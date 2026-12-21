@@ -74,6 +74,7 @@ def final():
         assert len(groups)==100 and all(len(v)==2 for v in groups.values())
         reps=[validate(f'repeat-{i}',[(j,test[j]) for j in cfg['repeat']]) for i in range(cfg['rounds'])]
         def spread(field):
+            # Estimate variation between repeat means on the same questions.
             vals=[mean(r[field] for r in rep) for rep in reps]
             return dict(rounds=vals,avg=mean(vals),sd=stdev(vals))
         output[name]=dict(plan=sum(r['plan_ok'] for r in rows),strict=sum(r['e2e_strict_ok'] for r in rows),

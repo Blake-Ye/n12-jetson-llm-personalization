@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Frigg, from outputs/conditional-F95MKzQx. Same data, selection and budget as E3/E4.
+# The run names encode model size (06 or 4b) and LoRA recipe (e3 Branch or e4 Balanced).
 set -euo pipefail
 base=../orin-q4-v6
 py=../../.venv/bin/python
