@@ -138,13 +138,17 @@ def make_fig3_pareto():
     ax1.annotate("4B Bal 8b", (92.71, 95.75), xytext=(-2, -13), textcoords="offset points", ha="center", color=C_BLUE, fontsize=6.7)
     ax1.annotate("4B Std 4b", (87.74, 90.25), xytext=(-7, -8), textcoords="offset points", ha="right", color=C_BLUE, fontsize=6.6, alpha=0.88)
 
-    # Combined fill + shape legend
-    h1 = ax1.scatter([], [], s=30, marker="o", facecolors="white", edgecolors=C_GREY, lw=1.2, label="Std 4b  (○ 0.6B)")
-    h2 = ax1.scatter([], [], s=34, marker="s", facecolors="#E9EEF2", edgecolors=C_GREY, lw=1.3, label="Bal 4b  (□ 1.7B)")
-    h3 = ax1.scatter([], [], s=36, marker="^", facecolors=C_GREY, edgecolors=C_DARK, lw=0.7, label="Bal 8b  (△ 4B)")
-    ax1.legend(handles=[h1, h2, h3], loc="lower right", frameon=True, facecolor="white", framealpha=0.94, edgecolor="#D0D7DE", fontsize=6.8)
+    # Explicit decoupled legend: fill = method/precision, shape/color = model size
+    h_s4 = ax1.scatter([], [], s=28, marker="o", facecolors="white", edgecolors=C_GREY, lw=1.2, label="Std 4b")
+    h_b4 = ax1.scatter([], [], s=32, marker="o", facecolors="#E9EEF2", edgecolors=C_GREY, lw=1.3, label="Bal 4b")
+    h_b8 = ax1.scatter([], [], s=34, marker="o", facecolors=C_GREY, edgecolors=C_DARK, lw=0.7, label="Bal 8b")
+    h_06 = ax1.scatter([], [], s=30, marker="o", facecolors=C_TEAL, edgecolors=C_DARK, lw=0.6, label="0.6B")
+    h_17 = ax1.scatter([], [], s=30, marker="s", facecolors=C_ORANGE, edgecolors=C_DARK, lw=0.6, label="1.7B")
+    h_4b = ax1.scatter([], [], s=32, marker="^", facecolors=C_BLUE, edgecolors=C_DARK, lw=0.6, label="4B")
+    ax1.legend(handles=[h_s4, h_b4, h_b8, h_06, h_17, h_4b], ncol=2, columnspacing=0.9, handletextpad=0.35,
+               loc="lower right", frameon=True, facecolor="white", framealpha=0.94, edgecolor="#D0D7DE", fontsize=6.6)
     ax1.set(xlim=(6, 104), ylim=(71, 100.8), xlabel="Module energy per strict pass (J)", ylabel="Strict task success (%)")
-    ax1.set_title("(a) Main-test accuracy vs. energy per pass")
+    ax1.set_title("(a) Selected accuracy\u2013energy trajectories")
 
     items = [
         ("0.6B Std", "0.6B E0 Q8", "0.6B E0 Q4", C_TEAL),

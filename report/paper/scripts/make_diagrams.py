@@ -167,8 +167,8 @@ def build_fig1() -> tuple[str, float, float]:
   <g data-kind="node" id="node-meter-a">
     <rect x="12" y="158" width="138" height="39" rx="3.5" fill="{RED_BG}" stroke="{RED}" stroke-width="0.95" stroke-dasharray="3.5 2"/>
     <text x="81" y="170" text-anchor="middle" font-size="7.1" font-weight="bold" fill="{RED_DK}">Metering A: 2 Hz nvidia-smi</text>
-    <text x="81" y="180.5" text-anchor="middle" font-size="6.8" font-weight="bold" fill="{TEXT}">GPU-only {ET} (372–971 kJ)</text>
-    <text x="81" y="191.0" text-anchor="middle" font-size="6.5" fill="{SUB}">fit + val + merge; excl. host</text>
+    <text x="81" y="180.5" text-anchor="middle" font-size="6.8" font-weight="bold" fill="{TEXT}">GPU-only {ET} (372–977 kJ)</text>
+    <text x="81" y="191.0" text-anchor="middle" font-size="6.5" fill="{SUB}">incl. idle+prep; excl. host</text>
   </g>
 
   <!-- Local Inference Server -->
@@ -223,7 +223,7 @@ def build_fig1() -> tuple[str, float, float]:
     <rect x="302" y="131" width="102" height="25" rx="3" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.85"/>
     <circle cx="310" cy="138" r="5" fill="{TEAL}"/>
     <text x="310" y="140.3" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#FFFFFF">4</text>
-    <text x="357" y="141" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{TEAL_DK}">Grounded JSON</text>
+    <text x="357" y="141" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{TEAL_DK}">JSON Diagnosis</text>
     <text x="353" y="151.5" text-anchor="middle" font-size="6.5" fill="{SUB}">status, action, E-IDs</text>
   </g>
 
@@ -241,14 +241,14 @@ def build_fig1() -> tuple[str, float, float]:
     <!-- Crimson Self-Interference Arc: fully unobstructed arrow at x=394 + clean pill to its left -->
     <line x1="394" y1="75" x2="394" y2="93.5" stroke="{RED}" stroke-width="1.15" stroke-dasharray="2.5 1.8" marker-end="url(#arr-red)"/>
     <rect x="247" y="79" width="142" height="12" rx="2" fill="{RED_BG}" stroke="{RED}" stroke-width="0.6"/>
-    <text x="318" y="87.4" text-anchor="middle" font-size="6.4" font-weight="bold" fill="{RED_DK}">SM87 CUDA leaks into sysfs (Observer Effect)</text>
+    <text x="318" y="87.4" text-anchor="middle" font-size="6.3" font-weight="bold" fill="{RED_DK}">Post-CUDA load on sysfs (Observer Effect)</text>
   </g>
 
   <!-- Right Panel: 7.4 GiB Unified-RAM Cliff -->
   <g data-kind="node" id="node-ram">
     <rect x="410" y="34" width="84" height="122" rx="3.5" fill="#FFFFFF" stroke="{BORDER_GREY}" stroke-width="0.85"/>
     <text x="452" y="45" text-anchor="middle" font-size="7.0" font-weight="bold" fill="{INK}">7.4 GiB Unified RAM</text>
-    <text x="452" y="54" text-anchor="middle" font-size="6.5" fill="{SUB}">8-bit Free Headroom</text>
+    <text x="452" y="54" text-anchor="middle" font-size="6.4" fill="{SUB}">8-bit Block Min Free</text>
 
     <!-- 0.6B 8b: 4.6 GiB free (2.8 used) -->
     <text x="416" y="67.5" font-size="6.6" font-weight="bold" fill="{TEXT}">0.6B 8b</text>
@@ -335,7 +335,7 @@ def build_fig2() -> tuple[str, float, float]:
   <g data-kind="node" id="chip-obs">
     <rect x="98" y="24" width="88" height="27" rx="3" fill="{AMBER_BG}" stroke="{ORANGE}" stroke-width="0.85"/>
     <text x="142" y="34.5" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{ORANGE_DK}">E001 Observation</text>
-    <text x="142" y="45" text-anchor="middle" font-size="6.5" fill="{TEXT}">load_1m = 5.4 (≥ 4.0)</text>
+    <text x="142" y="45" text-anchor="middle" font-size="6.5" fill="{TEXT}">load_1m = 4.01 (≥ 4.0)</text>
   </g>
   <line x1="186" y1="37.5" x2="194.5" y2="37.5" stroke="{INK}" stroke-width="0.95" marker-end="url(#arr-ink)"/>
 
@@ -367,11 +367,11 @@ def build_fig2() -> tuple[str, float, float]:
     <text x="{bx0 + w_q4 + 26:.1f}" y="116.5" font-size="6.5" font-weight="bold" fill="{RED_DK}">— 21/50 stops (18/50 flipped, 0 rev.)</text>
   </g>
 
-  <!-- Bottom Dual-Effect Callout -->
+  <!-- Bottom Scope / Observational Association Callout -->
   <g data-kind="node" id="node-dual">
     <rect x="12" y="137" width="252" height="30" rx="3" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="0.8"/>
-    <text x="138" y="148.5" text-anchor="middle" font-size="6.8" font-weight="bold" fill="{ORANGE_DK}">Asymmetric Effect Across Methods</text>
-    <text x="138" y="159.5" text-anchor="middle" font-size="6.5" fill="{TEXT}">Suppresses LoRA follow-ups, yet masks 1.7B Prompt's BF16/8b 6-tool sweeps</text>
+    <text x="138" y="148.5" text-anchor="middle" font-size="6.8" font-weight="bold" fill="{ORANGE_DK}">Probe Scope &amp; Observational Note</text>
+    <text x="138" y="159.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">Probed on 1.7B Std LoRA only; Prompt 4b sweep drop is an association only</text>
   </g>
 
   <!-- PANEL (b): CONTROLLED SFT REFINEMENTS -->
@@ -385,7 +385,7 @@ def build_fig2() -> tuple[str, float, float]:
     <rect x="288" y="24" width="204" height="34" rx="3.5" fill="#FFFFFF" stroke="{BORDER_GREY}" stroke-width="0.85"/>
     <rect x="293" y="29" width="46" height="24" rx="2.5" fill="{BLUE_BG}" stroke="{BLUE}" stroke-width="0.75"/>
     <text x="316" y="43.5" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{INK}">Standard</text>
-    <text x="345" y="37.5" font-size="6.8" font-weight="bold" fill="{TEXT}">w = 2.0 on tool &amp; JSON keys</text>
+    <text x="345" y="37.5" font-size="6.5" font-weight="bold" fill="{TEXT}">w = 2.0 on tool/arg/status/action vals</text>
     <text x="345" y="49.0" font-size="6.6" fill="{SUB}">1.7B 4b: 54% cond. · 81.0% strict</text>
   </g>
   <line x1="390" y1="58" x2="390" y2="66.5" stroke="{BLUE}" stroke-width="1.05" marker-end="url(#arr-blue)"/>
@@ -396,7 +396,7 @@ def build_fig2() -> tuple[str, float, float]:
     <rect x="293" y="73" width="46" height="24" rx="2.5" fill="{BLUE_CHIP}" stroke="{BLUE}" stroke-width="0.8"/>
     <text x="316" y="87.5" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{INK}">Branch</text>
     <text x="345" y="81.5" font-size="6.8" font-weight="bold" fill="{TEXT}">+200 paired cond. + w = 3.0 on {tstar}</text>
-    <text x="345" y="93.0" font-size="6.6" fill="{BLUE}">1.7B 8b: 88% cond. · 72/100 pairs</text>
+    <text x="345" y="93.0" font-size="6.6" fill="{BLUE}">1.7B 8b: 88% main · 72/100 conf.</text>
   </g>
   <line x1="390" y1="102" x2="390" y2="110.5" stroke="{TEAL}" stroke-width="1.05" marker-end="url(#arr-teal)"/>
 
@@ -405,7 +405,7 @@ def build_fig2() -> tuple[str, float, float]:
     <rect x="288" y="112" width="204" height="36" rx="3.5" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.95"/>
     <rect x="293" y="117" width="46" height="26" rx="2.5" fill="{TEAL}" stroke="{TEAL_DK}" stroke-width="0.7"/>
     <text x="316" y="132.5" text-anchor="middle" font-size="6.9" font-weight="bold" fill="#FFFFFF">Balanced</text>
-    <text x="345" y="126.0" font-size="6.8" font-weight="bold" fill="{INK}">6-dep balance + 410 grounded sum.</text>
+    <text x="345" y="126.0" font-size="6.6" font-weight="bold" fill="{INK}">Pattern/thresh + 410 clean sum.</text>
     <text x="345" y="137.5" font-size="6.6" font-weight="bold" fill="{TEAL_DK}">1.7B 8b: 93.75% strict (23 to 2 err.)</text>
   </g>
 
@@ -436,23 +436,23 @@ def build_fig8() -> tuple[str, float, float]:
     <rect x="8" y="21" width="68" height="36" rx="3" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.85"/>
     <text x="42" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="{TEAL_DK}">1. Pre-Control</text>
     <text x="42" y="41.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">0.0% · 306 MHz</text>
-    <text x="42" y="51.0" text-anchor="middle" font-size="6.4" fill="{SUB}">4.64 W (30/30 ok)</text>
+    <text x="42" y="51.0" text-anchor="middle" font-size="6.2" fill="{SUB}">4.59–4.68 W (30/30)</text>
   </g>
   <line x1="76" y1="39" x2="84.5" y2="39" stroke="{INK}" stroke-width="0.95" marker-end="url(#arr-ink)"/>
 
   <g data-kind="node" id="phase-2">
     <rect x="86" y="21" width="70" height="36" rx="3" fill="{ORANGE_BG}" stroke="{ORANGE}" stroke-width="0.85"/>
     <text x="121" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="{ORANGE_DK}">2. Turn-1 CUDA</text>
-    <text x="121" y="41.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">SM87 624.8 MHz</text>
-    <text x="121" y="51.0" text-anchor="middle" font-size="6.4" fill="{SUB}">~10.5 W decode</text>
+    <text x="121" y="41.5" text-anchor="middle" font-size="6.3" fill="{TEXT}">510–624.8 MHz</text>
+    <text x="121" y="51.0" text-anchor="middle" font-size="6.4" fill="{SUB}">8.1–11.1 W active</text>
   </g>
   <line x1="156" y1="39" x2="164.5" y2="39" stroke="{RED}" stroke-width="1.0" marker-end="url(#arr-red)"/>
 
   <g data-kind="node" id="phase-3">
     <rect x="166" y="21" width="70" height="36" rx="3" fill="{RED_BG}" stroke="{RED}" stroke-width="0.9"/>
     <text x="201" y="31.5" text-anchor="middle" font-size="6.7" font-weight="bold" fill="{RED_DK}">3. sysfs Read</text>
-    <text x="201" y="41.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">nvgpu decay race</text>
-    <text x="201" y="51.0" text-anchor="middle" font-size="6.4" font-weight="bold" fill="{RED_DK}">24/24 perturbed</text>
+    <text x="201" y="41.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">post-CUDA load</text>
+    <text x="201" y="51.0" text-anchor="middle" font-size="6.4" font-weight="bold" fill="{RED_DK}">24/24 elevated</text>
   </g>
 
   <!-- MIDDLE EMPIRICAL LOAD DISTRIBUTION -->
@@ -468,14 +468,14 @@ def build_fig8() -> tuple[str, float, float]:
     <!-- Cold row (6 trials: 0.0-0.8%) -->
     <text x="46" y="88.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="{TEAL_DK}">Cold (6)</text>
     <circle cx="{sx(0.5):.1f}" cy="86.0" r="3.0" fill="{TEAL}" stroke="{INK}" stroke-width="0.5"/>
-    <text x="{sx(5):.1f}" y="88.5" font-size="6.4" fill="{TEAL_DK}">0.0–0.8% (5/6 zero; 612–625 MHz)</text>
+    <text x="{sx(5):.1f}" y="88.5" font-size="6.3" fill="{TEAL_DK}">0.0–0.8% (5/6 zero; 1 misread at 0.8%)</text>
 
     <!-- Warm row (24 trials: 24.3%-99.9%) -->
     <text x="46" y="104.0" text-anchor="end" font-size="6.5" font-weight="bold" fill="{RED_DK}">Warm (24)</text>
-    <!-- 17/24 below 80% (phase luck: 24.3% to 78.4%) -->
+    <!-- 17/24 below 80% (24.3% to 78.4%) -->
     <rect x="{sx(24.3):.1f}" y="97.0" width="{sx(78.4)-sx(24.3):.1f}" height="9.5" rx="1.8" fill="#FDE3C8" stroke="{ORANGE}" stroke-width="0.8"/>
-    <text x="{(sx(24.3)+sx(78.4))/2:.1f}" y="103.8" text-anchor="middle" font-size="6.1" font-weight="bold" fill="{ORANGE_DK}">17/24 &lt;80% (luck)</text>
-    <!-- 7/24 >= 80% (false alarms: 86.7% to 99.9%) -->
+    <text x="{(sx(24.3)+sx(78.4))/2:.1f}" y="103.8" text-anchor="middle" font-size="6.1" font-weight="bold" fill="{ORANGE_DK}">17/24 below 80%</text>
+    <!-- 7/24 >= 80% (crossed threshold: 86.7% to 99.9%) -->
     <text x="{sx(93.3):.1f}" y="94.5" text-anchor="middle" font-size="5.8" font-weight="bold" fill="{RED_DK}">86.7–99.9%</text>
     <rect x="{sx(86.7):.1f}" y="97.0" width="{sx(99.9)-sx(86.7):.1f}" height="9.5" rx="1.8" fill="{RED}" stroke="{RED_DK}" stroke-width="0.7"/>
     <text x="{(sx(86.7)+sx(99.9))/2:.1f}" y="103.8" text-anchor="middle" font-size="6.1" font-weight="bold" fill="#FFFFFF">7</text>
@@ -490,11 +490,11 @@ def build_fig8() -> tuple[str, float, float]:
     <text x="{sx(100):.1f}" y="118.5" text-anchor="end" font-size="6.2" fill="{SUB}">100%</text>
   </g>
 
-  <!-- BOTTOM VALID MITIGATIONS -->
+  <!-- BOTTOM PROPOSED MITIGATIONS (UNTESTED) -->
   <g data-kind="node" id="mitigations">
     <rect x="8" y="128" width="228" height="26" rx="3" fill="{TEAL_BG}" stroke="{TEAL}" stroke-width="0.85"/>
-    <text x="122" y="138.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="{TEAL_DK}">Valid Mitigations: (1) Pre-inference snapshot · (2) Settle delay</text>
-    <text x="122" y="148.5" text-anchor="middle" font-size="6.4" fill="{TEXT}">(3) Isolated inference  [CPU sysfs probe alone is insufficient]</text>
+    <text x="122" y="138.5" text-anchor="middle" font-size="6.4" font-weight="bold" fill="{TEAL_DK}">Proposed Mitigations (Untested): (1) Pre-inference snapshot</text>
+    <text x="122" y="148.5" text-anchor="middle" font-size="6.3" fill="{TEXT}">(2) Quiescent settle delay · (3) Isolated inference</text>
   </g>
 </svg>"""
     return svg, W, H

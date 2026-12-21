@@ -56,8 +56,8 @@
   <g data-kind="node" id="node-meter-a">
     <rect x="12" y="158" width="138" height="39" rx="3.5" fill="#FDEEEB" stroke="#CC3311" stroke-width="0.95" stroke-dasharray="3.5 2"/>
     <text x="81" y="170" text-anchor="middle" font-size="7.1" font-weight="bold" fill="#991F0C">Metering A: 2 Hz nvidia-smi</text>
-    <text x="81" y="180.5" text-anchor="middle" font-size="6.8" font-weight="bold" fill="#1A2530">GPU-only E<tspan dy="1.7" font-size="5.1">T</tspan><tspan dy="-1.7">&#8203;</tspan> (372–971 kJ)</text>
-    <text x="81" y="191.0" text-anchor="middle" font-size="6.5" fill="#3D4F5C">fit + val + merge; excl. host</text>
+    <text x="81" y="180.5" text-anchor="middle" font-size="6.8" font-weight="bold" fill="#1A2530">GPU-only E<tspan dy="1.7" font-size="5.1">T</tspan><tspan dy="-1.7">&#8203;</tspan> (372–977 kJ)</text>
+    <text x="81" y="191.0" text-anchor="middle" font-size="6.5" fill="#3D4F5C">incl. idle+prep; excl. host</text>
   </g>
 
   <!-- Local Inference Server -->
@@ -112,7 +112,7 @@
     <rect x="302" y="131" width="102" height="25" rx="3" fill="#EAF6F4" stroke="#009988" stroke-width="0.85"/>
     <circle cx="310" cy="138" r="5" fill="#009988"/>
     <text x="310" y="140.3" text-anchor="middle" font-size="6.5" font-weight="bold" fill="#FFFFFF">4</text>
-    <text x="357" y="141" text-anchor="middle" font-size="6.9" font-weight="bold" fill="#006C70">Grounded JSON</text>
+    <text x="357" y="141" text-anchor="middle" font-size="6.9" font-weight="bold" fill="#006C70">JSON Diagnosis</text>
     <text x="353" y="151.5" text-anchor="middle" font-size="6.5" fill="#3D4F5C">status, action, E-IDs</text>
   </g>
 
@@ -130,14 +130,14 @@
     <!-- Crimson Self-Interference Arc: fully unobstructed arrow at x=394 + clean pill to its left -->
     <line x1="394" y1="75" x2="394" y2="93.5" stroke="#CC3311" stroke-width="1.15" stroke-dasharray="2.5 1.8" marker-end="url(#arr-red)"/>
     <rect x="247" y="79" width="142" height="12" rx="2" fill="#FDEEEB" stroke="#CC3311" stroke-width="0.6"/>
-    <text x="318" y="87.4" text-anchor="middle" font-size="6.4" font-weight="bold" fill="#991F0C">SM87 CUDA leaks into sysfs (Observer Effect)</text>
+    <text x="318" y="87.4" text-anchor="middle" font-size="6.3" font-weight="bold" fill="#991F0C">Post-CUDA load on sysfs (Observer Effect)</text>
   </g>
 
   <!-- Right Panel: 7.4 GiB Unified-RAM Cliff -->
   <g data-kind="node" id="node-ram">
     <rect x="410" y="34" width="84" height="122" rx="3.5" fill="#FFFFFF" stroke="#7A8690" stroke-width="0.85"/>
     <text x="452" y="45" text-anchor="middle" font-size="7.0" font-weight="bold" fill="#17354A">7.4 GiB Unified RAM</text>
-    <text x="452" y="54" text-anchor="middle" font-size="6.5" fill="#3D4F5C">8-bit Free Headroom</text>
+    <text x="452" y="54" text-anchor="middle" font-size="6.4" fill="#3D4F5C">8-bit Block Min Free</text>
 
     <!-- 0.6B 8b: 4.6 GiB free (2.8 used) -->
     <text x="416" y="67.5" font-size="6.6" font-weight="bold" fill="#1A2530">0.6B 8b</text>
