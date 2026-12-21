@@ -351,20 +351,20 @@ def build_fig2() -> tuple[str, float, float]:
   <!-- Margin Bars Block -->
   <g data-kind="node" id="node-margins">
     <rect x="12" y="68" width="252" height="63" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="0.75"/>
-    <text x="138" y="79" text-anchor="middle" font-size="6.9" font-weight="bold" fill="{INK}">Mean Logit Margin: log P(&lt;tool_call&gt;) − log P({{JSON}})</text>
+    <text x="138" y="79" text-anchor="middle" font-size="6.8" font-weight="bold" fill="{INK}">Median Log-Prob Margin: log P(&lt;tool_call&gt;) − log P({{JSON}})</text>
     <line x1="{bx0}" y1="84" x2="{bx0}" y2="125" stroke="{INK}" stroke-width="0.9"/>
 
     <!-- BF16 Bar -->
     <text x="48" y="96.5" text-anchor="end" font-size="6.8" font-weight="bold" fill="{TEXT}">BF16</text>
     <rect x="{bx0}" y="87" width="{w_bf16:.1f}" height="14" rx="2" fill="{TEAL}" stroke="{INK}" stroke-width="0.6"/>
     <text x="{bx0 + w_bf16 - 5:.1f}" y="96.5" text-anchor="end" font-size="7.1" font-weight="bold" fill="#FFFFFF">+4.14</text>
-    <text x="{bx0 + w_bf16 + 5:.1f}" y="96.5" font-size="6.6" font-weight="bold" fill="{TEAL_DK}">3/100 stops</text>
+    <text x="{bx0 + w_bf16 + 5:.1f}" y="96.5" font-size="6.6" font-weight="bold" fill="{TEAL_DK}">3/50 stops</text>
 
     <!-- 4-bit Q4_K_M Bar -->
     <text x="48" y="116.5" text-anchor="end" font-size="6.8" font-weight="bold" fill="{TEXT}">4-bit</text>
     <rect x="{bx0}" y="107" width="{w_q4:.1f}" height="14" rx="2" fill="{RED}" stroke="{INK}" stroke-width="0.6"/>
     <text x="{bx0 + w_q4 + 4:.1f}" y="116.5" font-size="7.1" font-weight="bold" fill="{RED_DK}">+0.41</text>
-    <text x="{bx0 + w_q4 + 26:.1f}" y="116.5" font-size="6.6" font-weight="bold" fill="{RED_DK}">— 18/50 flip to early stop (0 rev.)</text>
+    <text x="{bx0 + w_q4 + 26:.1f}" y="116.5" font-size="6.5" font-weight="bold" fill="{RED_DK}">— 21/50 stops (18/50 flipped, 0 rev.)</text>
   </g>
 
   <!-- Bottom Dual-Effect Callout -->
@@ -410,8 +410,8 @@ def build_fig2() -> tuple[str, float, float]:
   </g>
 
   <!-- Caveat strip -->
-  <text x="390" y="160.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="{RED_DK}">Boundary caveat: raw 6-digit RSS yields Youden J ≈ 0</text>
-  <text x="390" y="169.5" text-anchor="middle" font-size="6.4" fill="{SUB}">across all 0.6B–4B LoRA tiers (Sec. 5.4, Table 7).</text>
+  <text x="390" y="160.5" text-anchor="middle" font-size="6.5" font-weight="bold" fill="{RED_DK}">Near-threshold caveat: weak 14.9% vs. 15.0–15.1%</text>
+  <text x="390" y="169.5" text-anchor="middle" font-size="6.4" fill="{SUB}">RSS discrimination across 0.6B–4B LoRA (Sec. 5.4, Table 7).</text>
 </svg>"""
     return svg, W, H
 

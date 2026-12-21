@@ -255,10 +255,35 @@ def make_fig4_conditional_throughput():
     plt.close(fig)
 
 
+def _true_rss_boundary_sets():
+    """Identify exact RSS boundary sets from actual tool observations (avoids non-RSS -below cases like test-11-1-below)."""
+    ref = [json.loads(l) for l in (ROOT / "results/jetson-q8/4B-branch/predictions.jsonl").open()]
+    clear_ids, bnd_pos_ids, bnd_neg_ids = set(), set(), set()
+    for r in ref:
+        cid = r["case_id"]
+        if "get_process_memory_history" not in r.get("expected_all_tools", []):
+            continue
+        obs = [o for o in r["observations"] if o["tool"] == "get_process_memory_history" and o["ok"]]
+        if not obs:
+            continue
+        arr = obs[0]["data"]["rss_kib"]
+        pct = (arr[-1] - arr[0]) / arr[0] * 100.0
+        if r["gold_status"] == "memory_growth" and cid.endswith("-fault"):
+            clear_ids.add(cid)
+        elif r["gold_status"] == "memory_growth" and (cid.endswith("-equal") or cid.endswith("-above")):
+            bnd_pos_ids.add(cid)
+        elif cid.endswith("-below") and 14.5 <= pct < 15.0:
+            bnd_neg_ids.add(cid)
+    assert (len(clear_ids), len(bnd_pos_ids), len(bnd_neg_ids)) == (4, 18, 11), (len(clear_ids), len(bnd_pos_ids), len(bnd_neg_ids))
+    return clear_ids, bnd_pos_ids, bnd_neg_ids
+
+
 def make_fig5_memory_growth():
-    """Fig 5 (§5.4): (a) Clear-fault (/4) vs Overall strict & Status recall; (b) Boundary TPR vs FPR (Youden J ~ 0)."""
+    """Fig 5 (§5.4): (a) Clear-fault (/4) vs Overall strict & Status recall; (b) Near-threshold TPR (/18) vs FPR (/11)."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.05, 2.52), gridspec_kw={"width_ratios": [1.22, 1.0]})
     fig.subplots_adjust(left=0.075, right=0.965, top=0.81, bottom=0.20, wspace=0.32)
+
+    clear_ids, bnd_pos_ids, bnd_neg_ids = _true_rss_boundary_sets()
 
     specs = [
         ("0.6B\nBal 4b", "0.6B", "Balanced LoRA", "4-bit", "results/sizes-v1/test/06-e4-q4/predictions.jsonl", C_TEAL, "o", False),
@@ -272,16 +297,13 @@ def make_fig5_memory_growth():
 
     stats = []
     for lbl, sz, meth, pr, path, col, mk, is8 in specs:
-        rows = [json.loads(l) for l in (ROOT / path).open()]
-        mg = [r for r in rows if r["gold_status"] == "memory_growth"]
-        cl = [r for r in mg if r["case_id"].endswith("-fault")]
-        bp = [r for r in mg if r["case_id"].endswith("-equal") or r["case_id"].endswith("-above")]
-        bn = [r for r in rows if r["case_id"].endswith("-below") and "get_process_memory_history" in r.get("expected_all_tools", [])]
+        rows = {r["case_id"]: r for r in map(json.loads, (ROOT / path).open())}
+        mg = [r for r in rows.values() if r["gold_status"] == "memory_growth"]
         ov = 100 * float(prec[(sz, meth, pr)]["strict_fraction"])
-        cl_r = 100 * sum(1 for r in cl if r.get("pred_status") == "memory_growth") / len(cl)
+        cl_r = 100 * sum(1 for c in clear_ids if rows[c].get("pred_status") == "memory_growth") / len(clear_ids)
         mg_r = 100 * sum(1 for r in mg if r.get("pred_status") == "memory_growth") / len(mg)
-        tpr = 100 * sum(1 for r in bp if r.get("pred_status") == "memory_growth") / len(bp)
-        fpr = 100 * sum(1 for r in bn if r.get("pred_status") == "memory_growth") / len(bn)
+        tpr = 100 * sum(1 for c in bnd_pos_ids if rows[c].get("pred_status") == "memory_growth") / len(bnd_pos_ids)
+        fpr = 100 * sum(1 for c in bnd_neg_ids if rows[c].get("pred_status") == "memory_growth") / len(bnd_neg_ids)
         stats.append((lbl, ov, cl_r, mg_r, tpr, fpr, col, mk, is8))
 
     # Panel (a): Overall strict vs Clear-fault recall (/4) vs All memory_growth recall (/22)
@@ -308,53 +330,49 @@ def make_fig5_memory_growth():
     ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=False, fontsize=6.6, columnspacing=0.8, handletextpad=0.35)
     ax1.set_title("(a) Clear-fault collapse vs. overall accuracy", pad=17)
 
-    # Panel (b): Boundary TPR (15.0-15.1%, n=18) vs Boundary FPR (14.9%, n=12) with chance diagonal (J=0)
+    # Panel (b): Boundary TPR (15.0-15.1%, n=18) vs Boundary FPR (14.9%, n=11) with chance diagonal (J=0)
     ax2.grid(True, linestyle="--", alpha=0.65)
     ax2.plot([0, 105], [0, 105], ls="--", color=C_GREY, lw=1.0, zorder=1)
     ax2.fill_between([0, 105], [0, 105], [0, 0], color="#FDEEEB", alpha=0.32, zorder=0)
-    ax2.text(72, 16, "Worse than chance\n(J = TPR \u2212 FPR < 0)", fontsize=6.4, color=C_RED, ha="center", style="italic")
-    ax2.text(26, 86, "Chance diagonal\n(J = 0)", fontsize=6.4, color=C_GREY, ha="center")
+    ax2.text(68, 15, "Worse than chance\n(J = TPR \u2212 FPR < 0)", fontsize=6.3, color=C_RED, ha="center", style="italic")
+    ax2.text(26, 86, "Chance diagonal\n(J = 0)", fontsize=6.3, color=C_GREY, ha="center")
     ax2.annotate("", xy=(54, 54), xytext=(37, 79), arrowprops=dict(arrowstyle="-|>", color=C_GREY, lw=0.75))
 
-    # Plot extra models too for completeness
     extra = [
         ("0.6B Std 8b", "results/jetson-q8/0.6B-standard/predictions.jsonl", C_TEAL, "o", True),
         ("1.7B Br 8b",  "results/jetson-q8/1.7B-branch/predictions.jsonl", C_ORANGE, "s", True),
     ]
-    pts = []
-    for s in stats:
-        pts.append((s[0].replace("\n", " "), s[4], s[5], s[6], s[7], s[8]))
+    pts = [(s[0].replace("\n", " "), s[4], s[5], s[6], s[7], s[8]) for s in stats]
     for nm, path, col, mk, is8 in extra:
-        rows = [json.loads(l) for l in (ROOT / path).open()]
-        bp = [r for r in rows if r["gold_status"] == "memory_growth" and (r["case_id"].endswith("-equal") or r["case_id"].endswith("-above"))]
-        bn = [r for r in rows if r["case_id"].endswith("-below") and "get_process_memory_history" in r.get("expected_all_tools", [])]
-        pts.append((nm, 100 * sum(1 for r in bp if r.get("pred_status") == "memory_growth") / len(bp),
-                    100 * sum(1 for r in bn if r.get("pred_status") == "memory_growth") / len(bn), col, mk, is8))
+        rows = {r["case_id"]: r for r in map(json.loads, (ROOT / path).open())}
+        tpr = 100 * sum(1 for c in bnd_pos_ids if rows[c].get("pred_status") == "memory_growth") / len(bnd_pos_ids)
+        fpr = 100 * sum(1 for c in bnd_neg_ids if rows[c].get("pred_status") == "memory_growth") / len(bnd_neg_ids)
+        pts.append((nm, tpr, fpr, col, mk, is8))
 
-    # Custom non-overlapping label offsets (x=FPR, y=TPR)
+    # Custom non-overlapping label offsets for exact 11-negative coordinates (x=FPR, y=TPR)
     offsets = {
         "0.6B Bal 4b": (6, 2, "left"),
         "0.6B Bal 8b": (-4, 8, "center"),
-        "0.6B Std 8b": (4, -10, "left"),
-        "1.7B Br 8b":  (-7, 2, "right"),
-        "1.7B Bal 8b": (-9, 0, "right"),
-        "4B Br 4b":    (-8, 2, "right"),
+        "0.6B Std 8b": (-2, -11, "center"),
+        "1.7B Br 8b":  (-8, 1, "right"),
+        "1.7B Bal 8b": (-9, 1, "right"),
+        "4B Br 4b":    (-8, 1, "right"),
         "4B Bal 4b":   (-9, -6, "right"),
-        "4B Bal 8b":   (-7, -10, "right"),
+        "4B Bal 8b":   (-8, -9, "right"),
     }
     for nm, tpr, fpr, col, mk, is8 in pts:
-        if nm == "1.7B Std 8b":  # identical point to 1.7B Bal 8b (91.7, 88.9)
+        if nm == "1.7B Std 8b":  # identical point to 1.7B Bal 8b (100.0, 88.9)
             ax2.scatter(fpr, tpr, s=56, marker=mk, facecolors="none", edgecolors=col, lw=1.1, zorder=4)
             continue
         fc = col if is8 else "#FFFFFF"
         ax2.scatter(fpr, tpr, s=38, marker=mk, facecolors=fc, edgecolors=col if not is8 else C_DARK, lw=1.1 if not is8 else 0.7, zorder=5)
         dx, dy, ha = offsets[nm]
         lbl_txt = "1.7B Std/Bal 8b" if nm == "1.7B Bal 8b" else nm
-        ax2.annotate(lbl_txt, (fpr, tpr), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=6.3, color=col,
+        ax2.annotate(lbl_txt, (fpr, tpr), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=6.2, color=col,
                      weight="bold" if nm in ("0.6B Bal 4b", "1.7B Bal 8b", "4B Br 4b", "4B Bal 8b") else "normal")
 
-    ax2.set(xlim=(-5, 107), ylim=(-5, 108), xlabel="Boundary FPR at 14.9% (%, n=12)", ylabel="Boundary TPR at 15.0–15.1% (%, n=18)")
-    ax2.set_title("(b) Boundary RSS test (Youden J ≈ 0)", pad=17, fontsize=8.5)
+    ax2.set(xlim=(-5, 108), ylim=(-5, 108), xlabel="Boundary FPR at 14.9% (%, n=11)", ylabel="Boundary TPR at 15.0–15.1% (%, n=18)")
+    ax2.set_title("(b) Near-threshold RSS (18 pos., 11 neg.)", pad=17, fontsize=8.3)
 
     lint_figure(fig, "fig5_memory_growth")
     fig.savefig(FIGDIR / "fig5_memory_growth.pdf", metadata={"CreationDate": None})
