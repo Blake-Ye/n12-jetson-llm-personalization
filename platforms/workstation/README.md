@@ -2,6 +2,13 @@
 
 [项目首页](../../README.md) · [板端接收模型](../jetson/README.md) · [训练能耗表](../../results/closure/training.csv)
 
+## 文件怎么找
+
+- **数据** · [build.py](build.py) 生成主集，[conditional_data.py](conditional_data.py) 生成成对条件数据，[e4_data.py](e4_data.py) 生成均衡数据和确认题。[data/](data/) 只存数据与清单。
+- **提示词** · [prompts/](prompts/) 存放原文，[ablation.py](train_scripts/ablation.py) 删改规则和示例，[run_ablation.sh](train_scripts/run_ablation.sh) 在工作站执行验证。
+- **训练与导出** · [train_scripts/](train_scripts/) 包含训练、评估与量化代码。[frigg.sh](frigg.sh) 是本地远程任务入口，[frigg/](frigg/) 锁定工作站依赖。
+- **历史复核** · [analysis/frigg/](../../analysis/frigg/) 集中存放分析脚本。当前目录的同名符号链接保留旧命令，修改时只需编辑原文件。
+
 ## 本地检查数据
 
 在仓库根目录执行。已归档的数据可以直接读取。只有修改生成规则后才需要重建。
@@ -34,7 +41,7 @@ nvidia-smi
 
 报告中的多尺寸脚本复用了已准备好的 Frigg 工作区。复现时使用新的输出目录，避免覆写历史实验。模型需提前缓存，使用前检查 GPU 编号和脚本中的相对路径。
 
-1. [run_weighted.sh](train_scripts/run_weighted.sh) 展示加权训练及评估参数。运行目录需要 backbone、v6、prompts 和 train_scripts。跨机复制 train_scripts 时要解引用 plan.py 和 data_prep.py 两个符号链接。
+1. [run_weighted.sh](train_scripts/run_weighted.sh) 展示加权训练及评估参数。0.6B 通过 [run_06b.sh](train_scripts/run_06b.sh) 选择 8 × 2，其他尺寸默认 2 × 8，有效批量均为 16。运行目录需要 backbone、v6、prompts 和 train_scripts。跨机复制 train_scripts 时要解引用 plan.py 和 data_prep.py 两个符号链接。
 2. [run_e4.sh](train_scripts/run_e4.sh) 和 [finish_sizes.sh](train_scripts/finish_sizes.sh) 分别导出主力模型与其他尺寸。后者的参数及依赖见[多尺寸复现步骤](../../docs/reproduction.md#多尺寸追加实验)。这些脚本使用历史工作区的相对路径，空目录下无法直接运行。
 3. 保留合并权重、量化后的 GGUF、校验值和训练日志。交给 Jetson 的是量化模型、提示词、评分代码及验证和测试数据。核对训练能耗用 train_energy_summary.json 和 train_power_samples.jsonl。
 

@@ -22,5 +22,5 @@
 1. 在 Frigg 的 `~/projects/Lora_Training/outputs/conditional-F95MKzQx` 复用 Branch 的 `E3/q4.gguf`。用同一版 `../orin-q4-v6/build/bin/llama-quantize` 将 Balanced 的 `sizes-v1/06-e4/bf16.gguf` 转为 Q4_K_M。两次训练记录与权重指纹见[独立清单](../results/sizes-v1/06-q4-control.json)。
 2. 在[已部署的板端](../platforms/jetson/README.md)把两份模型放入 `models/06-q4-control/`，文件名分别为 `06-e3-lora-q4.gguf` 和 `06-e4-lora-q4.gguf`。复制对应的 [06-e3-q4.sha256](../results/sizes-v1/checksums/06-e3-q4.sha256) 和 [06-e4-q4.sha256](../results/sizes-v1/checksums/06-e4-q4.sha256) 至同目录。
 3. 在新建的 `outputs/06-q4-control/` 内放置上面的独立清单并命名为 `freeze.json`，再复制条件确认题集为 `blind.jsonl`。保留旧目录时请在独立工作区复现。启动脚本会拒绝混入已有测量。
-4. 确认默认模型空闲，进入板端 `~/projects/N12` 执行 [`bash orin/small_q4.sh`](../platforms/jetson/small_q4.sh)。脚本核验输入后依次运行两个配置，使用本机独立端口 18081，退出时清理由本轮启动的实例。
+4. 确认默认模型空闲，进入板端 `~/projects/N12` 执行 [`bash orin/small_q4.sh`](../platforms/jetson/experiments/small_q4.sh)。脚本核验输入后依次运行两个配置，使用本机独立端口 18081，退出时清理由本轮启动的实例。
 5. 将每个模型目录、条件结果和监控记录分别归入 [test](../results/sizes-v1/test/)、[confirmation](../results/sizes-v1/confirmation/) 和 [thermal](../results/sizes-v1/thermal/)。本次没有重复训练、现场注入故障或更改评分规则。

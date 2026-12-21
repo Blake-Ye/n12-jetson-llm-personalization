@@ -6,6 +6,7 @@ py="$PWD/Jetson/.venv/bin/python"
 usage() {
   cat <<'HELP'
 N12 | Qwen3 只读设备诊断 · Prompt 与 LoRA 的准确率和能耗
+  ./n12 map               按任务定位代码和结果文件，无需 Python
   ./n12 summary           阅读 Jetson 主结果与数据入口，无需 Python
   ./n12 verify-report     从本地日志复算，检查归档表是否一致
   ./n12 report            用本地日志更新 results/closure/ 和专题汇总
@@ -22,24 +23,38 @@ Frigg 远程操作（需要 SSH，可能使用 GPU）
 HELP
 }
 
+check_local_command() {
+  if [[ $# != 1 ]]; then usage >&2; exit 2; fi
+  if [[ $1 != map && $1 != summary && ! -x "$py" ]]; then
+    echo '请先按 docs/reproduction.md 准备 Jetson/.venv。只读浏览可运行 ./n12 summary' >&2
+    exit 1
+  fi
+}
+
 case "${1:-help}" in
-  help|-h|--help) usage; exit 0 ;;
-  summary|test|report|verify-report|paper)
-    if [[ $# != 1 ]]; then usage >&2; exit 2; fi
-    if [[ $1 == summary ]]; then cat results/closure/overview.md; exit 0; fi
-    if [[ ! -x "$py" ]]; then
-      echo '请先按 docs/reproduction.md 准备 Jetson/.venv。只读浏览可运行 ./n12 summary' >&2
-      exit 1
-    fi
-    case "$1" in
-      test) cd platforms/workstation; exec "$py" -B -m pytest -q -rs -p no:cacheprovider tests ;;
-      report) exec "$py" -B analysis/experiment_index.py ;;
-      verify-report) exec "$py" -B analysis/experiment_index.py --check ;;
-      paper)
-        "$py" -B analysis/experiment_index.py --check
-        MPLCONFIGDIR=/tmp/mpl uv run --no-project --offline --with matplotlib python report/paper/scripts/make_figures.py
-        (cd report/paper && TECTONIC_CACHE_DIR="$PWD/../../.build/tex-cache" ../../.build/tectonic --only-cached N12_paper.tex && rm -f N12_paper-Overleaf.zip && zip -rq N12_paper-Overleaf.zip N12_paper.tex figures/fig1_pareto_precision.pdf figures/fig2_conditional_throughput.pdf figures/fig3_fault_energy.pdf figures/fig4_energy_payback.pdf scripts/make_figures.py) ;;
-    esac ;;
+  help|-h|--help) usage ;;
+  map)
+    check_local_command "$@"
+    exec awk '/^```text$/ {show=1; next} show && /^```$/ {exit} show {print}' README.md ;;
+  summary)
+    check_local_command "$@"
+    exec cat results/closure/overview.md ;;
+  test)
+    check_local_command "$@"
+    cd platforms/workstation
+    exec "$py" -B -m pytest -q -rs -p no:cacheprovider tests ;;
+  report|verify-report|paper)
+    check_local_command "$@"
+    if [[ $1 == report ]]; then exec "$py" -B analysis/experiment_index.py; fi
+    "$py" -B analysis/experiment_index.py --check
+    if [[ $1 == verify-report ]]; then exit 0; fi
+    MPLCONFIGDIR=/tmp/mpl uv run --no-project --offline --with matplotlib python report/paper/scripts/make_figures.py
+    cd report/paper
+    TECTONIC_CACHE_DIR="$PWD/../../.build/tex-cache" ../../.build/tectonic --only-cached N12_paper.tex
+    rm -f N12_paper-Overleaf.zip
+    zip -rq N12_paper-Overleaf.zip N12_paper.tex scripts/make_figures.py \
+      figures/fig1_pareto_precision.pdf figures/fig2_conditional_throughput.pdf \
+      figures/fig3_fault_energy.pdf figures/fig4_energy_payback.pdf ;;
   build|metrics|audit|run|train|eval|collect|base4b|ablate)
     exec bash platforms/workstation/frigg.sh "$@" ;;
   *) usage >&2; exit 2 ;;

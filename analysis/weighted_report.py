@@ -7,7 +7,7 @@ from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
 FT = ROOT / "platforms/workstation"
-sys.path[:0] = [str(FT), str(FT / "train_scripts"), str(ROOT / "platforms/jetson")]
+sys.path[:0] = [str(ROOT / "analysis/frigg"), str(FT / "train_scripts"), str(ROOT / "platforms/jetson/runtime")]
 from weighted_metrics import RUNS, read, lines, sample_f1
 from main_metrics import REPORTS, report_link
 from eval_sft import _case_steps, _aggregate

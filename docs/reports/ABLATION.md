@@ -1,6 +1,6 @@
 # N12 提示消融 · 验证集
 
-[完整结果及首题实际输入](../../results/n12-v6-ablcJ4g5R3I/validation.md) · [提示构造代码](../../platforms/workstation/train_scripts/ablation.py) · [分析脚本](../../platforms/workstation/analyze_ablation.py)
+[完整结果及首题实际输入](../../results/n12-v6-ablcJ4g5R3I/validation.md) · [提示构造代码](../../platforms/workstation/train_scripts/ablation.py) · [分析脚本](../../analysis/frigg/analyze_ablation.py)
 
 ## 补充研究与选取理由
 

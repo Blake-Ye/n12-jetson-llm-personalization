@@ -1,0 +1,23 @@
+{
+  "folders": [{ "path": ".", "name": "N12 · Jetson 诊断与能耗" }],
+  "settings": {
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/.venv": true,
+      ".build": true,
+      "platforms/workstation/{audit,analyze_ablation,compare_staged,conditional_report,main_metrics,weighted_metrics}.py": true,
+      "results/{cache-*,conditional-*,e4,flash-conditional,follow-*,frigg-*,jetson-q8,n12-*,orin-*,sizes-v1}": true,
+      "results/closure/*.jsonl": true
+    },
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.expand": false,
+    "explorer.fileNesting.patterns": {
+      "build.py": "conditional_data.py, e4_data.py",
+      "train_lora.py": "decision_loss.py, energy_monitor.py, run_weighted.sh, run_06b.sh, run_conditional.sh, run_e4.sh, finish_sizes.sh",
+      "ablation.py": "paper_prompts.py, run_ablation.sh",
+      "precision.csv": "precision_*.csv",
+      "metrics.csv": "by_task.csv, matched_precision.csv, paired.csv, conditional_paired.csv, errors.csv, failures.csv",
+      "N12_paper.tex": "N12_paper-Overleaf.zip"
+    }
+  }
+}

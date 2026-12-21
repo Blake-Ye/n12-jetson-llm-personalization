@@ -4,18 +4,19 @@
 
 [项目首页](../../README.md) · [Agent 子模块](../../Jetson/) · [工作站导出](../workstation/README.md) · [读取已有结果](../../results/closure/overview.md)
 
-## 先选运行位置
+## 本地目录与板端命令
 
-|在何处执行|入口|作用|
-|---|---|---|
-|本地仓库根目录|[deploy.sh](deploy.sh)|通过 SSH 白名单同步 Agent、评分器、提示和验证及测试数据|
-|板端 ~/projects/N12|[replay.py](replay.py)|在固定快照上测模型的工具计划、成功率、时间和输入功率|
-|板端 ~/projects/N12|[agent_pilot.py](agent_pilot.py)|测试真实 Agent 与前缀 KV 缓存行为|
-|板端 ~/projects/N12|[q8_queue.py](q8_queue.py)|按统一安全护栏批量运行 8-bit 主测与条件确认队列|
-|板端 ~/projects/N12|[live_check.py](live_check.py)|执行 6 类真机硬件故障注入与外部对照验证|
-|本地仓库根目录|[离线复算](../../analysis/README.md)|读取已归档日志，不会启动板端服务|
+在本机运行 `./platforms/jetson/deploy.sh --list` 可离线查看板端脚本清单。部署时脚本直接放在板端 `~/projects/N12/orin/`，例如本地的 `runtime/replay.py` 在板上仍以 `orin/replay.py` 运行。
 
-仓库内的 platforms/jetson/ 同步到设备后仍叫 orin/。板上无需重命名目录。不要把下列服务启动和 GPU 实测命令当成阅读既有结果的准备步骤。
+| 本地目录 | 文件与用途 |
+|---|---|
+| [deploy.sh](deploy.sh) | 从本机同步脚本、Agent、评分器、提示词和验证及测试集 |
+| [service/](service/) | [install.sh](service/install.sh) 安装依赖，[start.sh](service/start.sh) 后台启动，[serve.sh](service/serve.sh) 固定模型服务参数 |
+| [runtime/](runtime/) | [check.py](runtime/check.py) 核验输入，[replay.py](runtime/replay.py) 逐题推理和计量，[guard.py](runtime/guard.py) 监控硬件，[size_load.py](runtime/size_load.py) 等待加载完成 |
+| [experiments/](experiments/) | [small_q4.sh](experiments/small_q4.sh) 跑 0.6B 4-bit，[q8_queue.py](experiments/q8_queue.py) 跑 8-bit 队列，[closure_run.py](experiments/closure_run.py) 测条件题与复测 |
+| 现场与缓存 | [agent_pilot.py](experiments/agent_pilot.py) 测前缀缓存，[live_check.py](experiments/live_check.py) 验证现场故障，[load_probe.cu](experiments/load_probe.cu) 生成受控 GPU 负载 |
+
+只想核对历史数据时，在本地仓库运行 `./n12 verify-report` 即可。
 
 ## 重建
 

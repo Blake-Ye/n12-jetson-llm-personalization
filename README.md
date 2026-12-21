@@ -1,52 +1,62 @@
-# N12 · Energy-Efficient LLM Personalization on Embedded Edge Hardware
+# N12 · Jetson 设备诊断与能耗评估
 
-同一条设备诊断请求交给本地 Qwen3 模型，写更详细的系统提示词还是提前做 LoRA 微调，哪种方案能在 Jetson Orin Nano 上以更低能耗稳定完成任务？本项目在 RTX PRO 6000 工作站记录 LoRA 训练耗电，并在 8 GB NVIDIA Jetson Orin Nano（15 W 模式）上完成 **30 组完整部署矩阵**（3 尺寸 × 5 方法 × 4-bit/8-bit，共 12,000 次主测试）、14 组条件确认（2,800 次）、14 组工作站 Prompt 消融（5,600 次）、前缀缓存对照、短时重复性测量与 180 次真机故障注入实验。
+我们比较三种尺寸的 Qwen3，研究提示词和 LoRA 微调如何影响诊断准确率、延迟和能耗。Frigg 负责训练，Jetson Orin Nano 负责推理，本地从日志复算结果。
 
-**[阅读完整英文论文 (PDF)](report/paper/N12_paper.pdf)** · **[LaTeX 源码](report/paper/N12_paper.tex)** · **[Overleaf 源码包](report/paper/N12_paper-Overleaf.zip)** · **[4-bit 与 8-bit 全量对照](results/closure/8bit.md)** · **[4-bit 对照](results/closure/4bit.md)** · **[交互计算回本点](docs/n12-energy.html)**
+**[看论文](report/paper/N12_paper.pdf) · [看 30 组结果](results/closure/overview.md) · [对比 4-bit 与 8-bit](results/closure/8bit.md) · [算能源回本点](docs/n12-energy.html)**
 
-## 核心实验范围与目录结构
+## 先找到要改的文件
 
-| 目录 | 角色 | 内容说明 |
-|---|---|---|
-| [report/](report/README.md) | 论文交付 | 12 页双栏英文论文（[N12_paper.pdf](report/paper/N12_paper.pdf)、[N12_paper.tex](report/paper/N12_paper.tex)、Overleaf ZIP 及 [4 张矢量图脚本](report/paper/scripts/make_figures.py)） |
-| [Jetson/](Jetson/) | Agent 核心子模块 | 6 个只读诊断工具、回放执行器与共享严格评分器 |
-| [platforms/workstation/](platforms/workstation/README.md) | 工作站流程 | 1,600 / 200 / 400 数据构建、Prompt 消融、加权 LoRA 训练、权重合并与量化、GPU 训练能耗记录 |
-| [platforms/jetson/](platforms/jetson/README.md) | 板端部署 | Jetson 15 W 推理回放、前缀 KV 缓存测试、硬件保护脚本与真机故障注入 |
-| [analysis/](analysis/README.md) | 离线复算与核验 | 从逐题原始日志重放评分、积分 VDD_IN 功耗、计算 52 场景组配对 Bootstrap 95% 置信区间 |
-| [results/](results/README.md) | 实验数据与总表 | 统一归档表（[overview.md](results/closure/overview.md)、[precision.csv](results/closure/precision.csv)）及全部逐题日志 |
-| [docs/](docs/reproduction.md) | 复现与专题归档 | [复现手册](docs/reproduction.md)、[补测协议](docs/precision.md)、[交互回本计算器](docs/n12-energy.html) 与 [专题报告](docs/reports/) |
+```text
+n12                                  本地命令入口，运行 ./n12 help
+Jetson/n12_agent/                    Agent 核心子模块，telemetry.py 读设备，plan.py 校验调用计划
+platforms/workstation/               工作站 · 准备数据、提示词、模型
+  build.py                           生成训练集、验证集和测试集
+  prompts/                           base.md 是短指令，neither.md 是消融后选定的提示词
+  train_scripts/                     ablation.py 构造消融，train_lora.py 训练，eval_sft.py 闭环评测
+platforms/jetson/                    板端 · deploy.sh 从本机同步到 Orin
+  service/                           安装依赖、启动模型服务
+  runtime/                           replay.py 测逐题推理，guard.py 检查硬件
+  experiments/                       量化对照、缓存、条件确认与现场故障
+analysis/                            离线复算 · experiment_index.py 生成并核验总表
+  frigg/                             核对工作站日志，分析 Prompt 和 LoRA 消融
+results/closure/                     看 overview.md，取数用 precision.csv
+report/paper/                        论文源文件、矢量图和交付 PDF
+docs/                                reproduction.md 记录运行步骤，reports/ 保留专题实验
+```
 
-## 主要结论速览
+在终端运行 `./n12 map` 可查看同一份目录说明。用 VS Code 打开 [N12.code-workspace](N12.code-workspace) 可以折叠配套脚本、隐藏原始日志和兼容链接。直接打开仓库文件夹可查看所有文件。
 
-- **个性化收益**：相对经 14 组消融筛选的共享 Prompt 基线，LoRA 在各尺寸和精度下将端到端严格成功率提升 **42.00–74.50 个百分点**。
-- **量化与尺寸交互**：从 4-bit (`Q4_K_M`) 升至 8-bit (`Q8_0`) 时，0.6B Balanced LoRA 主测升至 **91.75%** 且相同轨迹解码提速 **11.3%**（50.43 vs. 45.33 tokens/s），但内存增长故障仍漏检 12/22；1.7B Balanced LoRA 条件成对通过率翻倍（36% → 72%）、内存增长召回达 **20/22**、真机故障注入 **30/30** 全通过；4B Balanced LoRA 在 4-bit 已饱和（96.50%，81/100 对），升至 8-bit 无精度收益且剩余可用内存压缩至 **710 MiB**。
-- **缓存与能耗回本**：开启跨请求前缀 KV 缓存后，输出长度、轮次和超预算循环主导单题能耗；同尺寸 Balanced LoRA 需 **44,566–131,222 次**请求（按有效诊断仅 **2,374–9,370 次**）收回训练用电，跨尺寸以小模型 LoRA 替代 4B Prompt 仅需 **4,641–10,346 次**请求。
-- **板端推荐档位**：超低能耗选 `0.6B Balanced LoRA 8-bit`（18.50 J/成功，需配外部内存泄漏看门狗）；默认综合推荐 `1.7B Balanced LoRA 8-bit`（93.75% 主测，42.54 J/成功，剩余 3.1–3.4 GiB 内存）；最高条件泛化选 `4B Balanced LoRA 4-bit`（96.50% 主测，85.5% 条件确认，76.04 J/成功）。
+| 想做什么 | 从这里开始 |
+|---|---|
+| 找 Prompt 是怎么选的 | [14 组消融设计](docs/reports/ABLATION.md) · [验证结果](results/n12-v6-ablcJ4g5R3I/validation.md) |
+| 改数据或微调 | [工作站流程](platforms/workstation/README.md) · [训练能耗](results/closure/training.csv) |
+| 在板端推理或测功耗 | [Jetson 使用说明](platforms/jetson/README.md) · [4-bit 补测协议](docs/precision.md) |
+| 查评分、置信区间或原始数据 | [复算代码](analysis/README.md) · [实验索引](results/README.md) · [4-bit 对照](results/closure/4bit.md) |
+| 修改或提交论文 | [论文说明](report/README.md) · [LaTeX](report/paper/N12_paper.tex) · [Overleaf 包](report/paper/N12_paper-Overleaf.zip) |
 
-## 快速开始
+## 快速使用
 
-在仓库根目录执行：
+浏览数据无需安装依赖。运行 `./n12 map` 找文件，`./n12 summary` 看结果，`./n12 help` 看全部命令。
 
-~~~bash
-./n12 help
-./n12 summary
-~~~
+首次本地核验时，在仓库根目录执行以下命令。
 
-本地核验代码、文档链接与全部归档实验数据（需先初始化子模块与 `Jetson/.venv`）：
-
-~~~bash
+```bash
 git submodule update --init --recursive
 (cd Jetson && uv sync --frozen --group dev)
 ./n12 test
 ./n12 verify-report
-~~~
+```
 
-| 目的 | 命令 | 说明 |
-|---|---|---|
-| 复核现有实验数据 | `./n12 verify-report` | 只读复算本地逐题日志与总表，发现不一致即报错 |
-| 重建实验总表与 CSV | `./n12 report` | 从本地日志刷新 [results/closure/](results/closure/README.md)，不启动推理 |
-| 重绘论文图表并编译 PDF | `./n12 paper` | 核验数据后运行矢量图脚本、本地编译 [N12_paper.pdf](report/paper/N12_paper.pdf) 并打包 Overleaf ZIP |
-| 本地单元测试与链接检查 | `./n12 test` | 运行工作站测试套件与仓库文档链接检查 |
-| 重建主数据集 | `./n12 build` | 在工作站代码目录重建 1,600 / 200 / 400 主数据集并测试 |
+`./n12 report` 从本地日志更新总表，`./n12 paper` 重绘图表并编译 PDF。远程训练、部署和模型准备见[复现手册](docs/reproduction.md)。仓库不含模型权重。
 
-模型权重不随仓库分发。完整训练与真机部署步骤见 [docs/reproduction.md](docs/reproduction.md)。
+## 如何读结果
+
+主表包括 3 个尺寸、5 种方案和 2 种精度，共 30 组，每组使用同一批 400 题。条件确认另有 [14 组 × 200 题](results/closure/precision_condition.csv)。主测使用真实板端推理和冻结的工具返回，[现场故障](results/closure/live.csv)与[缓存](results/closure/cache.csv)来自独立实验。
+
+| Balanced LoRA 配置 | 严格成功 | J/成功 | 需要注意 |
+|---|---:|---:|---|
+| 0.6B 8-bit | 91.75% | 18.50 | 内存增长只检出 10/22 |
+| 1.7B 8-bit | 93.75% | 42.54 | 内存增长检出 20/22，条件确认通过 72/100 对 |
+| 4B 4-bit | 96.50% | 76.04 | 主测成功率最高，平均每题 6.76 秒 |
+
+原始指标见 [precision.csv](results/closure/precision.csv)，比较量化前后差异时同时看[配对区间](results/closure/precision_delta.csv)。

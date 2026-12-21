@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
 py="$root/Jetson/.venv/bin/python"
+reports="$root/analysis/frigg"
 cd platforms/workstation
 run_id=${2:-}
 if [[ -n "$run_id" && ! "$run_id" =~ ^n12-v6-(4b-)?[a-zA-Z0-9]+$ ]]; then
@@ -31,20 +32,26 @@ collect() {
   mkdir -p "$dst"
   if [[ "$run_id" == n12-v6-abl* ]]; then
     rsync -az "frigg:$remote/$run_id/small" "frigg:$remote/$run_id/large" "$dst/"
-    audit_pair "$dst"
-    return
   elif [[ "$run_id" == n12-v6-4b-* ]]; then
     rsync -az "frigg:$remote/$run_id/logs" "$dst/"
   else
     rsync -az "frigg:$remote/$run_id/model/logs" "frigg:$remote/$run_id/model/adapter" "$dst/"
   fi
-  "$py" -B audit.py "$dst"
+  audit_run "$dst"
 }
-audit_pair() {
-  "$py" -B audit.py "$1/small"
-  "$py" -B audit.py "$1/large"
+audit_run() {
+  local part
+  local parts=(".")
+  case "${1##*/}" in
+    n12-v6-paper*) parts=(small large text_small text_large) ;;
+    n12-v6-abl*|n12-v6-stage*|n12-v6-zero*|n12-v6-refine*|n12-v6-branch*|n12-v6-ground*)
+      parts=(small large) ;;
+  esac
+  for part in "${parts[@]}"; do
+    "$py" -B "$reports/audit.py" "$1/$part"
+  done
   if [[ "$1" == */n12-v6-abl* ]]; then
-    "$py" -B analyze_ablation.py "$1" | tee "$1/validation.md"
+    "$py" -B "$reports/analyze_ablation.py" "$1" | tee "$1/validation.md"
   fi
 }
 evaluate() {
@@ -60,7 +67,7 @@ case "${1:-}" in
     ssh frigg "cd $path && bash train_scripts/run_ablation.sh"
     collect
     ;;
-  metrics) "$py" -B main_metrics.py ;;
+  metrics) "$py" -B "$reports/main_metrics.py" ;;
   base4b)
     build
     prepare 4b-
@@ -72,11 +79,6 @@ case "${1:-}" in
   train) train ;;
   eval) evaluate ;;
   collect) collect ;;
-  audit)
-    if [[ "$run_id" == n12-v6-abl* ]]; then
-      audit_pair "$root/results/$run_id"
-    else
-      "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"
-    fi ;;
+  audit) audit_run "$root/results/${run_id:-n12-v6-5dt9VGV0}" ;;
   *) echo "See ./n12 help" >&2; exit 2 ;;
 esac

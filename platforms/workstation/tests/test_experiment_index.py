@@ -223,3 +223,20 @@ def test_fresh_precision_pairs():
                 assert float(r["j_per_success"])==pytest.approx(float(r["total_j"])/int(r["strict_count"]))
     health=table("precision_health.csv")
     assert len(health)==37 and all(float(r["peak_tj"])<67 and int(r["min_available_mib"])>=700 for r in health)
+
+
+def test_directory_map_and_board_deployment():
+    """Check the deploy list without SSH, CUDA, a model or a running server."""
+    import subprocess
+    guide = subprocess.check_output([ROOT/"n12", "map"], text=True)
+    for folder in ("platforms/jetson", "platforms/workstation", "analysis", "results/closure"):
+        assert folder in guide and (ROOT/folder).is_dir()
+    board = ROOT/"platforms/jetson"
+    files = subprocess.check_output([board/"deploy.sh", "--list"], text=True).splitlines()
+    sources = [ROOT/f for f in files]
+    assert len({f.name for f in sources}) == len(sources)
+    assert set(sources) == {p for p in board.glob("*/*") if p.suffix in {".py", ".sh", ".cu"}}
+    shipped = {f.name for f in sources}
+    for script in [*sources, board/"deploy.sh"]:
+        for ref in re.findall(r'orin/([\w.-]+\.(?:py|sh|cu))\b', script.read_text()):
+            assert ref in shipped, (script, ref)

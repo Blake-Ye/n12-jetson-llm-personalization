@@ -8,13 +8,16 @@
 
 Frigg 训练使用 `projects/Lora_Training/.venv`，依赖版本见 [frigg/](../platforms/workstation/frigg/)。原版 1.7B 训练使用物理 GPU 1 和已缓存的 `Qwen/Qwen3-1.7B`。4B 命令从官方仓库下载固定版本。
 
-## 多尺寸追加实验
+## 选择实验
 
-先看[实验设计](../results/sizes-v1/design.md)和[数据导航](../results/README.md)。复核已归档的结果只需要在本地运行 `./n12 verify-report`。以下步骤用于在已有环境中重新测量，需独立的空输出目录。
+| 目的 | 入口 |
+|---|---|
+| 阅读或复核已有数据 | [部署概览](../results/closure/overview.md) · `./n12 verify-report` |
+| 查训练数据、微调参数和量化步骤 | [工作站说明](../platforms/workstation/README.md) · [追加尺寸训练](../platforms/workstation/train_scripts/finish_sizes.sh) |
+| 在 Orin 上重新测量 | [部署](../platforms/jetson/README.md) · [0.6B 4-bit 对照](precision.md) · [8-bit 全量队列](../results/jetson-q8/README.md) |
+| 核对历史复测、现场与缓存 | [多尺寸协议](../results/sizes-v1/design.md) · [原始记录](../results/README.md) |
 
-1. Frigg 在已有 `outputs/conditional-F95MKzQx` 环境执行 [finish_sizes.sh](../platforms/workstation/train_scripts/finish_sizes.sh)，依次传入 `06-e4 4b-e3 4b-e4`。脚本复用 E3、E4 数据、Qwen3 权重与 llama.cpp 编译产物，导出 GGUF 和哈希。训练记录含 GPU 功率样本。
-2. 在[已部署的 Orin](../platforms/jetson/README.md) 上准备 15 W 模式、原有模型和空闲默认服务。新 GGUF 放在 `models/sizes-v1/`，哈希文件采用[这里的命名](../results/sizes-v1/checksums/)，按实际导出的模型生成。把 [freeze.json](../results/sizes-v1/freeze.json)、[existing.sha256](../results/sizes-v1/checksums/existing.sha256) 和 [blind.jsonl](../results/e4/blind.jsonl) 放到 `outputs/sizes-v1/`。用板端 nvcc 将 [load_probe.cu](../platforms/jetson/load_probe.cu) 编译为 `outputs/closure/load_probe`。
-3. 在板端项目根目录执行 `bash orin/size_queue.sh`。复现脚本把原先分批启动的任务串行化，遇到已有测量文件会退出。4B 实验临时停用空闲的项目默认服务，退出后恢复。运行时不要更新脚本或并行推理。
+重新测量时使用独立输出目录。现场实验需要在板端用 nvcc 将 [load_probe.cu](../platforms/jetson/experiments/load_probe.cu) 编译为 `outputs/closure/load_probe`。早期分批现场、缓存和复测的运行记录独立保留，当前 8-bit 队列只跑主测与条件确认。
 
 原始测量中，1.7B E4 Q8 的复测、现场和缓存日志均已写完后，启动脚本报错退出。后续从 0.6B E3 接续。另有一次早期中断的 18 条现场记录，单独归档。温度文件按实际采集范围保存，早期任务没有单独的加载期记录。
 
@@ -30,6 +33,7 @@ Frigg 训练使用 `projects/Lora_Training/.venv`，依赖版本见 [frigg/](../
 
 |命令|用途|
 |---|---|
+|`./n12 map`|按任务定位文件，无需安装 Python|
 |`./n12 summary`|查看板端结果和量化精度覆盖，无需模型|
 |`./n12 test`|运行本地数据、评分、训练逻辑及文档测试|
 |`./n12 paper`|核验并编译英文报告与 Overleaf 工程|
@@ -41,7 +45,7 @@ Frigg 训练使用 `projects/Lora_Training/.venv`，依赖版本见 [frigg/](../
 |`./n12 audit n12-v6-4b-8gFQKlVV`|重放 4B 的两组输出|
 |`./n12 audit n12-v6-zerolPK5l4uI`|本地核对无提示词组的输入、预测和能耗|
 |`./n12 audit n12-v6-stageNPPpNaPI`|重放两种尺寸的分阶段输出，并复算 GPU 电量|
-|`./n12 audit n12-v6-paper7w0Gziax`|回放论文方法实验，复算能耗、分组成绩和配对区间|
+|`./n12 audit n12-v6-paper7w0Gziax`|核对两种尺寸、两种调用协议的原始输出与能耗|
 |`./n12 audit n12-v6-ablcJ4g5R3I`|重放验证集消融、复算电量和场景组配对区间|
 
 ### Frigg 训练、评测与日志取回
@@ -53,18 +57,9 @@ Frigg 训练使用 `projects/Lora_Training/.venv`，依赖版本见 [frigg/](../
 |`./n12 eval ID`|对已训练的 1.7B 做首次测试|
 |`./n12 collect ID`|重新取回该次日志并核验|
 |`./n12 base4b`|创建新目录，只测试 Qwen3-4B Baseline 和 Prompt|
-
-### Frigg 提示词对照
-
-|命令|用途|
-|---|---|
-|`./n12 zero`|使用 Frigg 已有的 1.7B、1.7B 合并 LoRA 和 4B 权重，在新目录评测无 N12 提示词组，不训练|
-|`./n12 staged`|在 Frigg 依次测试 1.7B、4B 的工具选择和独立诊断，复用已缓存的官方权重|
-|`./n12 papers`|在 Frigg 为两款模型各跑十种论文方法的提示词适配，共 8,000 题次|
 |`./n12 ablate`|在 Frigg 上对两款模型各跑 14 组验证集提示消融|
-|`./n12 refine`|在 Frigg 上复测规则、最终 JSON、示例和精简提示|
-|`./n12 branch-study`|在 GPU 0 保留原 JSON 规则，验证分支示例和短规则|
-|`./n12 grounding-study`|复测去掉并行示例读数及冗余规则的候选|
+
+早期提示词实验可通过上面的 `audit` 命令离线复核。设计见[论文方法](reports/PAPER_RESULTS.md)和[逐项消融](reports/ABLATION.md)。
 
 ## v6 基线与原始日志
 
