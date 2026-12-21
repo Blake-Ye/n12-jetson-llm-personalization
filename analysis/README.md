@@ -5,10 +5,12 @@
 | 模块 | 职责 |
 |---|---|
 | [experiment_index.py](experiment_index.py) | 校验逐题 ID、提示词和功耗，按场景组配对重采样，组织输出 |
+| [precision_study.py](precision_study.py) | 汇总 30 组 4-bit/8-bit 主测、14 组条件确认与硬件安全遥测 |
 | [energy_analysis.py](energy_analysis.py) | 生成人类可读的[部署概览](../results/closure/overview.md)、各题型能耗、相同轨迹下的精度比较 |
 | [experiment_details.py](experiment_details.py) | 区分训练、泛化、现场实验协议和失败原因 |
 | [size_metrics.py](size_metrics.py) | 复核追加模型、复测、温控与缓存记录 |
 | [weighted_report.py](weighted_report.py) | 读取历史基线，复算逐题能耗和工作站对照 |
+| [closure_report.py](closure_report.py) / [e4_report.py](e4_report.py) | 生成归档核对表与 E4 专项补充分区指标 |
 
 主表每行对应一个平台上的一种配置。by_task.csv 将板端每组拆成四行，每行 100 题。matched_precision.csv 在同一尺寸、同一微调版本内，按题目对齐，保留每轮文本与工具观测均相同的请求。该子集属于事后分析，不能据此推断全部题目的量化因果效应。
 

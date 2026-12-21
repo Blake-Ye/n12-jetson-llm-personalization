@@ -16,8 +16,7 @@ N12 | Qwen3 只读设备诊断 · Prompt 与 LoRA 的准确率和能耗
   ./n12 audit [ID]        核验本地历史实验
 
 Frigg 远程操作（需要 SSH，可能使用 GPU）
-  run | train | eval ID | collect ID | base4b
-  zero | staged | papers | ablate | refine | branch-study | grounding-study
+  run | train | eval ID | collect ID | ablate | base4b
 
 正式论文 report/paper/N12_paper.pdf    复现步骤 docs/reproduction.md
 HELP
@@ -41,7 +40,7 @@ case "${1:-help}" in
         MPLCONFIGDIR=/tmp/mpl uv run --no-project --offline --with matplotlib python report/paper/scripts/make_figures.py
         (cd report/paper && TECTONIC_CACHE_DIR="$PWD/../../.build/tex-cache" ../../.build/tectonic --only-cached N12_paper.tex && rm -f N12_paper-Overleaf.zip && zip -rq N12_paper-Overleaf.zip N12_paper.tex figures/fig1_pareto_precision.pdf figures/fig2_conditional_throughput.pdf figures/fig3_fault_energy.pdf figures/fig4_energy_payback.pdf scripts/make_figures.py) ;;
     esac ;;
-  build|metrics|audit|run|train|eval|collect|base4b|zero|staged|papers|ablate|refine|branch-study|grounding-study)
+  build|metrics|audit|run|train|eval|collect|base4b|ablate)
     exec bash platforms/workstation/frigg.sh "$@" ;;
   *) usage >&2; exit 2 ;;
 esac

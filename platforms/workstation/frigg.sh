@@ -29,14 +29,7 @@ train() {
 collect() {
   local dst="$root/results/${run_id:?missing run id}"
   mkdir -p "$dst"
-  if [[ "$run_id" == n12-v6-paper* ]]; then
-    for folder in small large text_small text_large; do
-      rsync -az "frigg:$remote/$run_id/$folder" "$dst/"
-    done
-    audit_papers "$dst"
-    return
-  fi
-  if [[ "$run_id" == n12-v6-zero* || "$run_id" == n12-v6-stage* || "$run_id" == n12-v6-abl* || "$run_id" == n12-v6-refine* || "$run_id" == n12-v6-branch* || "$run_id" == n12-v6-ground* ]]; then
+  if [[ "$run_id" == n12-v6-abl* ]]; then
     rsync -az "frigg:$remote/$run_id/small" "frigg:$remote/$run_id/large" "$dst/"
     audit_pair "$dst"
     return
@@ -50,79 +43,24 @@ collect() {
 audit_pair() {
   "$py" -B audit.py "$1/small"
   "$py" -B audit.py "$1/large"
-  if [[ "$1" == */n12-v6-refine* || "$1" == */n12-v6-branch* || "$1" == */n12-v6-ground* ]]; then
-    "$py" -B analyze_refinement.py "$1" | tee "$1/validation.md"
-  elif [[ "$1" == */n12-v6-abl* ]]; then
+  if [[ "$1" == */n12-v6-abl* ]]; then
     "$py" -B analyze_ablation.py "$1" | tee "$1/validation.md"
   fi
 }
-audit_papers() {
-  local folder
-  for folder in small large text_small text_large; do
-    "$py" -B audit.py "$1/$folder"
-  done
-  "$py" -B compare_papers.py "$1"
-}
 evaluate() {
-  [[ "$run_id" != n12-v6-branch* && "$run_id" != n12-v6-ground* ]] || { echo "Use a validation study command" >&2; exit 2; }
-  [[ "$run_id" != n12-v6-refine* ]] || { echo "Use ./n12 refine" >&2; exit 2; }
   [[ "$run_id" != n12-v6-abl* ]] || { echo "Use ./n12 ablate" >&2; exit 2; }
-  [[ "$run_id" != n12-v6-paper* ]] || { echo "Use ./n12 papers" >&2; exit 2; }
-  [[ "$run_id" != n12-v6-stage* ]] || { echo "Use ./n12 staged" >&2; exit 2; }
-  [[ "$run_id" != n12-v6-zero* ]] || { echo 'Use ./n12 zero' >&2; exit 2; }
   [[ "$run_id" != n12-v6-4b-* ]] || { echo 'Use ./n12 base4b' >&2; exit 2; }
   local path="$remote/${run_id:?missing run id}"
   ssh frigg "cd $path && test ! -f model/logs/eval_summary.json && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --lora-merged model/merged --logs-dir model/logs --eval-batch-size 16"
   collect
 }
 case "${1:-}" in
-  grounding-study)
-    prepare ground
-    ssh frigg "cd $path && bash train_scripts/run_ablation.sh --grounding-study"
-    collect
-    ;;
-  branch-study)
-    prepare branch
-    ssh frigg "cd $path && GPU_INDEX=0 bash train_scripts/run_ablation.sh --branch-study"
-    collect
-    ;;
-  refine)
-    prepare refine
-    ssh frigg "cd $path && bash train_scripts/run_ablation.sh --refine"
-    collect
-    ;;
   ablate)
     prepare abl
     ssh frigg "cd $path && bash train_scripts/run_ablation.sh"
     collect
     ;;
   metrics) "$py" -B main_metrics.py ;;
-  papers)
-    prepare paper
-    for prefix in '' text_; do
-      methods="schema examples format_hint tools_role"
-      if [[ -n "$prefix" ]]; then
-        methods="pfc pfc_role decision decision_scope iffc iffc_examples"
-      fi
-      for size in small large; do
-        model=Qwen/Qwen3-1.7B
-        if [[ "$size" == large ]]; then model=../n12-v6-4b-8gFQKlVV/backbone; fi
-        ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model $model --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles $methods --logs-dir $prefix$size/logs"
-      done
-    done
-    collect
-    ;;
-  staged)
-    prepare stage
-    command="HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --profiles staged"
-    ssh frigg "cd $path && $command --logs-dir small/logs && $command --base-model ../n12-v6-4b-8gFQKlVV/backbone --logs-dir large/logs"
-    collect
-    ;;
-  zero)
-    prepare zero
-    ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --no-system-prompt --profiles base lora --lora-merged ../n12-v6-5dt9VGV0/model/merged --logs-dir small/logs && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --test-jsonl v6/test.jsonl --eval-batch-size 16 --no-system-prompt --profiles base --base-model ../n12-v6-4b-8gFQKlVV/backbone --logs-dir large/logs"
-    collect
-    ;;
   base4b)
     build
     prepare 4b-
@@ -135,9 +73,7 @@ case "${1:-}" in
   eval) evaluate ;;
   collect) collect ;;
   audit)
-    if [[ "$run_id" == n12-v6-paper* ]]; then
-      audit_papers "$root/results/$run_id"
-    elif [[ "$run_id" == n12-v6-zero* || "$run_id" == n12-v6-stage* || "$run_id" == n12-v6-abl* || "$run_id" == n12-v6-refine* || "$run_id" == n12-v6-branch* || "$run_id" == n12-v6-ground* ]]; then
+    if [[ "$run_id" == n12-v6-abl* ]]; then
       audit_pair "$root/results/$run_id"
     else
       "$py" -B audit.py "$root/results/${run_id:-n12-v6-5dt9VGV0}"

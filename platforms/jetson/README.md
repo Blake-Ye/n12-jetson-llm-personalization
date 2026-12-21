@@ -10,7 +10,9 @@
 |---|---|---|
 |本地仓库根目录|[deploy.sh](deploy.sh)|通过 SSH 白名单同步 Agent、评分器、提示和验证及测试数据|
 |板端 ~/projects/N12|[replay.py](replay.py)|在固定快照上测模型的工具计划、成功率、时间和输入功率|
-|板端 ~/projects/N12|[agent_check.py](agent_check.py)|检查实际遥测和缓存行为|
+|板端 ~/projects/N12|[agent_pilot.py](agent_pilot.py)|测试真实 Agent 与前缀 KV 缓存行为|
+|板端 ~/projects/N12|[q8_queue.py](q8_queue.py)|按统一安全护栏批量运行 8-bit 主测与条件确认队列|
+|板端 ~/projects/N12|[live_check.py](live_check.py)|执行 6 类真机硬件故障注入与外部对照验证|
 |本地仓库根目录|[离线复算](../../analysis/README.md)|读取已归档日志，不会启动板端服务|
 
 仓库内的 platforms/jetson/ 同步到设备后仍叫 orin/。板上无需重命名目录。不要把下列服务启动和 GPU 实测命令当成阅读既有结果的准备步骤。
@@ -46,14 +48,10 @@ bash orin/start.sh
 在板端项目根目录运行。服务端单槽，测量时不要运行第二个推理客户端。以下命令各自独立。
 
 ```bash
-bash orin/cache_pilot.sh
-.venv/bin/python orin/analyze_cache.py outputs/cache-实际编号
-.venv/bin/python orin/agent_check.py
 .venv/bin/python orin/agent_pilot.py
 .venv/bin/python -m n12_agent "Check GPU load and power." --backend local --model-port 18080 --cache-mode prefix --profile prompt --telemetry jetson
 ```
 
-- cache_pilot.sh 走 /completion 和 v6 评分器。off、within、cache 分别表示关闭、同题后续复用、同题及跨题复用，等价开关为不传参数、--within、--cache。每种模式三轮，每轮同样的八题，先用另一道题关闭复用预热。不缓存历史答案或工具返回值。分析脚本从原始记录复算能耗，检查首轮和后续命中，另报各轮输入哈希、输出文本、token 数均一致的子集。
-- agent_check.py 通过实际 Agent 的 /v1/chat/completions 连续四次询问实时 GPU 数据，验收三种模式下的缓存范围及新鲜工具调用。check_examples.py 接受其 JSONL 文件路径，固定四个读数回放，比较 prompt 与 grounded。此检查要求实时读取过四个有效观测。
-- agent_pilot.py 通过 PydanticAI 跑每类一道固定验证题，轮换三种缓存模式，各三轮，记录功率与 token。这里的 outcome 反映框架执行情况，不能作为 v6 严格任务成功率。两套接口分表报告，避免把模板和工具定义差异计入缓存效果。
-- Agent 使用 --cache-mode off、within、prefix。开关仅控制缓存读取，关闭读取的请求仍可能更新服务槽。前缀复用适合此处单用户常驻服务，不能当成多租户隔离机制。
+- `replay.py` 支持 `--within`（同题复用）和 `--cache`（跨题前缀复用），均不缓存历史答案或工具返回值。
+- `agent_pilot.py` 通过 PydanticAI 跑每类一道固定验证题，轮换三种缓存模式各三轮，记录功率与 token。
+- Agent 使用 `--cache-mode off`、`within`、`prefix`；前缀复用适合此处单用户常驻服务，不能当成多租户隔离机制。
