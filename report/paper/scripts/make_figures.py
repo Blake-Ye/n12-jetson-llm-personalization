@@ -325,7 +325,8 @@ def make_fig5_memory_growth():
                  arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=0.9),
                  bbox=dict(boxstyle="round,pad=0.12", fc="#FDEEEB", ec=C_RED, lw=0.5))
     ax1.annotate("3/4", (1.0, 75), xytext=(2, 3), textcoords="offset points", ha="center", fontsize=6.2, color=C_TEAL, weight="bold")
-    ax1.annotate("45%", (1 + w, 45.5), xytext=(2, 3), textcoords="offset points", ha="center", fontsize=6.2, color=C_RED, weight="bold")
+    ax1.annotate("45%", (1 + w, 45.5), xytext=(4.5, 3), textcoords="offset points", ha="center", fontsize=6.2, color=C_RED, weight="bold",
+                 bbox=dict(boxstyle="round,pad=0.05", fc="white", ec="none", alpha=0.86))
     ax1.annotate("68%", (6 + w, 68.2), xytext=(3.5, 3), textcoords="offset points", ha="center", fontsize=6.2, color=C_RED, weight="bold")
 
     ax1.set_xticks(x)
