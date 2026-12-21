@@ -4,6 +4,8 @@ import csv
 import io
 import itertools
 import energy_analysis
+import precision_study
+import sys
 import experiment_details as details
 import size_metrics as sizes
 import closure_report
@@ -196,6 +198,8 @@ def repeats(cases):
 def render(scores,pairs,spread,inventory):
     md=['# N12 实验总表','',
         '本页由原始结果生成。更新用 `./n12 report`，交付前运行 `./n12 verify-report` 检查手改、漏行和源数据变化。','',
+        '**[完整 4-bit 与 8-bit 对照](8bit.md)** · [30 组全指标](precision.csv) · [14 组条件确认](precision_condition.csv)','',
+        '以下为原实验批次，保留早期 8-bit 记录以便复核。全量复测单独配对，不与早期记录合并。','',
         '[4-bit 主对照](4bit.md) · [部署概览与精度覆盖](overview.md) · [按题型能耗](by_task.csv) · [匹配轨迹](matched_precision.csv)','',
         '[主表 CSV](metrics.csv) · [全部同平台配对区间](paired.csv) · [复测逐轮数据](rounds.csv) · [轮间波动](spread.csv)','',
         *inventory,
@@ -318,7 +322,6 @@ def build():
         "4bit.md": energy_analysis.four_bit(board, general, training_j, pairs, condition_deltas),
         "../../docs/n12-energy.html": energy_analysis.calculator(
             (ROOT/'docs/n12-energy.html').read_text(), board, training_j),
-        "overview.md": energy_analysis.overview(board, general),
         "by_task.csv": encode(list(energy_analysis.by_task(board))),
         # Keep the manuscript's precision study on its original cohort.
         "matched_precision.csv": encode(list(energy_analysis.matched_precision(paper_runs))),
@@ -332,6 +335,7 @@ def build():
                      'errors.csv':encode(errors),'live.csv':encode(live),
                      'cache.csv':encode(cache),'thermal.csv':encode(thermal),
                      'README.md':render(scores,pairs,spread,details.inventory(general,training,live,cache))})
+    contents.update(precision_study.artifacts(sys.modules[__name__],board,general,training_j,cases,chunks,draws))
     return contents
 
 

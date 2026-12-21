@@ -2,7 +2,7 @@
 
 同一条故障请求交给 Qwen3，写更详细的提示词和提前做 LoRA 微调，哪种方案能用更少的电完成正确诊断？我们在 Frigg 记录训练用电，再在 Jetson Orin Nano 上比较 0.6B、1.7B、4B 的准确率、延迟和模组能耗。
 
-**[阅读英文报告](report/N12.pdf)** · **[查看 4-bit 对照](results/closure/4bit.md)** · **[交互计算回本点](docs/n12-energy.html)** · [Overleaf 工程](report/N12-Overleaf.zip)
+**[阅读英文报告](report/N12.pdf)** · **[查看 4-bit 对照](results/closure/4bit.md)** · **[4-bit 与 8-bit 全量对照](results/closure/8bit.md)** · **[交互计算回本点](docs/n12-energy.html)** · [Overleaf 工程](report/N12-Overleaf.zip)
 
 ## 一条任务怎么走
 

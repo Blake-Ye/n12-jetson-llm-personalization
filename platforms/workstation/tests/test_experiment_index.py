@@ -205,3 +205,21 @@ def test_precision_match_requires_equal_text_and_observations():
     high.reverse()
     with pytest.raises(ValueError, match='Unpaired'):
         list(energy_analysis.matched_precision(runs))
+
+
+def test_fresh_precision_pairs():
+    for suffix, n, count in [("", 400, 15), ("_condition", 200, 7)]:
+        rows = table("precision"+suffix+".csv")
+        index_by_model = {r["model"]:r for r in rows}
+        pairs = table("precision"+suffix+"_delta.csv")
+        assert len(rows)==len(index_by_model)==2*count and len(pairs)==count
+        for pair in pairs:
+            hi,lo = (index_by_model[pair[k]] for k in ("left","right"))
+            assert hi["model"].endswith(" Q8") and hi["model"][:-1]+"4"==lo["model"]
+            assert int(hi["n"])==int(lo["n"])==n
+            assert "results/jetson-q8/" in hi["source" if suffix else "predictions"]
+            assert float(pair["strict_pp"])==pytest.approx(100*(int(hi["strict_count"])-int(lo["strict_count"]))/n)
+            for r in [hi,lo]:
+                assert float(r["j_per_success"])==pytest.approx(float(r["total_j"])/int(r["strict_count"]))
+    health=table("precision_health.csv")
+    assert len(health)==37 and all(float(r["peak_tj"])<67 and int(r["min_available_mib"])>=700 for r in health)

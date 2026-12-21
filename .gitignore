@@ -48,3 +48,5 @@ results/follow-80G4wjLA/orin/*.sh
 !results/e4/
 
 !results/sizes-v1/
+
+!results/jetson-q8/

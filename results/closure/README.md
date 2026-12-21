@@ -2,6 +2,10 @@
 
 本页由原始结果生成。更新用 `./n12 report`，交付前运行 `./n12 verify-report` 检查手改、漏行和源数据变化。
 
+**[完整 4-bit 与 8-bit 对照](8bit.md)** · [30 组全指标](precision.csv) · [14 组条件确认](precision_condition.csv)
+
+以下为原实验批次，保留早期 8-bit 记录以便复核。全量复测单独配对，不与早期记录合并。
+
 [4-bit 主对照](4bit.md) · [部署概览与精度覆盖](overview.md) · [按题型能耗](by_task.csv) · [匹配轨迹](matched_precision.csv)
 
 [主表 CSV](metrics.csv) · [全部同平台配对区间](paired.csv) · [复测逐轮数据](rounds.csv) · [轮间波动](spread.csv)

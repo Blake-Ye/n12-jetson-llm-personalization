@@ -107,10 +107,10 @@ def overview(runs, general):
         "Branch LoRA 加入成对条件决策，Balanced LoRA 进一步均衡句式并规范摘要。",
         "",
         "[报告](../../report/N12.pdf) · [回本计算](../../docs/n12-energy.html) · "
-        "[完整总表](README.md) · [原始日志索引](metrics.csv)",
+        "[完整总表](README.md) · [原始日志索引](precision.csv)",
         "",
-        "[按题型拆分](by_task.csv) · [相同轨迹量化对照](matched_precision.csv) · "
-        "[条件确认](generalization.csv) · [现场故障](live.csv) · [缓存](cache.csv)",
+        "[按题型拆分](precision_tasks.csv) · [4-bit 与 8-bit 对照](8bit.md) · "
+        "[条件确认](precision_condition.csv) · [现场故障](live.csv) · [缓存](cache.csv)",
         "",
         "由 `./n12 report` 自动生成。工作站训练耗电和 Jetson 推理耗电的测量范围不同。",
     ]

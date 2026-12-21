@@ -1,0 +1,16 @@
+{
+  "count": 400,
+  "mean_board_w": 12.001724063618473,
+  "prefill_tokens": 108203,
+  "cached_tokens": 645067,
+  "output_tokens": 31524,
+  "prefill_ms": 277700.311,
+  "sample_f1": 0.9966666666666667,
+  "plan_accuracy": 0.99,
+  "diagnosis_macro_f1": 0.9611,
+  "strict_success": 0.9625,
+  "wall_ms": 7781.134283007996,
+  "board_j_per_query": 93.38702656662373,
+  "board_j_per_success": 97.02548214714155,
+  "cached_token_ratio": 0.8563556228178475
+}
