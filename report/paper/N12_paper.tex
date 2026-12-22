@@ -1,5 +1,5 @@
 \documentclass[twocolumn,11pt,a4paper]{article}
-\usepackage[margin=15.0mm,top=16.5mm,bottom=16.5mm,columnsep=5.8mm]{geometry}
+\usepackage[margin=15.0mm,top=15.4mm,bottom=15.4mm,columnsep=5.8mm]{geometry}
 \usepackage{amsmath,booktabs,graphicx,xcolor}
 \definecolor{ink}{HTML}{17354A}
 \definecolor{accent}{HTML}{006C70}
@@ -10,7 +10,7 @@
   pdftitle={Energy-Efficient LLM Personalization on Jetson Orin Nano: Prompting, LoRA, Quantization, and Telemetry Co-Design}]{hyperref}
 
 \setlength{\parindent}{1em}
-\setlength{\parskip}{1.1pt}
+\setlength{\parskip}{0.7pt}
 \setlength{\emergencystretch}{2em}
 \renewcommand{\arraystretch}{1.05}
 \renewcommand{\topfraction}{0.90}
@@ -19,8 +19,8 @@
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.80}
 \renewcommand{\dblfloatpagefraction}{0.80}
-\setlength{\dbltextfloatsep}{6.5pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{6.5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{5.5pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5.5pt plus 2pt minus 2pt}
 \DeclareMathSizes{9}{8}{8}{8}
 \DeclareMathSizes{10}{10}{8}{8}
 \DeclareMathSizes{10.95}{10}{8}{8}
@@ -33,19 +33,19 @@
 \newcommand{\parhead}[1]{\noindent\textbf{#1.}\hspace{0.4em}}
 \newcommand{\tabnote}[1]{\vspace{2pt}\par\noindent{\footnotesize\textbf{Note.} #1\par}}
 \newenvironment{inlinetable}[2]{%
-  \par\vspace{6pt}\noindent\begin{minipage}{\columnwidth}\centering
+  \par\vspace{4.5pt}\noindent\begin{minipage}{\columnwidth}\centering
   \refstepcounter{table}\label{#1}%
   {\small Table~\thetable: #2\par}\vspace{3pt}%
   \footnotesize
 }{%
-  \end{minipage}\par\vspace{6pt}%
+  \end{minipage}\par\vspace{4.5pt}%
 }
 \newcommand{\inlinefigure}[3]{%
-  \par\vspace{6pt}\noindent\begin{minipage}{\columnwidth}\centering
+  \par\vspace{4.5pt}\noindent\begin{minipage}{\columnwidth}\centering
   \includegraphics[width=\columnwidth]{#2}\par\vspace{3pt}%
   \refstepcounter{figure}\label{#1}%
   \noindent{\footnotesize Figure~\thefigure: #3\par}%
-  \end{minipage}\par\vspace{6pt}%
+  \end{minipage}\par\vspace{4.5pt}%
 }
 
 \makeatletter
@@ -71,15 +71,12 @@
 \hrule height 0.7pt
 \vspace{4pt}
 \noindent{\small\textbf{Abstract---}%
-Deploying a local large language model (LLM) as an embedded diagnostic agent requires choosing between zero-training prompt engineering and low-rank adaptation (LoRA) while respecting tight energy, latency, and unified-memory budgets.
-We evaluate whether shorter fine-tuned prompts repay workstation GPU training energy on an 8~GB NVIDIA Jetson Orin Nano in 15~W mode, and how weight quantization interacts with model scale during multi-turn tool calling.
-After screening 14 prompt ablations (5,600 validation runs) to freeze a competitive shared prompt baseline across six read-only diagnostic tools, we measure a complete 30-configuration Jetson matrix spanning three Qwen3 models (0.6B, 1.7B, 4B), five personalization strategies (Base, Prompt, Standard LoRA, Branch LoRA, Balanced LoRA), and two GGUF precisions (4-bit \texttt{Q4\_K\_M}, 8-bit \texttt{Q8\_0}), totaling 12,000 main-test inferences, 2,800 paired conditional confirmations, and 180 live hardware trials.
-LoRA raises strict end-to-end success by 42.00--74.50 percentage points over prompting across all strata.
-Under warm cross-request key-value (KV) prefix caching, however, shorter prompts do not automatically pay back per request because energy is governed by output length, runaway tool loops, static board power, and weight bit-width.
-Same-size, same-precision Balanced LoRA amortizes training in 44,566--131,222 requests (44,566--1,627,010 across all 17 finite same-size LoRA configurations), whereas cross-size downsizing from prompted 4B to 0.6B/1.7B Balanced 8-bit pays back in 4,641--10,346 requests, and upgrading 1.7B or 4B from 4-bit Prompt to 8-bit Balanced LoRA yields no per-request break-even at measured point estimates.
-Moving Balanced LoRA from 4-bit to 8-bit yields scale-dependent trade-offs: 0.6B gains 9.25 points and decodes 11.3\% faster on identical trajectories yet still misses 12 of 22 process memory-growth signals; 1.7B doubles conditional pair success (36\% to 72\%); and 4B Balanced peaks at 4-bit (96.50\%) while 4B 8-bit compresses active block-minimum free RAM to 710--778~MiB.
-Live hardware trials further expose a shared-GPU Observer Effect across all 24 warm idle-GPU checks in our setup.
-Reliable edge personalization therefore motivates co-designing LoRA supervision and scale-matched quantization while evaluating deterministic tool-side threshold precomputation and telemetry-isolation mitigations.
+Deploying a local large language model (LLM) as an embedded diagnostic agent requires balancing reliability, energy, latency, and unified memory.
+We compare zero-training prompt engineering and low-rank adaptation (LoRA) across three Qwen3 sizes (0.6B, 1.7B, 4B), five strategies, and two GGUF precisions (4-bit \texttt{Q4\_K\_M}, 8-bit \texttt{Q8\_0}) on an 8~GB NVIDIA Jetson Orin Nano in 15~W mode (12,000 main-test, 2,800 conditional confirmation, and 180 live hardware trials).
+LoRA lifts strict end-to-end success by 42.00--74.50 percentage points over a systematically ablated shared prompt baseline.
+Under warm cross-request key-value (KV) prefix caching, however, shorter prompts do not automatically pay back per request: downsizing from prompted 4B to 0.6B/1.7B Balanced 8-bit amortizes workstation training energy in 4,641--10,346 requests versus 44,566--131,222 for same-size, same-precision Balanced LoRA (and no per-request break-even at measured means when upgrading 1.7B/4B from 4-bit Prompt to 8-bit Balanced LoRA).
+Quantization interacts with scale for Balanced LoRA: 8-bit speeds matched-trajectory decoding by 11.3\% at 0.6B, doubles paired conditional success at 1.7B (36\% to 72\%) while outperforming 4B 4-bit under an illustrative 10~s deadline (93.75\% vs.\ 77.25\%), and saturates at 4B (96.50\% unconstrained at 4-bit) with a 710--778~MiB active RAM cliff.
+Live trials further expose a shared-GPU Observer Effect across all 24 warm idle-GPU checks, motivating joint model/precision selection alongside evaluating tool-side threshold precomputation and telemetry isolation.
 \par}
 \vspace{3pt}
 \noindent{\small\textbf{Index Terms---}Embedded systems, large language models, tool calling, LoRA, quantization, Jetson Orin Nano, energy efficiency, prefix KV caching.\par}
@@ -120,7 +117,7 @@ We organize the study around four research questions:
 \parhead{Contributions}
 First, we establish a rigorous prompt baseline via 5,600 validation inferences across 14 controlled ablations, exposing rule interference, few-shot order sensitivity, and cross-size non-transferability.
 Second, we trace 1.7B conditional early stopping to 4-bit post-observation logit compression (median $+4.14$ to $+0.41$), evaluate controlled SFT refinements (\emph{Branch} and \emph{Balanced LoRA}), and show weak near-threshold discrimination between 14.9\% and 15.0\%--15.1\% RSS growth across all 18 LoRA configurations (Youden's $J\in[-29.8,+9.6]$~pp across 29 boundary cases in 9 scenario groups), motivating deterministic tool-side ratio and threshold-flag computation.
-Third, we deliver a 30-configuration Jetson board evaluation (12,000 main trials) plus 14 conditional confirmations (2,800 trials), revealing an 11.3\% 8-bit decode-speed advantage at 0.6B, a clear-fault collapse masked by aggregate accuracy at 0.6B 4-bit, and saturation plus a 710--778~MiB block-minimum RAM cliff at 4B 8-bit.
+Third, we deliver a 30-configuration Jetson board evaluation (12,000 main trials) plus 14 conditional confirmations (2,800 trials), revealing an 11.3\% 8-bit decode-speed advantage at 0.6B, four missed clear memory-growth faults masked by aggregate accuracy at 0.6B Balanced 4-bit, and saturation plus a 710--778~MiB block-minimum RAM cliff at 4B 8-bit.
 Fourth, we quantify prefix-cache economics across multi-precision baselines with six-call sensitivity bounds, verify cross-batch and short-term repeatability, and observe a shared-GPU Observer Effect across all 24 warm live idle-GPU checks in our setup.
 
 \section{Background and Related Work}\label{sec:related}
@@ -459,33 +456,31 @@ On these strict matched trajectories (a post-hoc matched subset of the main test
 This reversal is qualitatively consistent with prior AGX Orin and general quantization observations~\cite{jin2024quant,arya2025edge} and extends them to matched single-stream multi-turn tool calling on Orin Nano.
 One plausible explanation is that the unpacking and dequantization overhead of \texttt{Q4\_K\_M} outweighs its reduced memory traffic at 0.6B ($\approx 378$~MiB at 4-bit vs.\ $\approx 610$~MiB at 8-bit, drawing 9.36 vs.\ 10.60~W), while larger models (1.7B and 4B, which draw similar 10.86--10.95~W at 4-bit and 11.72--12.05~W at 8-bit under the 624.75~MHz GPU cap) become increasingly bandwidth-sensitive; hardware-counter profiling (SM occupancy, DRAM throughput, and kernel stalls) is required to establish this mechanism.
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_memory_growth.pdf}
+  \caption{Analysis of \texttt{memory\_growth} reliability (Section~\ref{sec:blindspot}). (a)~Overall strict pass versus clear-fault recall ($>50\%$ RSS jump, $n=4$) and total status recall ($n=22$), exposing 0.6B Balanced 4-bit's missed clear faults (0/4) alongside high aggregate pass rate (82.50\%). (b)~Near-threshold TPR (15.0\%--15.1\%, $n=18$) versus near-threshold FPR (14.9\%, $n=11$, excluding non-RSS \texttt{-below} cases) for the nine Table~\ref{tab:memgrowth} LoRA models (eight distinct coordinates): across all 18 LoRA configurations, descriptive point estimates span $J = \mathrm{TPR}-\mathrm{FPR} \in [-29.8,+9.6]$~pp across 29 cases in 9 scenario groups, motivating tool-side ratio precomputation.}
+  \label{fig:memgrowth}
+\end{figure*}
+
 As an indicative accounting decomposition (visualized later in Fig.~\ref{fig:energy_mech}b), board static power cushions this power increase into a \emph{Race-to-Idle} energy trade-off.
 Across 90 pre-agent controls from the healthy HTTP, closed-port, and idle-GPU live scenarios, Jetson Orin Nano drew an indicative aggregate loaded-idle mean of \textbf{4.64~W} (individual integrated trial means 4.59--4.68~W, representing $\approx 39\%$--$50\%$ of active board power, excluding fan-RPM and thermal-leakage variations across campaigns).
 On the \textbf{263 matched trajectories}, moving 0.6B Balanced to 8-bit raises mean power by \textbf{$+13.1\%$} ($9.37\to 10.59$~W) while cutting wall time by \textbf{$9.72\%$} ($1.908\to 1.722$~s), limiting matched-trajectory energy growth to \textbf{$+2.12\%$} ($+0.38$~J: $17.87\to 18.25$~J), compared with \textbf{$+20.5\%$} on 1.7B ($32.71\to 39.40$~J) and \textbf{$+21.3\%$} on 4B ($76.10\to 92.28$~J).
 Across all 400 test cases ($+13.2\%$ power, $-8.25\%$ wall time), 0.6B Balanced 8-bit adds only $+0.63$~J/req ($+3.88\%$: $16.34\to 16.97$~J) and lowers point-estimate energy per strict pass from 19.80 to 18.50~J ($-1.31$~J $[-3.28,+0.03]$).
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{fig5_memory_growth.pdf}
-  \caption{Analysis of \texttt{memory\_growth} reliability (Section~\ref{sec:blindspot}). (a)~Overall strict pass versus clear-fault recall ($>50\%$ RSS jump, $n=4$) and total status recall ($n=22$), exposing 0.6B Balanced 4-bit's clear-fault collapse (0/4) alongside high aggregate pass rate (82.50\%). (b)~Near-threshold TPR (15.0\%--15.1\%, $n=18$) versus near-threshold FPR (14.9\%, $n=11$, excluding non-RSS \texttt{-below} cases) for the nine Table~\ref{tab:memgrowth} LoRA models (eight distinct coordinates): across all 18 LoRA configurations, descriptive point estimates span $J = \mathrm{TPR}-\mathrm{FPR} \in [-29.8,+9.6]$~pp across 29 cases in 9 scenario groups, motivating tool-side ratio precomputation.}
-  \label{fig:memgrowth}
-\end{figure*}
-
 Real-time deployment also depends on tail latency ($p_{50}/p_{95}/\max$).
 For Balanced LoRA, $p_{95}/p_{50}$ reaches $2.23\times$--$2.27\times$ ($0.6\text{B 8b}: 1.40 / 3.11 / 3.47$~s; $1.7\text{B 8b}: 2.92 / 6.53 / 7.21$~s; $4\text{B 4b}: 5.83 / 13.21 / 14.81$~s; $4\text{B 8b}: 6.43 / 14.48 / 16.03$~s).
 Importantly, this $2.2\times$ spread reflects \emph{structural workload stratification} ($p_{50}$ sits near single-tool queries while $p_{95}$ reflects multi-tool parallel queries), distinct from \emph{runaway-loop tail inflation} on 1.7B Prompt 8-bit ($p_{50}=3.77$~s, $p_{95}=9.63$~s, $\max=14.42$~s).
 Under a 10~s embedded watchdog, 0.6B 8-bit and 1.7B Balanced 8-bit pass comfortably, 1.7B Prompt 8-bit breaches worst-case bounds, and 4B fails outright at $p_{95}$.
+Evaluating post-hoc deadline-constrained success $\mathrm{Success}@10\text{s} = \frac{1}{N}\sum_{i=1}^{N}\mathrm{I}[s_i{=}1 \land t_i \le 10\text{s}]$ across the 400 test requests reverses the Balanced LoRA ranking: 0.6B 8-bit (91.75\%, 0 timeouts) and 1.7B 8-bit (\textbf{93.75\%}, 0 timeouts) retain full accuracy, whereas 4B 4-bit drops from 96.50\% to \textbf{77.25\%} (84/400 exceed 10~s) and 4B 8-bit falls from 95.75\% to \textbf{69.75\%} (112/400 exceed 10~s).
+Under 52-group paired bootstrapping, 1.7B Balanced 8-bit shifts from an unconstrained difference of $-2.75$~pp $[-6.78,+0.20]$ relative to 4B Balanced 4-bit to a \textbf{$+16.50$~pp $[+9.78,+26.24]$} advantage at 10~s.
+Because 10~s is an illustrative post-hoc threshold and the experiments did not run an aborting watchdog, measured energies reflect full completions rather than early-terminated runs.
 
 \subsection{Memory-Growth Detection and Near-Threshold Discrimination}\label{sec:blindspot}
 Inspecting per-fault \texttt{memory\_growth} signals reveals two distinct failure regimes obscured by aggregate accuracy (Fig.~\ref{fig:memgrowth} and Table~\ref{tab:memgrowth}).
 In the 400-case main test, \textbf{4 of 22} \texttt{memory\_growth} positives are clear faults ($>50\%$ RSS rise), while \textbf{18 of 22 (81.8\%)} sit on the 15.0\%--15.1\% decision boundary alongside \textbf{11} true 14.9\% RSS negatives (verified directly from returned \texttt{rss\_kib} trajectories; a twelfth \texttt{-below} case that also calls the memory probe, \texttt{test-11-1-below}, tests the 79.9\% GPU threshold with only 1.92\% RSS change and is excluded from the RSS boundary negatives).
 These 29 near-threshold cases span 9 scenario groups (with two groups holding 17 cases).
 Separating \emph{tool-planning omission} (never calling the memory tool), \emph{post-observation diagnostic error} (misclassifying after receiving \texttt{rss\_kib}), and \emph{reporting error} (correct status but rejected summary) clarifies the mechanism:
-\begin{enumerate}
-  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
-  \item \textbf{Clear-fault failures (diagnostic collapse at 0.6B vs.\ tool omission at 1.7B 4-bit):} 0.6B Balanced 4-bit achieves 82.50\% overall strict success ($+8.25$~pp over Standard) yet detects \textbf{0 of 4} clear faults and only 1/22 total \texttt{memory\_growth} signals (4.5\% recall), calling an RSS jump from 22,763 to 34,670~KiB ($+52.3\%$) \texttt{healthy} even while invoking the memory tool and quoting both numbers accurately. Upgrading 0.6B Balanced to 8-bit recovers 3/4 clear faults (10/22 total, 45.5\% recall, 71.4\% precision), while confirmation recall remains 5/17. All evaluated 1.7B and 4B LoRA configurations except 1.7B Balanced 4-bit detected all four clear faults; 1.7B Balanced 4-bit detected 3/4 because it omitted \texttt{get\_process\_memory\_history} on \texttt{test-23-1-fault} (a tool-planning omission rather than a post-observation diagnostic error).
-  \item \textbf{Weak near-threshold discrimination across all 18 LoRA models:} On the 29 boundary cases, 8 of the 9 Table~\ref{tab:memgrowth} models invoked \texttt{get\_process\_memory\_history} on all 29/29 cases (27/29 on 0.6B Standard 8-bit), so errors occur predominantly post-observation. Across all 18 LoRA configurations, descriptive point estimates of Youden's $J = \mathrm{TPR} - \mathrm{FPR}$ span \textbf{$-29.8$ to $+9.6$~pp}---clustered near or below the chance diagonal (Fig.~\ref{fig:memgrowth}b). For example, 4B Branch 4-bit reaches 22/22 recall only by flagging 11/11 (100\%) of 14.9\% negatives ($J=0.0$~pp, 62.9\% precision), and 1.7B Balanced 8-bit achieves 16/18 boundary TPR vs.\ 11/11 FPR ($J=-11.1$~pp, 64.5\% precision). Moreover, Balanced LoRA's recall drop at 4B ($21\to 19$ at 4-bit; $20\to 15$ at 8-bit) is not a clean conservative threshold shift: 4B Balanced still flagged 10--11/11 boundary negatives while losing boundary positives ($J=-29.8$~pp at 8-bit). Finally, the gap between \texttt{memory\_growth} status recall and strict pass reflects both reporting and planning failures: on 1.7B Standard 8-bit (20/22 status vs.\ 6/22 strict), the 14 failures comprise 9 summary-only, 4 plan+summary, and 1 plan-only case, while both remaining failures on 1.7B Balanced 8-bit (20/22 vs.\ 18/22) are plan-only.
-\end{enumerate}
 
 \begin{figure*}[t]
   \centering
@@ -493,6 +488,12 @@ Separating \emph{tool-planning omission} (never calling the memory tool), \emph{
   \caption{Embedded inference energy mechanics on Jetson Orin Nano. (a)~Per-task energy contribution relative to 1.7B Prompt (4-bit): under warm prefix caching, Standard LoRA's longer outputs and proper conditional waiting add $+0.91$~J overall, whereas Balanced LoRA's concise summaries reverse this to $-3.37$~J. (b)~Indicative loaded-idle floor ($\approx 4.64$~W from pre-agent live baselines) versus dynamic board power across Balanced LoRA sizes and precisions, illustrating 0.6B's Race-to-Idle amortization and the shared 1.7B/4B power plateau below the 15~W cap.}
   \label{fig:energy_mech}
 \end{figure*}
+
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
+  \item \textbf{Clear-fault failures (diagnostic collapse at 0.6B vs.\ tool omission at 1.7B 4-bit):} 0.6B Balanced 4-bit achieves 82.50\% overall strict success ($+8.25$~pp over Standard) yet detects \textbf{0 of 4} clear faults and only 1/22 total \texttt{memory\_growth} signals (4.5\% recall), calling an RSS jump from 22,763 to 34,670~KiB ($+52.3\%$) \texttt{healthy} even while invoking the memory tool and quoting both numbers accurately. Upgrading 0.6B Balanced to 8-bit recovers 3/4 clear faults (10/22 total, 45.5\% recall, 71.4\% precision), while confirmation recall remains 5/17. All evaluated 1.7B and 4B LoRA configurations except 1.7B Balanced 4-bit detected all four clear faults; 1.7B Balanced 4-bit detected 3/4 because it omitted \texttt{get\_process\_memory\_history} on \texttt{test-23-1-fault} (a tool-planning omission rather than a post-observation diagnostic error).
+  \item \textbf{Weak near-threshold discrimination across all 18 LoRA models:} On the 29 boundary cases, 8 of the 9 Table~\ref{tab:memgrowth} models invoked \texttt{get\_process\_memory\_history} on all 29/29 cases (27/29 on 0.6B Standard 8-bit), so errors occur predominantly post-observation. Across all 18 LoRA configurations, descriptive point estimates of Youden's $J = \mathrm{TPR} - \mathrm{FPR}$ span \textbf{$-29.8$ to $+9.6$~pp}---clustered near or below the chance diagonal (Fig.~\ref{fig:memgrowth}b). For example, 4B Branch 4-bit reaches 22/22 recall only by flagging 11/11 (100\%) of 14.9\% negatives ($J=0.0$~pp, 62.9\% precision), and 1.7B Balanced 8-bit achieves 16/18 boundary TPR vs.\ 11/11 FPR ($J=-11.1$~pp, 64.5\% precision). Moreover, Balanced LoRA's recall drop at 4B ($21\to 19$ at 4-bit; $20\to 15$ at 8-bit) is not a clean conservative threshold shift: 4B Balanced still flagged 10--11/11 boundary negatives while losing boundary positives ($J=-29.8$~pp at 8-bit). Finally, the gap between \texttt{memory\_growth} status recall and strict pass reflects both reporting and planning failures: on 1.7B Standard 8-bit (20/22 status vs.\ 6/22 strict), the 14 failures comprise 9 summary-only, 4 plan+summary, and 1 plan-only case, while both remaining failures on 1.7B Balanced 8-bit (20/22 vs.\ 18/22) are plan-only.
+\end{enumerate}
 
 Because we did not run a controlled ablation returning precomputed percentages or threshold flags, these 29 cases across 9 scenario groups cannot establish a universal LLM arithmetic upper bound; nevertheless, across all evaluated LoRA configurations, discrimination between 14.9\% and 15.0\%--15.1\% RSS growth remained weak, strongly motivating computing percentage changes and threshold flags directly in the deterministic telemetry layer.
 
@@ -602,7 +603,6 @@ Table~\ref{tab:payback} and Fig.~\ref{fig:payback} reveal four economic conclusi
   \item \textbf{Cross-size downsizing dominates economically:} Replacing a prompted 4B service with a fine-tuned smaller model recovers training energy in \textbf{4,641--5,663 requests} at 0.6B Balanced 8-bit or \textbf{7,731--10,346 requests} at 1.7B Balanced 8-bit (Fig.~\ref{fig:payback}b), roughly 5--10 days at 1,000 requests/day, while doubling strict success from $\sim$46\% to 91.75\%--93.75\%.
 \end{enumerate}
 
-\newpage
 \section{Hardware Limits, Repeatability, and Live Validation}\label{sec:live}
 
 \subsection{Thermal Stability, Unified-RAM Cliff, and Swap Behavior}
@@ -641,7 +641,7 @@ Config & Hits & w/ Sum. & Non-Idle & Idle GPU & J/att. \\
 \textbf{Total} & \textbf{168/176} & \textbf{158} & \textbf{146/146} & \textbf{22/30} & --- \\
 \bottomrule
 \end{tabular}}
-\tabnote{Independent live batch prior to \texttt{jetson-q8}; Hits denominator shows valid fixture trials, while J/att.\ averages all 30 attempts (valid-only means are 39.27~J on 1.7B Br 8b and 70.79~J on 4B Std 4b). $^\dagger$1.7B Br 8b used an earlier lifetime-average \texttt{ps} CPU control (3 trials read 75.5\% $<$ 80\%); all later runs used three 1~s \texttt{/proc/stat} windows (5/5 valid). One 4B Std GPU-load trial reached 50.5\% and was excluded. $^\ddagger$An earlier interrupted 18-trial run of 1.7B Bal 8b recorded an \texttt{idle\_gpu} miss at 99.9\% load.}
+\tabnote{Independent live batch prior to \texttt{jetson-q8}; Hits denominator shows valid fixture trials, while J/att.\ averages all 30 attempts (valid-only means are 39.27~J on 1.7B Br 8b and 70.79~J on 4B Std 4b). $^\dagger$1.7B Br 8b used an earlier lifetime-average \texttt{ps} CPU control (3 trials read 75.5\% $<$ 80\%); all later runs used three consecutive 1~s \texttt{/proc/<PID>/stat} windows on the injected workload process (5/5 valid). One 4B Std GPU-load trial reached 50.5\% and was excluded. $^\ddagger$An earlier interrupted 18-trial run of 1.7B Bal 8b recorded an \texttt{idle\_gpu} miss at 99.9\% load.}
 \end{inlinetable}
 
 \begin{table*}[t]
@@ -670,16 +670,18 @@ Max conditional & 4B Balanced 4-bit & \textbf{96.50\% / 85.5\%} & 95.20 & 5.83 /
 Live execution surfaced three findings invisible to frozen replay:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
-  \item \textbf{100\% expected-status match on all 146 non-idle trials:} Every model invoked the right live sensor and returned the expected status across all 146 valid non-idle trials (including healthy HTTP checks). All ten summary-heuristic misses occurred during RSS ramps on Branch LoRA (5 each at 0.6B and 1.7B), whereas Balanced LoRA passed the summary heuristic on every live hit.
+  \item \textbf{100\% expected-status match on all 146 non-idle trials (116/116 injected faults + 30/30 healthy controls):} Every model invoked the right live sensor and returned the expected status across all 116 valid injected-fault trials (\texttt{cpu} 27/27, \texttt{down} 30/30, \texttt{gpu} 29/29, \texttt{rss} 30/30) and all 30 healthy HTTP controls (versus 22/30 on \texttt{idle\_gpu}, yielding 168/176 valid hits overall and 158/176 passing the summary heuristic). All ten summary-heuristic misses occurred during RSS ramps on Branch LoRA (5 each at 0.6B and 1.7B), whereas Balanced LoRA passed the summary heuristic on every live hit.
   \item \textbf{Observed Shared-GPU Observer Effect:} All 8 misses across 176 valid trials occurred exclusively on \texttt{idle\_gpu} (22/30 hits). Auditing raw traces reveals a broader hazard than hit counts alone imply (Fig.~\ref{fig:observer}): although external pre-inference controls confirmed 0.0\% GPU load, 306.0~MHz, and \textbf{4.589--4.677~W} instantaneous input power (4.601--4.682~W integrated trial mean; 4.645~W overall) across 30/30 trials, \textbf{all 24 warm trials (runs 1--4 across all six models)} showed elevated telemetry when \texttt{get\_gpu\_and\_power()} executed its post-generation \texttt{sysfs} read right after Turn-1 CUDA generation, reporting \textbf{24.3\%--99.9\%} utilization alongside 624.8~MHz (21/24) or 510.0~MHz (3/24) and 8.1--11.1~W board power. Seven warm trials crossed $\ge 80\%$ (86.7\%--99.9\%, causing 7 of the 8 misses; the eighth was a 4B Standard misparse of 0.8\%), while 17/24 stayed below 80\% (including 78.4\%, 75.8\%, and 75.3\% on ``5/5'' models, and an earlier interrupted 1.7B Balanced batch hit 99.9\%). Residual GPU activity or utilization-counter averaging is a plausible explanation. Because the \texttt{sysfs} probe already executes on the CPU, candidate mitigations requiring dedicated validation include \textbf{(i) pre-inference telemetry snapshotting, (ii) a controlled quiescent settle delay, or (iii) physically isolated/CPU-offloaded inference}.
   \item \textbf{Reconciling live vs.\ benchmark memory-growth hits:} The live fixture was programmed to allocate up to 72~MiB progressively (1~MiB every 0.25~s over $\approx 18$~s); during the five-sample ($\approx 2$~s) tool windows, 0.6B Balanced 8-bit actually observed an \textbf{$\approx 8.0$~MiB increase} ($+8,184$~KiB, \textbf{27.7\%}: 29,524--29,532 to 37,708--37,716~KiB), distinctly above 15\% yet smaller than all four benchmark clear faults (52.3\%--147.8\%). Thus, five live hits do not establish general clear-fault reliability.
 \end{enumerate}
 
+\newpage
 \section{Deployment Guidance, Limitations, and Conclusion}\label{sec:conclusion}
 
 \subsection{Hardware-Aware Deployment Matrix}
 No single model dominates energy, tail latency, conditional reliability, fault coverage, and unified RAM simultaneously.
-Table~\ref{tab:deploy} maps deployment tiers on an 8~GB Jetson Orin Nano under explicit operational priorities: minimum energy under tight RAM (\emph{Ultra-low energy}), sub-10~s $p_{95}$ latency with $>3$~GiB headroom and strong overall accuracy (\emph{Balanced}), and maximum conditional reliability when $>13$~s tail latency is acceptable (\emph{Max conditional}).
+Table~\ref{tab:deploy} maps deployment tiers on an 8~GB Jetson Orin Nano as an engineering trade-off under explicit priorities: minimum energy under tight RAM (\emph{Ultra-low energy}), sub-10~s $p_{95}$ latency with $>3$~GiB headroom and broad fault coverage (\emph{Balanced}), and highest conditional point estimates when $>13$~s tail latency is acceptable (\emph{Max conditional}).
+Crucially, unconstrained accuracy gaps among the three recommended Balanced tiers have 95\% CIs crossing zero (main test: 1.7B 8b $-$ 0.6B 8b $= +2.00$~pp $[-3.06,+6.80]$; 4B 4b $-$ 1.7B 8b $= +2.75$~pp $[-0.20,+6.78]$; confirmation: 4B 4b $-$ 1.7B 8b $= +6.50$~pp $[-2.50,+15.50]$, and 1.7B Balanced 8b $-$ Branch 8b $= -3.50$~pp $[-9.50,+2.00]$); the default 1.7B Balanced 8-bit recommendation instead rests on combining 4/4 clear and 90.9\% total \texttt{memory\_growth} recall (vs.\ 3/4 and 45.5\% at 0.6B 8b) with a $+16.50$~pp $[+9.78,+26.24]$ advantage over 4B 4b under the illustrative 10~s deadline.
 We recommend \emph{against} deploying 4B 8-bit on an 8~GB board due to its 710--778~MiB block-minimum RAM cliff, $p_{95}=14.48$~s latency, and absence of strict-success gain for Balanced LoRA over 4B 4-bit.
 Across all tiers, we recommend moving percentage-threshold arithmetic into the deterministic tool layer and validating telemetry-isolation mitigations before production rollout.
 
@@ -688,7 +690,7 @@ First, each adapter trained with a single random seed on one workstation and ran
 Second, 0.6B inherited the shared prompt selected on 1.7B and 4B without a dedicated 0.6B prompt search, so its LoRA-over-Prompt margin reflects a shared cross-size baseline rather than a 0.6B-optimal prompt.
 Third, the 400-case main test set informed iterative error analysis, and the 200-case confirmation set was reused across model additions and probes novel wording across the same six tool dependencies rather than unseen schemas or dual-control interactive sessions~\cite{barres2025tau2}; additionally, extending Branch LoRA to 1.7B/4B followed an exploratory override of its strict 0.6B holdout gate, Balanced LoRA bundled multiple data/summary edits, and the automated summary-consistency heuristic does not guarantee full semantic or numerical grounding (e.g., on \texttt{test-46-3-fault}, 4B Balanced 4-bit quoted process RSS \texttt{191514} instead of memory-history start \texttt{194553} while passing \texttt{summary\_ok}).
 Fourth, live trials (covering six scenarios and four directly invoked tools), cache ablations, and earlier 4-bit runs executed in separate batches from the unified 8-bit campaign (partially bounded by our 5-model cross-batch Q8 replication check); moreover, the original 0.6B 4-bit Base, Prompt, and Standard LoRA runs used 20~s rather than 5~s inter-block cooling pauses, so although cooling intervals were excluded from request-level accounting, residual thermal-state differences may affect cross-campaign comparisons. In addition, conditional confirmation omitted 0.6B/1.7B Standard LoRA, we did not run a controlled precomputed-\texttt{growth\_pct} tool ablation or GPU hardware-counter profiling, and our proposed Observer Effect mitigations were not empirically tested.
-Finally, break-even accounting bridges gross 2~Hz GPU-only workstation energy (retaining logged summaries even where E1--E3 omit raw power-sample traces) with $\approx 102$~ms whole-module Jetson \texttt{VDD\_IN} energy, excluding host peripherals, offline dataset synthesis, quantization, and development iterations.
+Finally, break-even accounting bridges gross 2~Hz GPU-only workstation energy (relying on retained aggregate energy summaries where the 0.6B data-only, weighting-only, and combined branch-training ablations omit raw power-sample traces) with $\approx 102$~ms whole-module Jetson \texttt{VDD\_IN} energy, excluding host peripherals, offline dataset synthesis, quantization, and development iterations.
 
 \subsection{Conclusion}
 We evaluated prompt engineering, iterative LoRA fine-tuning, and 4-bit vs.\ 8-bit quantization for tool-calling device diagnosis on an NVIDIA Jetson Orin Nano across 30 primary configurations (12,000 main-test and 2,800 confirmation inferences, supplemented by 180 live hardware attempts, 1,080 repeatability trials, and cache ablations).
@@ -696,8 +698,8 @@ Answering RQ1--RQ4:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}
   \item Against a 14-variant ablated prompt baseline, LoRA lifts end-to-end strict success by 42.00--74.50~pp across all sizes and precisions; post-hoc matched-plan analysis on 4B confirms that prompting mainly improves diagnostic labels, evidence citations, and refusals while LoRA repairs tool planning itself.
-  \item Conditional early stopping in quantized 1.7B Standard LoRA stems from compressed post-observation logit margins (median $+4.14$ to $+0.41$; mean $+4.53$ to $-0.07$); paired supervision, branch weighting, and cleaner summaries repair multi-turn plans and summary checks, yet \texttt{memory\_growth} analysis exposes both clear-fault collapse at 0.6B 4-bit (0/4) and weak near-threshold discrimination ($J\in[-29.8,+9.6]$~pp across 29 cases in 9 scenario groups) alongside a tool-omission clear-fault miss at 1.7B Balanced 4-bit (3/4), motivating tool-side ratio and flag precomputation.
-  \item Weight precision interacts strongly with scale: Balanced LoRA 8-bit gains decline monotonically with size ($+9.25$~pp at 0.6B, $+4.75$~pp at 1.7B, saturating at 4B where Balanced peaks at 4-bit), conditional pair recovery peaks at 1.7B ($+36$~pp), and matched-trajectory decode speed reverses direction ($+11.3\%$ faster at 0.6B---limiting energy growth under static board power---vs.\ $-12.4\%$ and $-10.9\%$ at 1.7B and 4B), while 4B 8-bit hits a 710--778~MiB block-minimum RAM cliff.
+  \item Conditional early stopping in quantized 1.7B Standard LoRA stems from compressed post-observation logit margins (median $+4.14$ to $+0.41$; mean $+4.53$ to $-0.07$); paired supervision, branch weighting, and cleaner summaries repair multi-turn plans and summary checks, yet \texttt{memory\_growth} analysis exposes that 0.6B Balanced LoRA at 4-bit missed all four clear faults (0/4 despite 82.50\% aggregate strict success, whereas 0.6B Standard and Branch 4-bit detected 4/4 and 2/4), alongside weak near-threshold discrimination ($J\in[-29.8,+9.6]$~pp across 29 cases in 9 scenario groups) and a tool-omission clear-fault miss at 1.7B Balanced 4-bit (3/4), motivating tool-side ratio and flag precomputation.
+  \item Weight precision interacts strongly with scale: Balanced LoRA 8-bit gains decline monotonically with size ($+9.25$~pp at 0.6B, $+4.75$~pp at 1.7B, saturating at 4B where Balanced peaks at 4-bit), conditional pair recovery peaks at 1.7B ($+36$~pp), matched-trajectory decode speed reverses direction ($+11.3\%$ faster at 0.6B---limiting energy growth under static board power---vs.\ $-12.4\%$ and $-10.9\%$ at 1.7B and 4B), 4B 8-bit hits a 710--778~MiB block-minimum RAM cliff, and under an illustrative 10~s post-hoc deadline 1.7B Balanced 8-bit retains 93.75\% strict success versus 77.25\% for 4B Balanced 4-bit ($+16.50$~pp $[+9.78,+26.24]$).
   \item Under warm KV prefix caching, energy depends on output length, static board power, and runaway tool loops rather than prompt length alone: upgrading 1.7B or 4B from 4-bit Prompt to 8-bit Balanced LoRA yields no per-request break-even at measured point estimates (1.7B CI entirely negative; 4B CI crosses zero), whereas cross-size downsizing from prompted 4B amortizes training in 4,641--10,346 requests (vs.\ 44,566--131,222 for same-size same-precision Balanced LoRA), and live hardware trials expose a shared-GPU Observer Effect across all 24 warm idle-GPU checks, motivating future validation of telemetry-isolation measures.
 \end{enumerate}
 
