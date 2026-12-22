@@ -166,7 +166,7 @@ def build_fig1() -> tuple[str, float, float]:
   <!-- Metering A: Workstation GPU-Only -->
   <g data-kind="node" id="node-meter-a">
     <rect x="12" y="158" width="138" height="39" rx="3.5" fill="{RED_BG}" stroke="{RED}" stroke-width="0.95" stroke-dasharray="3.5 2"/>
-    <text x="81" y="170" text-anchor="middle" font-size="7.1" font-weight="bold" fill="{RED_DK}">Metering A: 2 Hz nvidia-smi</text>
+    <text x="81" y="170" text-anchor="middle" font-size="7.1" font-weight="bold" fill="{RED_DK}">Metering A: ~2 Hz nvidia-smi</text>
     <text x="81" y="180.5" text-anchor="middle" font-size="6.8" font-weight="bold" fill="{TEXT}">GPU-only {ET} (372–977 kJ)</text>
     <text x="81" y="191.0" text-anchor="middle" font-size="6.5" fill="{SUB}">incl. idle+prep; excl. host</text>
   </g>
@@ -248,7 +248,7 @@ def build_fig1() -> tuple[str, float, float]:
   <g data-kind="node" id="node-ram">
     <rect x="410" y="34" width="84" height="122" rx="3.5" fill="#FFFFFF" stroke="{BORDER_GREY}" stroke-width="0.85"/>
     <text x="452" y="45" text-anchor="middle" font-size="7.0" font-weight="bold" fill="{INK}">7.4 GiB Unified RAM</text>
-    <text x="452" y="54" text-anchor="middle" font-size="6.3" fill="{SUB}">8-bit Active Min Free</text>
+    <text x="452" y="54" text-anchor="middle" font-size="6.1" fill="{SUB}">8-bit Min MemAvailable</text>
 
     <!-- 0.6B 8b: 4,633 MiB active min free -->
     <text x="416" y="67.5" font-size="6.5" font-weight="bold" fill="{TEXT}">0.6B 8b</text>
@@ -419,7 +419,7 @@ def build_fig2() -> tuple[str, float, float]:
 def build_fig8() -> tuple[str, float, float]:
     """Fig 8 (Single-Column): Live Shared-GPU Observer Effect Timing Trace on Jetson Orin Nano."""
     W, H = 244, 160
-    sx0, sw = 50.0, 176.0
+    sx0, sw = 62.0, 164.0
     def sx(pct: float) -> float:
         return sx0 + sw * (pct / 100.0)
     x80 = sx(80.0)
@@ -465,13 +465,13 @@ def build_fig8() -> tuple[str, float, float]:
     <line x1="{sx(50):.1f}" y1="78" x2="{sx(50):.1f}" y2="110" stroke="#CBD5E1" stroke-width="0.6" stroke-dasharray="2 2"/>
     <line x1="{sx(100):.1f}" y1="78" x2="{sx(100):.1f}" y2="110" stroke="#CBD5E1" stroke-width="0.6"/>
 
-    <!-- Cold row (6 trials: 0.0-0.8%) -->
-    <text x="46" y="88.5" text-anchor="end" font-size="6.5" font-weight="bold" fill="{TEAL_DK}">Cold (6)</text>
+    <!-- First trial row (6 trials: 0.0-0.8%) -->
+    <text x="58" y="88.5" text-anchor="end" font-size="6.0" font-weight="bold" fill="{TEAL_DK}">First trial (6)</text>
     <circle cx="{sx(0.5):.1f}" cy="86.0" r="3.0" fill="{TEAL}" stroke="{INK}" stroke-width="0.5"/>
-    <text x="{sx(5):.1f}" y="88.5" font-size="6.3" fill="{TEAL_DK}">0.0–0.8% (5/6 zero; 1 misread at 0.8%)</text>
+    <text x="{sx(5):.1f}" y="88.5" font-size="6.1" fill="{TEAL_DK}">0.0–0.8% (5/6 zero; 1 misread at 0.8%)</text>
 
-    <!-- Warm row (24 trials: 24.3%-99.9%) -->
-    <text x="46" y="104.0" text-anchor="end" font-size="6.5" font-weight="bold" fill="{RED_DK}">Warm (24)</text>
+    <!-- Later trials row (24 trials: 24.3%-99.9%) -->
+    <text x="58" y="104.0" text-anchor="end" font-size="6.0" font-weight="bold" fill="{RED_DK}">Later trials (24)</text>
     <!-- 17/24 below 80% (24.3% to 78.4%) -->
     <rect x="{sx(24.3):.1f}" y="97.0" width="{sx(78.4)-sx(24.3):.1f}" height="9.5" rx="1.8" fill="#FDE3C8" stroke="{ORANGE}" stroke-width="0.8"/>
     <text x="{(sx(24.3)+sx(78.4))/2:.1f}" y="103.8" text-anchor="middle" font-size="6.1" font-weight="bold" fill="{ORANGE_DK}">17/24 below 80%</text>

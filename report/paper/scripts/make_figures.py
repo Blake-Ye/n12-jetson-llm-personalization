@@ -521,15 +521,16 @@ def make_fig7_payback():
         ("1.7B 8b / 4B Pr 4b", math.ceil(train_j["1.7B E4"] / (float(prec[("4B", "Prompt", "4-bit")]["j_per_query"]) - float(prec[("1.7B", "Balanced LoRA", "8-bit")]["j_per_query"]))), C_AMBER),
         ("1.7B 8b / 1.7B Pr 8b", int(prec[("1.7B", "Balanced LoRA", "8-bit")]["payback_requests"]), C_GREY),
         ("0.6B 4b / 0.6B Pr 4b", int(prec[("0.6B", "Balanced LoRA", "4-bit")]["payback_requests"]), C_GREY),
+        ("0.6B 8b / 0.6B Pr 8b", int(prec[("0.6B", "Balanced LoRA", "8-bit")]["payback_requests"]), C_GREY),
         ("4B 4b / 4B Pr 4b",     int(prec[("4B", "Balanced LoRA", "4-bit")]["payback_requests"]), C_GREY),
         ("1.7B 4b / 1.7B Pr 4b", int(prec[("1.7B", "Balanced LoRA", "4-bit")]["payback_requests"]), C_GREY),
     ]
     yb = np.arange(len(bars_data))[::-1]
     ax2.grid(axis="x", linestyle="--", alpha=0.65)
-    ax2.barh(yb, [b[1] for b in bars_data], height=0.60, color=[b[2] for b in bars_data], edgecolor=C_DARK, lw=0.55)
-    ax2.axhline(3.5, color=C_DARK, lw=0.85, ls="--", alpha=0.7)
-    ax2.text(550000, 6.2, "Cross-size\n(vs. 4B Pr)", ha="right", va="center", fontsize=6.2, color=C_TEAL, weight="bold")
-    ax2.text(550000, 2.9, "Same-size", ha="right", va="center", fontsize=6.2, color=C_GREY, weight="bold")
+    ax2.barh(yb, [b[1] for b in bars_data], height=0.58, color=[b[2] for b in bars_data], edgecolor=C_DARK, lw=0.55)
+    ax2.axhline(4.5, color=C_DARK, lw=0.85, ls="--", alpha=0.7)
+    ax2.text(550000, 7.1, "Cross-size\n(vs. 4B Pr)", ha="right", va="center", fontsize=6.2, color=C_TEAL, weight="bold")
+    ax2.text(550000, 3.8, "Same-size", ha="right", va="center", fontsize=6.2, color=C_GREY, weight="bold")
     ax2.set_xscale("log")
     for y, (_, val, _) in zip(yb, bars_data):
         ax2.text(val * 1.12, y, f"{val:,}", va="center", ha="left", fontsize=6.6)
