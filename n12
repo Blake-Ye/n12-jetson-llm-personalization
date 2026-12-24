@@ -6,30 +6,30 @@ agent="$PWD/platforms/jetson/agent_and_chat"
 py="$agent/.venv/bin/python"
 usage() {
   cat <<'HELP'
-N12 | Qwen3 只读设备诊断 · Prompt 与 LoRA 的准确率和能耗
-  ./n12 map [目录]        显示项目结构或逐文件用途，例如 ./n12 map n12_chat
-  ./n12 summary           阅读 Jetson 主结果与数据入口，无需 Python
-  ./n12 verify-report     从本地日志复算，检查归档表是否一致
-  ./n12 report            用本地日志更新 results/closure/ 和专题汇总
-  ./n12 paper             核验数据，生成报告 PDF 和 Overleaf 源码包
-  ./n12 test              本地测试代码和文档链接
-  ./n12 python SCRIPT     用项目环境运行本地 Python 脚本
-  ./n12 distill --help    采集教师轨迹、校验并导出 SFT
-  ./n12 build             从归档轨迹离线重建主数据集并测试
-  ./n12 metrics           重新生成历史工作站指标
-  ./n12 audit [ID]        核验本地历史实验
+N12 | Qwen3 diagnostics on Jetson Orin Nano
+  ./n12 map [directory]   List directories or describe files, e.g. ./n12 map n12_chat
+  ./n12 summary           Show Jetson results without Python
+  ./n12 verify-report     Check archived tables against the logs
+  ./n12 report            Regenerate tables and reports from local logs
+  ./n12 paper             Verify results and build the PDF and Overleaf archive
+  ./n12 test              Run local tests and check documentation links
+  ./n12 python SCRIPT     Run a script in the project environment
+  ./n12 distill --help    Show teacher trace collection and SFT export options
+  ./n12 build             Rebuild v6 from archived traces and run tests
+  ./n12 metrics           Regenerate historical workstation metrics
+  ./n12 audit [ID]        Check a local experiment archive
 
-Frigg 远程操作（需要 SSH，可能使用 GPU）
+Frigg jobs (require SSH and may use the GPU)
   run | train | eval ID | collect ID | ablate | base4b
 
-正式论文 report/paper/N12_paper.pdf    复现步骤 docs/reproduction.md
+Paper: report/paper/N12_paper.pdf    Reproduction: docs/reproduction.md
 HELP
 }
 
 check_local_command() {
   if [[ $# != 1 ]]; then usage >&2; exit 2; fi
   if [[ $1 != map && $1 != summary && ! -x "$py" ]]; then
-    echo '请先按 docs/reproduction.md 准备本地 Python 环境。只读浏览可运行 ./n12 summary' >&2
+    echo 'Set up Python as described in docs/reproduction.md, or run ./n12 summary without Python.' >&2
     exit 1
   fi
 }
@@ -48,18 +48,11 @@ case "${1:-help}" in
     exec "$py" -B "$@" ;;
   map)
     if (( $# > 2 )); then usage >&2; exit 2; fi
-    # Use the same locale for the tree and the file descriptions.
-    guide=README.md
-    column=2
-    if [[ ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} == zh* ]]; then
-      guide=README.zh-CN.md
-      column=3
-    fi
     if [[ $# == 2 ]]; then
       # Read file descriptions directly from the directory guides. Accept a full
       # project path or a short folder name; show every match for names like tests.
       folder=${2#./}
-      exec awk -v dir="${folder%/}" -v col="$column" '
+      exec awk -v dir="${folder%/}" '
         /^### `.*\/`$/ {
           path = substr($0, 6, length($0)-7)
           n = split(path, parts, "/")
@@ -71,14 +64,14 @@ case "${1:-help}" in
         show && /^\| \[/ {
           split($0, fields, " \\| ")
           split(fields[1], name, /[][]/)
-          sub(/ \|$/, "", fields[col])
-          printf "  %-34s %s\n", name[2], fields[col]
+          sub(/ \|$/, "", fields[2])
+          printf "  %-34s %s\n", name[2], fields[2]
         }
         END { if (!found) { print "No file guide for: " dir; exit 2 } }
       ' platforms/{data_generation,workstation,jetson,jetson/agent_and_chat}/README.md analysis/README.md report/README.md
     fi
-    # The first text block in each root README doubles as the terminal directory map.
-    exec awk '/^```text$/ {show=1; next} show && /^```$/ {exit} show {print}' "$guide" ;;
+    # The first text block in README.md doubles as the terminal directory map.
+    exec awk '/^```text$/ {show=1; next} show && /^```$/ {exit} show {print}' README.md ;;
   summary)
     check_local_command "$@"
     exec cat results/closure/overview.md ;;

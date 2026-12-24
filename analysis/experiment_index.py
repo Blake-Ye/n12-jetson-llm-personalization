@@ -202,55 +202,49 @@ def repeats(cases):
     return raw,summary
 
 def render(scores,pairs,spread,inventory):
-    md=['# N12 · Experimental results / 实验结果','',
-        '[Q4 vs Q8 / 量化对照](8bit.md) · [30 configurations / 主测](precision.csv) · [14 confirmation runs / 条件确认](precision_condition.csv)','',
+    md=['# N12 · Experimental results','',
+        '[Q4 vs Q8](8bit.md) · [30 configurations](precision.csv) · [14 confirmation runs](precision_condition.csv)','',
         'The original runs below include earlier Q8 measurements. The Q4/Q8 study above pairs the later Q8 runs separately.','',
-        '下表保留早期 Q8 测量。上方量化对照使用后续 Q8 复测结果，两个批次分开统计。','',
-        '[Q4 / 四位量化](4bit.md) · [Overview / 概览](overview.md) · [Tasks / 题型](by_task.csv) · [Matched traces / 匹配轨迹](matched_precision.csv)','',
-        '[Metrics / 指标](metrics.csv) · [Paired intervals / 配对区间](paired.csv) · [Repeats / 逐轮复测](rounds.csv) · [Variation / 波动](spread.csv)','',
+        '[Q4](4bit.md) · [Overview](overview.md) · [Tasks](by_task.csv) · [Matched traces](matched_precision.csv)','',
+        '[Metrics](metrics.csv) · [Paired intervals](paired.csv) · [Repeats](rounds.csv) · [Variation](spread.csv)','',
         '`./n12 verify-report` checks the archive. `./n12 report` regenerates the files.','',
-        '`./n12 verify-report` 只读核验，`./n12 report` 重新生成文件。','',
-        '## Run labels / 实验代号','',
+        '## Run labels','',
         'Minimal = Base · Neither = Prompt · E0 = Standard LoRA · E3 = Branch LoRA · E4 = Balanced LoRA','',
         *inventory,
-        '## Main test / 主测试','',
-        'Each configuration ran 400 cases. Strict success requires both the plan and the final diagnosis. Energy per success includes failed requests.','',
-        '每组 400 题。调用计划和最终诊断均通过才计为严格成功。每成功能耗为全部题目的总焦耳除以严格通过数。','']
+        '## Main test','',
+        'Each configuration ran 400 cases. Strict success requires both the plan and the final diagnosis. Energy per success includes failed requests.','']
     for platform,scope in [
-        ('Jetson','15 W, whole-board VDD_IN, one request at a time. Includes tool replay; excludes warm-up and cooling. / 整板功耗，单请求，含工具回放，不含预热与冷却。'),
-        ('Frigg','GPU only, batch size 16. Time covers the batches processing each case. / 仅统计 GPU，批量 16，时间为每题参与的批量生成时长。')]:
+        ('Jetson','15 W, whole-board VDD_IN, one request at a time. Includes tool replay; excludes warm-up and cooling.'),
+        ('Frigg','GPU only, batch size 16. Time covers the batches processing each case.')]:
         md.extend([f'### {platform}', '', scope, '',
-                   '|Model / 模型|Pass / 通过|Strict / 成功率|Conditional / 条件|W|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|',
+                   '|Model|Pass|Strict|Conditional|W|s/query|J/query|J/success|',
                    '|---|---:|---:|---:|---:|---:|---:|---:|'])
         for x in scores:
             if x['platform']==platform:
                 md.append(f"|[{x['model']}](../../{x['summary']})|{x['strict_count']}/400|{x['strict_fraction']:.2%}|{x['conditional_strict']:.2%}|{x['mean_w']:.2f}|{x['seconds_per_query']:.3f}|{x['j_per_query']:.2f}|{x['j_per_success']:.2f}|")
         md.append('')
-    md.extend(['## Jetson · Paired differences / 配对差值','',
+    md.extend(['## Jetson · Paired differences','',
         'Left minus right, with 95% percentile intervals from 10,000 paired bootstrap draws over 52 scenario groups (seed 42). Ratios are recomputed per draw; zero denominators are excluded. Intervals cover case mix only, without multiplicity correction.','',
-        '左减右。以 52 个场景组为单位配对重采样 10,000 次，种子 42，取 95% 百分位区间。每次重新计算比值，剔除零分母。区间只反映场景组成变化，未校正多重比较。','',
-        '|Left vs right / 左与右|Wins / losses 新增与丢失|Δ strict (pp) / 成功率差|Δ s/query 秒/题|Δ J/query 焦耳/题|Δ J/success 焦耳/成功|','|---|---:|---:|---:|---:|---:|'])
+        '|Left vs right|Wins / losses|Δ strict (pp)|Δ s/query|Δ J/query|Δ J/success|','|---|---:|---:|---:|---:|---:|'])
     for p in pairs:
         if p['platform']=='Jetson' and (p['left'],p['right']) in KEY:
             def cell(k):
                 return f"{p[k]:+.2f} [{p[k+'_low']:+.2f}, {p[k+'_high']:+.2f}]"
             md.append(f"|{p['left']} vs {p['right']}|{p['wins']} / {p['losses']}|"+'|'.join(cell(k) for k in ['strict_pp','seconds_per_query','j_per_query','j_per_success'])+'|')
     md.extend(['','The CSV lists all within-platform pairs and valid draw counts. Frigg has only run-level GPU energy measurements.','',
-        'CSV 包含所有同平台配对和有效抽样次数。Frigg 仅提供整轮 GPU 能耗。','',
-        '## Jetson · Repeated runs / 重复测量','',
+        '## Jetson · Repeated runs','',
         'Three warm runs used the same 40 cases in the same order, ten per task type. Values are mean ± sample SD [min, max]. Power is total energy divided by request time.','',
-        '每类固定抽取 10 题，共 40 题，按相同顺序运行三轮，每轮预热。表中为均值 ± 轮间样本标准差 [最小值, 最大值]，功率为总焦耳除以请求总时长。','',
-        '|Model / 模型|W|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|','|---|---:|---:|---:|---:|'])
+        '|Model|W|s/query|J/query|J/success|','|---|---:|---:|---:|---:|'])
     for label in REPS.values():
         entries=[p for p in spread if p['model']==label and p['metric']!='strict_count']
         if entries:
             md.append(f'|{label}|'+ '|'.join(f"{s['mean']:.3f} ± {s['sd']:.3f} [{s['minimum']:.3f}, {s['maximum']:.3f}]" for s in entries)+'|')
         else:
-            md.append(f'|{label}|Pending / 未满三轮|—|—|—|')
-    md.extend(['','These repeats measure short-term variation on the subset. / 复测只反映固定子集的短期波动。','',
-        '## Related records / 相关记录','',
-        '[Live trials / 现场](supplement.md) · [Training / 训练](../../docs/reports/WEIGHTED_LORA.md) · [Jetson Q4](../../docs/reports/ORIN_WEIGHTED.md) · [Branch LoRA](../../docs/reports/E3_RESULTS.md) · [Cache / 缓存](../../docs/reports/PROMPT_CACHE.md) · [Prompt](../../docs/reports/MAIN_METRICS.md)','',
-        '[Balanced LoRA](../e4/README.md) · [Design / 设计](../e4/design.md)'])
+            md.append(f'|{label}|Fewer than three runs|—|—|—|')
+    md.extend(['','These repeats measure short-term variation on the subset.','',
+        '## Related records','',
+        '[Live trials](supplement.md) · [Training](../../docs/reports/WEIGHTED_LORA.md) · [Jetson Q4](../../docs/reports/ORIN_WEIGHTED.md) · [Branch LoRA](../../docs/reports/E3_RESULTS.md) · [Cache](../../docs/reports/PROMPT_CACHE.md) · [Prompt](../../docs/reports/MAIN_METRICS.md)','',
+        '[Balanced LoRA](../e4/README.md) · [Design](../e4/design.md)'])
     return '\n'.join(md)+'\n'
 
 KEY=[('0.6B E3 Q4','0.6B E0 Q4'),('0.6B E4 Q4','0.6B E3 Q4'),('0.6B E4 Q4','0.6B E0 Q4'),

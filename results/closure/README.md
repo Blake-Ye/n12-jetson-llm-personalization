@@ -1,48 +1,42 @@
-# N12 · Experimental results / 实验结果
+# N12 · Experimental results
 
-[Q4 vs Q8 / 量化对照](8bit.md) · [30 configurations / 主测](precision.csv) · [14 confirmation runs / 条件确认](precision_condition.csv)
+[Q4 vs Q8](8bit.md) · [30 configurations](precision.csv) · [14 confirmation runs](precision_condition.csv)
 
 The original runs below include earlier Q8 measurements. The Q4/Q8 study above pairs the later Q8 runs separately.
 
-下表保留早期 Q8 测量。上方量化对照使用后续 Q8 复测结果，两个批次分开统计。
+[Q4](4bit.md) · [Overview](overview.md) · [Tasks](by_task.csv) · [Matched traces](matched_precision.csv)
 
-[Q4 / 四位量化](4bit.md) · [Overview / 概览](overview.md) · [Tasks / 题型](by_task.csv) · [Matched traces / 匹配轨迹](matched_precision.csv)
-
-[Metrics / 指标](metrics.csv) · [Paired intervals / 配对区间](paired.csv) · [Repeats / 逐轮复测](rounds.csv) · [Variation / 波动](spread.csv)
+[Metrics](metrics.csv) · [Paired intervals](paired.csv) · [Repeats](rounds.csv) · [Variation](spread.csv)
 
 `./n12 verify-report` checks the archive. `./n12 report` regenerates the files.
 
-`./n12 verify-report` 只读核验，`./n12 report` 重新生成文件。
-
-## Run labels / 实验代号
+## Run labels
 
 Minimal = Base · Neither = Prompt · E0 = Standard LoRA · E3 = Branch LoRA · E4 = Balanced LoRA
 
-## Coverage / 数据范围
+## Coverage
 
-|Data / 数据|Runs / 记录|Scope / 范围|
+|Data|Runs|Scope|
 |---|---|---|
-|[v6](metrics.csv)|Jetson 20, Frigg 9|400 cases each / 每组 400 题|
-|[Pairs / 配对](paired.csv)|Jetson 190, Frigg 36|Within platform / 同平台比较|
-|[Training / 训练](training.csv)|12 runs / 次|GPU energy includes validation. One run per configuration. / GPU 能耗包含验证，每种配置仅训练一次。|
-|[conditional-v1](generalization.csv)|Frigg 16 × (200 + 100)|Conditional and parallel cases used for selection / 选模用条件题和并行题|
-|[Subset / 条件子集](generalization.csv)|Frigg 1.7B, 4B E0 Q4 × 200|Reused questions / 沿用上述条件题|
-|[closure](generalization.csv)|Jetson 3|First blind set / 首次盲测：1.7B E0 Q4, E3 Q4/Q8|
-|[e4-confirmation](generalization.csv)|Jetson 12|Known dependencies across three sizes / 三个尺寸，已知工具依赖|
-|[Errors / 错误](errors.csv) · [E3 Q8](failures.csv)|29 + 33|Main and generalization runs / 主测与泛化，前五类错误互斥|
-|[Repeats / 复测](rounds.csv) · [Spread / 波动](spread.csv)|9 × 3 × 40|Fixed cases / 固定题目|
-|[Live / 现场](live.csv)|176/180 valid / 有效|6 conditions / 六种条件|
-|[Cache / 缓存](cache.csv) · [Thermals / 温度](thermal.csv)|4 cases × 3 modes × 3 runs|Additional runs / 追加实验|
-|[Calibration / 校准](../../docs/reports/IMATRIX_06.md) · [External control / 外部对照](../flash-conditional/comparison.json) · [Prompt](../../docs/reports/PROMPT_RESEARCH.md)|Historical / 历史|Outside the main table / 未纳入主表|
-|[Earlier cache study / 早期缓存实验](../../docs/reports/PROMPT_CACHE.md)|Agent 4, replay 8|Prompt v2, 3 modes × 3 runs / 三种模式各三轮|
+|[v6](metrics.csv)|Jetson 20, Frigg 9|400 cases each|
+|[Pairs](paired.csv)|Jetson 190, Frigg 36|Within platform|
+|[Training](training.csv)|12 runs|GPU energy includes validation. One run per configuration.|
+|[conditional-v1](generalization.csv)|Frigg 16 × (200 + 100)|Conditional and parallel cases used for selection|
+|[Subset](generalization.csv)|Frigg 1.7B, 4B E0 Q4 × 200|Reused questions|
+|[closure](generalization.csv)|Jetson 3|First blind set: 1.7B E0 Q4, E3 Q4/Q8|
+|[e4-confirmation](generalization.csv)|Jetson 12|Known dependencies across three sizes|
+|[Errors](errors.csv) · [E3 Q8](failures.csv)|29 + 33|Main and generalization runs; the first five error categories are mutually exclusive|
+|[Repeats](rounds.csv) · [Spread](spread.csv)|9 × 3 × 40|Fixed cases|
+|[Live](live.csv)|176/180 valid|6 conditions|
+|[Cache](cache.csv) · [Thermals](thermal.csv)|4 cases × 3 modes × 3 runs|Additional runs|
+|[Calibration](../../docs/reports/IMATRIX_06.md) · [External control](../flash-conditional/comparison.json) · [Prompt](../../docs/reports/PROMPT_RESEARCH.md)|Historical|Outside the main table|
+|[Earlier cache study](../../docs/reports/PROMPT_CACHE.md)|Agent 4, replay 8|Prompt v2, 3 modes × 3 runs|
 
-## Live trials and caching / 现场试验与缓存
+## Live trials and caching
 
 The original 1.7B Branch CPU control used lifetime mean load. [Later runs](../sizes-v1/design.md) required ≥80% in three consecutive one-second windows. An [interrupted run](../sizes-v1/live/interrupted-17-e4-q8.jsonl) of 18 trials is excluded.
 
-原 1.7B Branch 的 CPU 对照使用进程生命周期平均值。后续实验要求连续三个 1 秒窗口均达到 80%。另一次中断的 18 条记录未计入。
-
-|Model / 模型|Valid /30 有效|Hits / 命中|With summary / 摘要也通过|Valid CPU /5|s/trial 秒/次|Agent J/trial 焦耳/次|
+|Model|Valid /30|Hits|With summary|Valid CPU /5|s/trial|Agent J/trial|
 |---|---:|---:|---:|---:|---:|---:|
 |1.7B E3 Q8|27|27/27|22|2|3.91|39.83|
 |1.7B E4 Q8|30|30/30|30|5|3.48|34.68|
@@ -53,13 +47,9 @@ The original 1.7B Branch CPU control used lifetime mean load. [Later runs](../si
 
 Validity follows `fixture_ok`. A hit requires the requested probe to succeed and the status to match. Power includes the workload and board baseline. GPU control readings precede inference, which can change utilization.
 
-有效性沿用 `fixture_ok`。命中要求指定探针成功且状态正确。整板功率包含负载和系统底耗。GPU 对照在推理前采集，推理本身可能影响读数。
-
 Cache off → prefix reuse, 12 requests per mode. Event matching ignores random call IDs but checks calls, arguments, results and final text. Model hashes were not recorded per request.
 
-关闭缓存 → 前缀复用，每种模式 12 题次。事件匹配核对工具、参数、结果和最终文本，忽略随机调用编号。没有逐题记录模型哈希。
-
-|Model / 模型|s/query 秒/题|J/query 焦耳/题|Saving / 节能|Prefill / 预填|Matched /12 一致|Plan /12 计划正确|
+|Model|s/query|J/query|Saving|Prefill|Matched /12|Plan /12|
 |---|---:|---:|---:|---:|---:|---:|
 |1.7B E4 Q8|4.77→3.10|53.36→35.98|32.6%|2242.2→180.5|12|12→12|
 |0.6B E3 Q8|2.29→1.57|23.60→16.38|30.6%|2242.2→180.5|12|12→12|
@@ -67,13 +57,11 @@ Cache off → prefix reuse, 12 requests per mode. Event matching ignores random 
 |4B E0 Q4|11.46→6.85|119.61→74.32|37.9%|2242.2→180.5|12|9→9|
 |4B E4 Q4|10.59→5.98|110.00→64.60|41.3%|2242.2→180.5|12|12→12|
 
-## Jetson · Conditional cases / 条件题
+## Jetson · Conditional cases
 
 Each set contains 100 questions with two observations each: stop or continue. Both must pass for pair credit. [Paired intervals](conditional_paired.csv) use 10,000 draws of whole pairs within each set.
 
-每个集合含 100 个问题，每题各有应停和应继续两种观测。两题均严格通过才算一对通过。[配对区间](conditional_paired.csv)在各集合内按整对重采样 10,000 次。
-
-|Set / 集合|Model / 配置|Strict /200 通过|Pairs /100 成对|Stop /100 应停|Continue /100 应继续|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|
+|Set|Model|Strict /200|Pairs /100|Stop /100|Continue /100|s/query|J/query|J/success|
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 |closure|1.7B E0 Q4|87|19|62|25|3.36|36.82|84.64|
 |closure|1.7B E3 Q4|142|55|85|57|3.22|35.03|49.34|
@@ -91,17 +79,15 @@ Each set contains 100 questions with two observations each: stop or continue. Bo
 |e4-confirmation|0.6B E3 Q4|121|44|71|50|2.16|20.26|33.49|
 |e4-confirmation|0.6B E4 Q4|121|47|70|51|1.97|18.46|30.52|
 
-## Main test / 主测试
+## Main test
 
 Each configuration ran 400 cases. Strict success requires both the plan and the final diagnosis. Energy per success includes failed requests.
 
-每组 400 题。调用计划和最终诊断均通过才计为严格成功。每成功能耗为全部题目的总焦耳除以严格通过数。
-
 ### Jetson
 
-15 W, whole-board VDD_IN, one request at a time. Includes tool replay; excludes warm-up and cooling. / 整板功耗，单请求，含工具回放，不含预热与冷却。
+15 W, whole-board VDD_IN, one request at a time. Includes tool replay; excludes warm-up and cooling.
 
-|Model / 模型|Pass / 通过|Strict / 成功率|Conditional / 条件|W|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|
+|Model|Pass|Strict|Conditional|W|s/query|J/query|J/success|
 |---|---:|---:|---:|---:|---:|---:|---:|
 |[0.6B Minimal Q4](../../results/orin-weighted-v6/0.6B-base/summary.json)|15/400|3.75%|3.00%|9.37|2.114|19.81|528.35|
 |[0.6B Neither Q4](../../results/orin-weighted-v6/0.6B-neither/summary.json)|51/400|12.75%|6.00%|9.53|2.360|22.50|176.47|
@@ -126,9 +112,9 @@ Each configuration ran 400 cases. Strict success requires both the plan and the 
 
 ### Frigg
 
-GPU only, batch size 16. Time covers the batches processing each case. / 仅统计 GPU，批量 16，时间为每题参与的批量生成时长。
+GPU only, batch size 16. Time covers the batches processing each case.
 
-|Model / 模型|Pass / 通过|Strict / 成功率|Conditional / 条件|W|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|
+|Model|Pass|Strict|Conditional|W|s/query|J/query|J/success|
 |---|---:|---:|---:|---:|---:|---:|---:|
 |[0.6B Minimal BF16](../../results/n12-v7-06bmlHU0hrz/logs/eval_summary.json)|8/400|2.00%|0.00%|271.30|2.192|49.05|2452.33|
 |[0.6B Neither BF16](../../results/n12-v7-06bmlHU0hrz/logs/eval_summary.json)|79/400|19.75%|15.00%|358.55|2.533|70.65|357.73|
@@ -140,13 +126,11 @@ GPU only, batch size 16. Time covers the batches processing each case. / 仅统�
 |[4B Neither BF16](../../results/n12-weighted-4bB6mqWuig/logs/eval_summary.json)|180/400|45.00%|2.00%|441.54|5.010|162.97|362.15|
 |[4B E0 BF16](../../results/n12-weighted-4bB6mqWuig/logs/eval_summary.json)|371/400|92.75%|89.00%|403.06|3.458|122.27|131.83|
 
-## Jetson · Paired differences / 配对差值
+## Jetson · Paired differences
 
 Left minus right, with 95% percentile intervals from 10,000 paired bootstrap draws over 52 scenario groups (seed 42). Ratios are recomputed per draw; zero denominators are excluded. Intervals cover case mix only, without multiplicity correction.
 
-左减右。以 52 个场景组为单位配对重采样 10,000 次，种子 42，取 95% 百分位区间。每次重新计算比值，剔除零分母。区间只反映场景组成变化，未校正多重比较。
-
-|Left vs right / 左与右|Wins / losses 新增与丢失|Δ strict (pp) / 成功率差|Δ s/query 秒/题|Δ J/query 焦耳/题|Δ J/success 焦耳/成功|
+|Left vs right|Wins / losses|Δ strict (pp)|Δ s/query|Δ J/query|Δ J/success|
 |---|---:|---:|---:|---:|---:|
 |0.6B E3 Q8 vs 0.6B E0 Q4|55 / 20|+8.75 [+2.37, +15.74]|-0.13 [-0.19, -0.06]|+1.01 [+0.45, +1.75]|-1.28 [-4.21, +0.56]|
 |0.6B E3 Q4 vs 0.6B E0 Q4|50 / 53|-0.75 [-9.85, +7.55]|+0.12 [+0.05, +0.20]|+1.18 [+0.46, +1.97]|+1.84 [-1.23, +6.31]|
@@ -170,15 +154,11 @@ Left minus right, with 95% percentile intervals from 10,000 paired bootstrap dra
 
 The CSV lists all within-platform pairs and valid draw counts. Frigg has only run-level GPU energy measurements.
 
-CSV 包含所有同平台配对和有效抽样次数。Frigg 仅提供整轮 GPU 能耗。
-
-## Jetson · Repeated runs / 重复测量
+## Jetson · Repeated runs
 
 Three warm runs used the same 40 cases in the same order, ten per task type. Values are mean ± sample SD [min, max]. Power is total energy divided by request time.
 
-每类固定抽取 10 题，共 40 题，按相同顺序运行三轮，每轮预热。表中为均值 ± 轮间样本标准差 [最小值, 最大值]，功率为总焦耳除以请求总时长。
-
-|Model / 模型|W|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|
+|Model|W|s/query|J/query|J/success|
 |---|---:|---:|---:|---:|
 |1.7B E0 Q4|10.955 ± 0.007 [10.949, 10.963]|3.293 ± 0.003 [3.290, 3.295]|36.079 ± 0.007 [36.073, 36.086]|42.446 ± 0.008 [42.439, 42.454]|
 |1.7B E3 Q4|10.912 ± 0.003 [10.909, 10.915]|3.238 ± 0.001 [3.237, 3.240]|35.337 ± 0.009 [35.328, 35.345]|42.833 ± 0.010 [42.822, 42.842]|
@@ -190,10 +170,10 @@ Three warm runs used the same 40 cases in the same order, ten per task type. Val
 |4B E0 Q4|10.872 ± 0.008 [10.864, 10.880]|7.277 ± 0.005 [7.272, 7.282]|79.121 ± 0.010 [79.110, 79.131]|85.536 ± 0.011 [85.525, 85.547]|
 |4B E4 Q4|10.852 ± 0.004 [10.847, 10.854]|6.844 ± 0.003 [6.840, 6.846]|74.265 ± 0.027 [74.239, 74.293]|76.169 ± 0.028 [76.142, 76.198]|
 
-These repeats measure short-term variation on the subset. / 复测只反映固定子集的短期波动。
+These repeats measure short-term variation on the subset.
 
-## Related records / 相关记录
+## Related records
 
-[Live trials / 现场](supplement.md) · [Training / 训练](../../docs/reports/WEIGHTED_LORA.md) · [Jetson Q4](../../docs/reports/ORIN_WEIGHTED.md) · [Branch LoRA](../../docs/reports/E3_RESULTS.md) · [Cache / 缓存](../../docs/reports/PROMPT_CACHE.md) · [Prompt](../../docs/reports/MAIN_METRICS.md)
+[Live trials](supplement.md) · [Training](../../docs/reports/WEIGHTED_LORA.md) · [Jetson Q4](../../docs/reports/ORIN_WEIGHTED.md) · [Branch LoRA](../../docs/reports/E3_RESULTS.md) · [Cache](../../docs/reports/PROMPT_CACHE.md) · [Prompt](../../docs/reports/MAIN_METRICS.md)
 
-[Balanced LoRA](../e4/README.md) · [Design / 设计](../e4/design.md)
+[Balanced LoRA](../e4/README.md) · [Design](../e4/design.md)

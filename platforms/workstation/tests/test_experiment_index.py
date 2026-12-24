@@ -104,7 +104,8 @@ def test_conditional_intervals_use_paired_requests():
 def test_navigation_links():
     pages=[ROOT/'README.md',ROOT/'results/README.md',index.OUT/'README.md',*ROOT.glob('docs/**/*.md')]
     pages.extend(ROOT.glob('platforms/*/README.md'))
-    pages.extend([ROOT/'README.zh-CN.md', ROOT/'platforms/jetson/agent_and_chat/README.md'])
+    pages.extend((ROOT/'platforms/jetson/agent_and_chat'/name) for name in
+                 ('README.md', 'models/README.md', 'runtime/README.md'))
     pages.extend([ROOT/'analysis/README.md', ROOT/'report/README.md', index.OUT/'overview.md',
                   index.OUT/'4bit.md'])
     for path in pages:

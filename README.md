@@ -1,7 +1,5 @@
 # N12 · On-device diagnostics with Qwen3 on Jetson Orin Nano
 
-English · [简体中文](README.zh-CN.md)
-
 N12 uses six read-only tools to query system load, power, temperatures, services, processes and logs. The model chooses the calls and returns a diagnosis with evidence IDs. It can recommend an action but cannot execute it.
 
 [Paper](report/paper/N12_paper.pdf) · [Results](results/README.md) · [Reproduction](docs/reproduction.md) · [Energy calculator](docs/n12-energy.html)
@@ -80,6 +78,6 @@ report/paper/                        LaTeX source, figures, N12_paper.pdf, Overl
 docs/                                reproduction.md, precision.md, reports/
 ```
 
-`./n12 map` prints the directory tree. `./n12 map n12_chat` lists files and their purpose. Both commands use the terminal locale to select English or Chinese. [N12.code-workspace](N12.code-workspace) groups related files in VS Code.
+`./n12 map` prints the directory tree. `./n12 map n12_chat` lists files and their purpose. [N12.code-workspace](N12.code-workspace) groups related files in VS Code.
 
 [Dataset generation](platforms/data_generation/README.md) · [Training and scoring](platforms/workstation/README.md) · [Jetson](platforms/jetson/README.md) · [Analysis](analysis/README.md) · [Prompt ablations](docs/reports/ABLATION.md)
