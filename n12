@@ -11,7 +11,7 @@ N12 | Qwen3 diagnostics on Jetson Orin Nano
   ./n12 summary           Show Jetson results without Python
   ./n12 verify-report     Check archived tables against the logs
   ./n12 report            Regenerate tables and reports from local logs
-  ./n12 paper             Verify results and build the PDF and Overleaf archive
+  ./n12 paper             Verify results and build the PDF
   ./n12 test              Run local tests and check documentation links
   ./n12 python SCRIPT     Run a script in the project environment
   ./n12 distill --help    Show teacher trace collection and SFT export options
@@ -92,15 +92,7 @@ case "${1:-help}" in
     if [[ $1 == verify-report ]]; then exit 0; fi
     MPLCONFIGDIR=/tmp/mpl uv run --no-project --offline --with matplotlib python report/paper/scripts/make_figures.py
     cd report/paper
-    TECTONIC_CACHE_DIR="$PWD/../../.build/tex-cache" ../../.build/tectonic --only-cached N12_paper.tex
-    rm -f N12_paper-Overleaf.zip
-    zip -rq N12_paper-Overleaf.zip N12_paper.tex scripts/make_figures.py scripts/make_diagrams.py \
-      figures/fig1_system_architecture.pdf figures/fig2_quantization_mechanism.pdf \
-      figures/fig3_pareto_precision.pdf figures/fig4_conditional_throughput.pdf \
-      figures/fig5_memory_growth.pdf figures/fig6_energy_mechanics.pdf \
-      figures/fig7_energy_payback.pdf figures/fig8_observer_effect.pdf \
-      figures/fig1_system_architecture.svg figures/fig2_quantization_mechanism.svg \
-      figures/fig8_observer_effect.svg ;;
+    TECTONIC_CACHE_DIR="$PWD/../../.build/tex-cache" ../../.build/tectonic --only-cached N12_paper.tex ;;
   metrics|audit|run|train|eval|collect|base4b|ablate)
     exec bash platforms/workstation/run_frigg_jobs.sh "$@" ;;
   *) usage >&2; exit 2 ;;

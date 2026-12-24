@@ -25,10 +25,8 @@ results/*/logs/trainer_log_history.json
 !results/n12-v6-paper7w0Gziax/
 !results/n12-v6-ablcJ4g5R3I/
 
-!results/cache-AYIcjim2/
 !results/orin-agent/
 !results/n12-v6-refinemLyggsJ5/
-!results/n12-v6-branchmqSeg9XZ/
 !results/n12-v6-groundLT1uKE3h/
 
 !results/n12-v7-06bmlHU0hrz/
@@ -36,7 +34,6 @@ results/*/logs/trainer_log_history.json
 !results/n12-weighted-4bB6mqWuig/
 !results/orin-weighted-v6/
 !results/frigg-imatrix-06/
-!results/n12-comparison/
 !results/conditional-F95MKzQx/
 !results/follow-80G4wjLA/
 

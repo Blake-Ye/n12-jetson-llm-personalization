@@ -29,8 +29,7 @@ Minimal = Base · Neither = Prompt · E0 = Standard LoRA · E3 = Branch LoRA · 
 |[Repeats](rounds.csv) · [Spread](spread.csv)|9 × 3 × 40|Fixed cases|
 |[Live](live.csv)|176/180 valid|6 conditions|
 |[Cache](cache.csv) · [Thermals](thermal.csv)|4 cases × 3 modes × 3 runs|Additional runs|
-|[Calibration](../../docs/reports/IMATRIX_06.md) · [External control](../flash-conditional/comparison.json) · [Prompt](../../docs/reports/PROMPT_RESEARCH.md)|Historical|Outside the main table|
-|[Earlier cache study](../../docs/reports/PROMPT_CACHE.md)|Agent 4, replay 8|Prompt v2, 3 modes × 3 runs|
+|[Calibration](../frigg-imatrix-06/) · [External control](../flash-conditional/comparison.json)|Historical|Outside the main table|
 
 ## Live trials and caching
 
@@ -174,6 +173,4 @@ These repeats measure short-term variation on the subset.
 
 ## Related records
 
-[Live trials](supplement.md) · [Training](../../docs/reports/WEIGHTED_LORA.md) · [Jetson Q4](../../docs/reports/ORIN_WEIGHTED.md) · [Branch LoRA](../../docs/reports/E3_RESULTS.md) · [Cache](../../docs/reports/PROMPT_CACHE.md) · [Prompt](../../docs/reports/MAIN_METRICS.md)
-
-[Balanced LoRA](../e4/README.md) · [Design](../e4/design.md)
+[Live trials](supplement.md) · [Balanced LoRA](../e4/README.md) · [Design](../e4/design.md)

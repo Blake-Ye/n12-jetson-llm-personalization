@@ -49,7 +49,7 @@ Each cell lists precisions with complete logs for all 400 cases. Workstation run
 
 Base uses a short instruction. Prompt adds rules and examples. Standard LoRA gives key fields more weight. Branch LoRA adds paired conditional decisions. Balanced LoRA also balances wording and standardizes summaries.
 
-[Paper](../../report/paper/N12_paper.pdf) · [Payback calculator](../../docs/n12-energy.html) · [All results](README.md) · [Raw log index](precision.csv)
+[Paper](../../report/paper/N12_paper.pdf) · [All results](README.md) · [Raw log index](precision.csv)
 
 [Task breakdown](precision_tasks.csv) · [4-bit vs 8-bit](8bit.md) · [Conditional pairs](precision_condition.csv) · [Live trials](live.csv) · [Cache](cache.csv)
 

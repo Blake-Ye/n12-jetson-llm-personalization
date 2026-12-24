@@ -40,7 +40,7 @@ The archived scorer accepted two summaries that wrote MW instead of mW. Rejectin
 
 ## Reproduction
 
-[Standard LoRA script](../../platforms/workstation/lora_training/train_by_variant/train_standard_lora.sh) · [Metric definitions](../../docs/reports/MAIN_METRICS.md)
+[Standard LoRA script](../../platforms/workstation/lora_training/train_by_variant/train_standard_lora.sh)
 
 The Frigg run directory contains `backbone/`, `v6/`, `prompts/` and `train_scripts/`. The shell script and dereferenced Python modules share `train_scripts/`.
 

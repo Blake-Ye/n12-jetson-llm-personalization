@@ -243,8 +243,7 @@ def render(scores,pairs,spread,inventory):
             md.append(f'|{label}|Fewer than three runs|—|—|—|')
     md.extend(['','These repeats measure short-term variation on the subset.','',
         '## Related records','',
-        '[Live trials](supplement.md) · [Training](../../docs/reports/WEIGHTED_LORA.md) · [Jetson Q4](../../docs/reports/ORIN_WEIGHTED.md) · [Branch LoRA](../../docs/reports/E3_RESULTS.md) · [Cache](../../docs/reports/PROMPT_CACHE.md) · [Prompt](../../docs/reports/MAIN_METRICS.md)','',
-        '[Balanced LoRA](../e4/README.md) · [Design](../e4/design.md)'])
+        '[Live trials](supplement.md) · [Balanced LoRA](../e4/README.md) · [Design](../e4/design.md)'])
     return '\n'.join(md)+'\n'
 
 KEY=[('0.6B E3 Q4','0.6B E0 Q4'),('0.6B E4 Q4','0.6B E3 Q4'),('0.6B E4 Q4','0.6B E0 Q4'),
@@ -253,44 +252,6 @@ KEY=[('0.6B E3 Q4','0.6B E0 Q4'),('0.6B E4 Q4','0.6B E3 Q4'),('0.6B E4 Q4','0.6B
      ('1.7B E4 Q4','4B E4 Q4'),('1.7B E4 Q8','0.6B E4 Q8'),('1.7B E4 Q8','1.7B E3 Q8'),('1.7B E4 Q4','1.7B E3 Q4'),
      ('1.7B E4 Q8','4B E0 Q4'),('1.7B E4 Q8','1.7B E4 Q4'),('1.7B E3 Q4','1.7B E0 Q4'),('1.7B E3 Q8','1.7B E3 Q4'),('1.7B E3 Q8','4B E0 Q4'),
      ('0.6B E3 Q8','0.6B E0 Q4'),('1.7B E3 Q4','4B E0 Q4')]
-
-# Validate cross-table consistency before comparing or publishing the generated files.
-def check_tables(scores,root=ROOT/'docs/reports'):
-    # Match each method explicitly. Never search and replace an energy value in prose.
-    docs={n:(root/n).read_text().splitlines() for n in
-          ['WEIGHTED_LORA.md','ORIN_WEIGHTED.md','N12_COMPARISON.md','E3_RESULTS.md']}
-    def validate(name,prefix,width,expected):
-        text=docs[name]
-        if name=='N12_COMPARISON.md':
-            section='## 板端功耗和能耗' if width==8 else '## Frigg 批量测试'
-            text='\n'.join(text).split(section,1)[1].split('\n## ',1)[0].splitlines()
-        matches=[line.strip('|').split('|') for line in text
-                 if line.startswith(prefix) and line.count('|')==width+1]
-        require(len(matches)==1,f'{name}: missing or duplicate {prefix}')
-        for col,value in expected.items():
-            require(matches[0][col]==value,
-                    f"{name}: {prefix} column {col+1} has {matches[0][col]}, expected {value}")
-    for s in scores:
-        size,method,precision=s['model'].split()
-        if method=='E4' or (method=='E3' and s['model'] not in EXTRA):
-            continue  # Later controls have no row in the historical E3_RESULTS report.
-        public={'Minimal':'Base','Neither':'Prompt','E0':'LoRA','E3':'E3'}[method]
-        j=f"{s['j_per_query']:.2f}"
-        u=f"{s['j_per_success']:.2f}"
-        rate=f"{s['strict_fraction']:.2%}"
-        count=str(s['strict_count'])
-        legacy=f"|{size} {public}|"
-        if s['platform']=='Frigg':
-            short='LoRA + Minimal' if method=='E0' else method
-            validate('WEIGHTED_LORA.md',f"|{size}|[{short}](",10,{6:f"{rate} ({count})",8:j,9:u})
-            validate('N12_COMPARISON.md',legacy,11,{1:rate,8:j,9:u})
-        else:
-            if method!='E3':
-                validate('ORIN_WEIGHTED.md',f"|{size}|[{public}](",13,{6:f"{rate} ({count})",10:j,11:u})
-                validate('N12_COMPARISON.md',legacy,8,{1:count,5:j,6:u})
-            if method in ('E0','E3'):
-                validate('E3_RESULTS.md',f"|{s['model']}|",6,
-                         {1:str(round(100*s['conditional_strict'])),2:rate,4:j,5:u})
 
 def build():
     cases=lines(TEST)
@@ -302,7 +263,6 @@ def build():
         scores.append(score)
         runs[platform][label]=(score,rows,samples(rows,chunks,draws,platform=='Jetson'))
     require(len(runs['Jetson'])==14+len(sizes.ADDED) and len(runs['Frigg'])==9,'run count')
-    check_tables(scores)
     pairs=[]
     for platform,index in runs.items():
         for left,right in itertools.combinations(index,2):
@@ -333,8 +293,6 @@ def build():
     contents=conditional_and_live_report.artifacts()
     contents.update({
         "4bit.md": energy_analysis.four_bit(board, general, training_j, pairs, condition_deltas),
-        "../../docs/n12-energy.html": energy_analysis.calculator(
-            (ROOT/'docs/n12-energy.html').read_text(), board, training_j),
         "by_task.csv": encode(list(energy_analysis.by_task(board))),
         # Keep the manuscript's precision study on its original cohort.
         "matched_precision.csv": encode(list(energy_analysis.matched_precision(paper_runs))),

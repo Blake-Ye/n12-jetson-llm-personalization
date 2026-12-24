@@ -1,8 +1,7 @@
-"""Guard against transposing platform and denominator in the four summary tables."""
+"""Validate archived experiment tables, links, and directory maps."""
 import csv
 import itertools
 import re
-import shutil
 import sys
 from pathlib import Path
 
@@ -15,7 +14,7 @@ import size_metrics as sizes
 from math import comb
 
 
-def test_units_and_transcription(tmp_path):
+def test_units_and_transcription():
     with (index.OUT/'metrics.csv').open() as stream:
         rows=list(csv.DictReader(stream))
     assert len(rows)==23+len(sizes.ADDED)
@@ -24,13 +23,6 @@ def test_units_and_transcription(tmp_path):
             row[key]=float(row[key])
         assert row['j_per_query']==pytest.approx(row['total_j']/int(row['n']))
         assert row['j_per_success']==pytest.approx(row['total_j']/int(row['strict_count']))
-    for name in ['WEIGHTED_LORA.md','ORIN_WEIGHTED.md','N12_COMPARISON.md','E3_RESULTS.md']:
-        shutil.copyfile(ROOT/'docs/reports'/name,tmp_path/name)
-    index.check_tables(rows,tmp_path)
-    board=tmp_path/'ORIN_WEIGHTED.md'
-    board.write_text(board.read_text().replace('|179.67|','|162.97|'))
-    with pytest.raises(ValueError,match='expected 179.67'):
-        index.check_tables(rows,tmp_path)
 
 
 def test_pairing_only_within_platform():

@@ -17,6 +17,5 @@
 | 1.7B | [Balanced LoRA](e4/README.md) · [First blind set](closure/supplement.md) |
 | Branch studies | [0.6B ablation](conditional-F95MKzQx/) · [Branch and quantization](follow-80G4wjLA/) · [Calibration](frigg-imatrix-06/) · [External control](flash-conditional/) |
 | Baselines | [Jetson](orin-weighted-v6/) · [Frigg 0.6B](n12-v7-06bmlHU0hrz/) · [Frigg 1.7B](n12-weighted-17b8nkWam7F/) · [Frigg 4B](n12-weighted-4bB6mqWuig/) |
-| Earlier studies | [Prompts](../docs/reports/PROMPT_RESEARCH.md) · [Cache](../docs/reports/PROMPT_CACHE.md) · [Metrics](../docs/reports/MAIN_METRICS.md) |
 
 Run IDs match the archived logs. Model weights are stored separately. `./n12 verify-report` checks the tables offline; `./n12 report` regenerates them.

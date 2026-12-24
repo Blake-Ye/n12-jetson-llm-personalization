@@ -37,10 +37,10 @@ Frigg 训练使用 `projects/Lora_Training/.venv`，依赖版本见 [frigg/](../
 |`./n12 map`|按任务定位文件，无需安装 Python|
 |`./n12 summary`|查看板端结果和量化精度覆盖，无需模型|
 |`./n12 test`|运行本地数据、评分、训练逻辑及文档测试|
-|`./n12 paper`|核验并编译英文报告与 Overleaf 工程|
+|`./n12 paper`|核验并编译英文报告 PDF|
 |`./n12 verify-report`|校验结果，发现差异时退出并指出文件|
 |`./n12 report`|离线生成统一总表与 CSV|
-|`./n12 metrics`|从 v6 日志重建 [30 组七项指标表](reports/MAIN_METRICS.md)|
+|`./n12 metrics`|从 v6 日志重建历史 30 组七项指标表|
 |`./n12 distill --help`|查看采集教师轨迹和导出 SFT 样本的参数|
 |`./n12 build`|从归档轨迹离线重建 `platforms/data_generation/data/v6/`，检查数据及评测代码|
 |`./n12 audit`|本地重放 1.7B 的三组输出，核对得分和电量，不需要 GPU|
@@ -61,7 +61,7 @@ Frigg 训练使用 `projects/Lora_Training/.venv`，依赖版本见 [frigg/](../
 |`./n12 base4b`|创建新目录，只测试 Qwen3-4B Baseline 和 Prompt|
 |`./n12 ablate`|在 Frigg 上对两款模型各跑 14 组验证集提示消融|
 
-早期提示词实验可通过上面的 `audit` 命令离线复核。设计见[论文方法](reports/PAPER_RESULTS.md)和[逐项消融](reports/ABLATION.md)。
+早期提示词实验可通过上面的 `audit` 命令离线复核。
 
 ## v6 基线与原始日志
 

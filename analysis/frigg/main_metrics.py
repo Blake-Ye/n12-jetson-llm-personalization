@@ -77,6 +77,7 @@ def main():
         body += f"\n\n## Qwen3-{size}\n\n"
         body += "|实验（点击查看逐题记录）|Sample-F1|计划准确率|诊断 Macro-F1|严格成功率|推理秒/题|J/题|J/成功任务|\n"
         body += "|---|---:|---:|---:|---:|---:|---:|---:|\n" + "\n".join(lines)
+    REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / "MAIN_METRICS.md").write_text(body + "\n")
 
 

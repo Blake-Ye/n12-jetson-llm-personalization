@@ -2,7 +2,7 @@
 
 On-device read-only system diagnostics with Qwen3 (0.6B, 1.7B, 4B) on an 8 GB NVIDIA Jetson Orin Nano (15 W). Compares prompt engineering against LoRA fine-tuning across 4-bit (`Q4_K_M`) and 8-bit (`Q8_0`) GGUF weights.
 
-[Paper (PDF)](report/paper/N12_paper.pdf) · [Results](results/closure/overview.md) · [Reproduction](docs/reproduction.md) · [Energy Calculator](docs/n12-energy.html)
+[Paper (PDF)](report/paper/N12_paper.pdf) · [Results](results/closure/overview.md) · [Reproduction](docs/reproduction.md)
 
 ## Results (Jetson Orin Nano, 30 configurations)
 
@@ -88,7 +88,7 @@ platforms/jetson/                     Board scripts, ./chat launcher, energy/liv
 analysis/                             Offline table generation and log verification
 results/closure/                      Verified summary tables and CSVs
 report/paper/                         LaTeX source, figures, and N12_paper.pdf
-docs/                                 Reproduction guide and energy calculator
+docs/                                 Reproduction guide and precision protocol
 ```
 
 Run `./n12 map` for this layout or `./n12 map <folder>` for file descriptions.
