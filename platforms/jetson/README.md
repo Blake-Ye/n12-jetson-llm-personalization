@@ -1,149 +1,118 @@
-# Orin Nano 部署与验收
+# Jetson Orin Nano · Deployment and evaluation / 部署与评测
 
-目标是比较单请求条件下的完整工具计划、严格成功率和每成功任务板端焦耳。先[生成数据集](../data_generation/README.md)，Frigg 训练和量化模型，Jetson 运行诊断 Agent、终端对话与实机评测。
+[Project](../../README.md) · [项目首页](../../README.zh-CN.md) · [Agent](agent_and_chat/) · [Results / 结果](../../results/closure/precision.csv)
 
-[项目首页](../../README.md) · [Agent 子模块](agent_and_chat/) · [工作站导出](../workstation/README.md) · [读取已有结果](../../results/closure/overview.md)
+## Deployment / 部署
 
-## 本地目录与板端命令
+From the repository root, `./platforms/jetson/deploy.sh` connects to the SSH alias `orin` and installs under `~/projects/N12`. `--sync-only` updates code, prompts and evaluation inputs without installing dependencies or transferring GGUF weights. `--list` prints the board script list locally.
 
-在本机运行 `./platforms/jetson/deploy.sh --list` 可离线查看板端脚本清单。部署时脚本直接放在板端 `~/projects/N12/orin/`，例如本地的 `runtime/replay.py` 在板上仍以 `orin/replay.py` 运行。
+在仓库根目录运行 `./platforms/jetson/deploy.sh`，通过 SSH 别名 `orin` 安装至 `~/projects/N12`。`--sync-only` 只同步代码、提示词与评测输入，不安装依赖或传输权重。`--list` 在本地列出板端脚本。
 
-[诊断与对话逐文件说明](agent_and_chat/README.md#file-guide) · [诊断核心](agent_and_chat/n12_agent/agent.py) · [对话命令](agent_and_chat/n12_chat/chat_session.py)
+The installer pins llama.cpp b12782, the Qwen3 template and the stock 1.7B Q4 model. The board uses one slot, 4,096 tokens and F16 KV cache. Service, runtime and experiment scripts share the deployed `orin/` directory.
 
-## 文件速查
+安装脚本固定 llama.cpp b12782、Qwen3 模板与原版 1.7B Q4 权重。服务使用单槽、4,096 token 上下文及 F16 KV 缓存。服务、运行和实验脚本在板端统一放入 `orin/`。
 
-### `platforms/jetson/`
-
-| 文件 | 用途 |
-|---|---|
-| [chat](chat) | 在板端进入英文对话窗口，或执行 models、list、status、use。 |
-| [deploy.sh](deploy.sh) | 将运行代码、提示词及验证和测试数据同步到 Jetson，可选安装依赖。 |
-
-### `platforms/jetson/service/`
-
-| 文件 | 用途 |
-|---|---|
-| [install.sh](service/install.sh) | 准备 Python 依赖、llama.cpp、模型和聊天模板。 |
-| [start.sh](service/start.sh) | 在后台启动日常服务，健康检查通过后保存 PID。 |
-| [serve.sh](service/serve.sh) | 指定 GGUF、端口、上下文与缓存参数，前台运行 llama-server。 |
-| [model_switch.py](service/model_switch.py) | 把编号或简称映射到权重，检查进程与内存，切换失败时尝试恢复原模型。 |
-
-### `platforms/jetson/runtime/`
-
-| 文件 | 用途 |
-|---|---|
-| [check.py](runtime/check.py) | 比对数据哈希与首轮提示，确认能读取整板功率。 |
-| [guard.py](runtime/guard.py) | 监控温度、可用内存、交换空间、风扇和过流计数，超限时停止受管实验。 |
-| [size_load.py](runtime/size_load.py) | 在实验模型加载期间检查进程、硬件状态和服务就绪信号。 |
-| [replay.py](runtime/replay.py) | 将模型回复交回评分器，逐题测量延迟并对整板功率积分。 |
-
-### `platforms/jetson/experiments/`
-
-| 文件 | 用途 |
-|---|---|
-| [agent_pilot.py](experiments/agent_pilot.py) | 在 Agent 上轮换关闭缓存、题内复用和跨题前缀复用三种策略。 |
-| [closure_run.py](experiments/closure_run.py) | 执行成对条件确认题或固定测试题的重复测量。 |
-| [live_check.py](experiments/live_check.py) | 临时建立六种现场条件，分别记录独立探针和 Agent 的结果。 |
-| [load_probe.cu](experiments/load_probe.cu) | 为现场 GPU 实验生成限时 CUDA 负载。 |
-| [q8_queue.py](experiments/q8_queue.py) | 依据冻结清单逐个加载 Q8 模型并运行主测和指定确认集。 |
-| [small_q4.sh](experiments/small_q4.sh) | 运行 0.6B Branch 与 Balanced 的 Q4 对照实验。 |
-
-### `platforms/jetson/tests/`
-
-| 文件 | 用途 |
-|---|---|
-| [test_model_switch.py](tests/test_model_switch.py) | 离线检查模型编号、选择菜单、内存等待和切换保护。 |
-
-只想核对历史数据时，在本地仓库运行 `./n12 verify-report` 即可。
-
-## 重建
-
-在 N12 仓库根目录运行 `./platforms/jetson/deploy.sh`。SSH 别名为 orin，安装在 `~/projects/N12`，无需 sudo。用 `./platforms/jetson/deploy.sh --sync-only` 更新代码与回放数据，不重装依赖。脚本从 [v6 数据目录](../data_generation/data/v6/) 只同步 `val.jsonl`、`test.jsonl` 和 `manifest.json` 到板端 `data/v6/`，不同步教师轨迹、训练集、密钥或历史输出。子模块需要本地主仓库所记录的 Jetson 提交。
-
-安装锁定 uv、Python 3.12 系列、agent_and_chat/uv.lock、llama.cpp b12782 源码和 Qwen3 模板。使用 CUDA 12.6 编译 SM87，Ninja 双并发。启动用 `orin/serve.sh`，固定单槽、4096 上下文、F16 KV 和本机 18080 端口。默认权重来自 unsloth/Qwen3-1.7B-GGUF 的 Q4_K_M，文件和模板的 SHA-256 在 install.sh。此文件用于部署验收，正式量化对照要从同一源权重生成各精度。
-
-在板端执行以下命令。已有服务时跳过 start.sh。它使用 nohup，退出 SSH 后继续运行，不注册开机服务。
+On the board, `start.sh` is for an idle port with no running server. / 在板端执行；只有尚未启动服务且端口空闲时才运行 `start.sh`。
 
 ```bash
 cd ~/projects/N12
 .venv/bin/python orin/check.py
 bash orin/start.sh
-.venv/bin/python orin/replay.py --profile base
-.venv/bin/python orin/replay.py --profile prompt --cache
-.venv/bin/python -m n12_agent 'Check GPU load and power.' --backend local --model-port 18080 --telemetry jetson --profile base --trace
+./chat status
+./chat
 ```
 
-确认 `outputs/server-*.log` 的 CUDA 层卸载记录。停止前核对 `outputs/server-18080.pid` 的进程与命令行，避免操作复用的 PID。切换模型时先停止旧服务，再用 `MODEL_PATH` 指定 GGUF，同时给 replay.py 传同一路径的 `--model`。LoRA 必须合并后独立转换，文件名带 lora。原版和 LoRA 的短提示相同。
+## Chat / 对话命令
 
-## 对话和模型切换
-
-在已部署的 Jetson 上执行；旧窗口用 `quit` 退出后重新打开。若板上还没有入口，从本机项目根目录运行 `./platforms/jetson/deploy.sh --sync-only`。它不传输 GGUF 文件。
-
-```bash
-cd ~/projects/N12
-./chat models       # 英文选择菜单；切换后返回 Shell
-./chat list         # 仅列出，不进入选择菜单
-./chat status       # 核对 18080 服务、别名和模型路径
-./chat              # 使用当前权重，实时遥测，prefix 缓存
-./chat --plain      # 纯文本终端
-```
-
-| 窗口内 | 用途 |
-|---|---|
-| `/tools`、`how many tools do you have?`、`你有几个工具？` | 本地列出 6 个工具和缺失的目标参数，不发起推理 |
-| `/status`、`/models` | 检查配置、打开模型选择菜单。↑↓ 或数字定位，Enter 确认，Esc 或 q 取消 |
-| `/m 2` 或 `/model 1.7b-q8` | 切换到 1.7B Balanced Q8，成功后更新别名和提示配置 |
-| `/chain` | 回看最近一次诊断的工具链，不重新推理或采集 |
-| `/last`、`/again` | 查看上一次诊断的原始证据、用同一问题重新采集 |
-| `/trace on`、`/trace off` | 默认实时显示工具调用，启动时可加 `--no-trace` 收起。探测失败仍会显示原因 |
-| `/clear`、`/quit` | 清空本次窗口和输入历史、退出。已写入的 JSONL 不受影响 |
-
-方向键 ↑↓ 调出历史，PgUp/PgDn 翻页，Ctrl+U 清空输入。每次诊断独立采集，之前的证据不会自动作为新读数。可先输入 `Check GPU load and power.`。若要探测自己的应用，按实际目标添加 `--pid 1234`、`--health-port 8000 --health-path /health` 或 `--log-path /path/to/service.log`。模型端口不等于被诊断服务的健康端口。用 `--log outputs/requests.jsonl` 保留诊断记录。
-
-**工具链：** 英文窗口中的 `Tool chain · Round` 按模型请求工具的轮次分组。每个调用显示实际参数和证据编号（如 E001），返回时用同一编号标出读数或错误。并发调用的返回顺序可以不同。最终诊断下方列出引用的证据编号。工具目录等本地命令不会覆盖上次诊断。
-
-**直接切换：** Shell 中 `./chat use 2` 切换后返回，`./chat 2` 切换后打开窗口。菜单顶部显示当前范围和总数。用 PgUp/PgDn 翻页，Home/End 跳到首尾，或直接输入完整编号（如 `11`），Backspace 修改，Enter 确认。纯文本模式输入编号或名称，空行取消。重定向输入或输出时，`./chat models` 只显示清单。
-
-编号固定。`Active` 表示正在使用，`Missing` 表示未安装。打开菜单时还会扫描 `models/` 下的 GGUF；未配置的文件列在末尾，标记为 `Unconfigured`，不能直接加载。遇到同名文件（如 `17-lora-q8.gguf`），请使用编号、快捷名或清单对应的完整项目相对路径。
-
-| 编号 | 快捷名 | 版本 |
+| Command / 命令 | English | 中文 |
 |---|---|---|
-| 1 | `0.6b-q8` | Balanced LoRA |
-| 2 | `1.7b-q8` | Balanced LoRA |
-| 3 | `4b-q4` | Balanced LoRA |
-| 4 | `0.6b-q4` | Balanced LoRA |
-| 5 | `1.7b-q4` | Balanced LoRA |
-| 6 | `4b-q8` | Balanced LoRA |
-| 7 | `1.7b-base-q4` | 安装脚本下载的原版 |
-| 8–13 | `0.6b-branch-q4` 至 `4b-branch-q8` | Branch LoRA |
-| 14–19 | `0.6b-standard-q4` 至 `4b-standard-q8` | Standard LoRA |
-| 20–25 | `0.6b-reference-q4` 至 `4b-reference-q8` | 论文 Base 和 Prompt 共用的权重，默认 base |
-| 26–27 | `0.6b-legacy-q4`、`1.7b-legacy-q4` | 旧版 Base |
+| `./chat list` | List 27 presets and additional GGUF files. | 列出 27 个预设和额外发现的 GGUF 文件。 |
+| `./chat models`, `/models` | Select with arrows or a numeric ID. Enter applies, Esc cancels. | 方向键或编号选择，Enter 确认，Esc 取消。 |
+| `./chat use 2`, `./chat 2` | Switch and return to the shell, or switch and open chat. | 前者切换后返回终端，后者切换后进入对话。 |
+| `/m 2`, `/m 1.7b-q8` | Select 1.7B Balanced LoRA Q8. | 切换到 1.7B Balanced LoRA Q8。 |
+| `/tools`, `/status` | List probes and check settings. | 列出工具、缺失的参数和当前配置。 |
+| `/chain`, `/last`, `/again` | Replay calls, inspect readings or rerun the question. | 回看调用、查看读数或重新执行。 |
+| `/trace off`, `/trace on` | Hide or show calls grouped by round. | 关闭或开启按轮次记录的调用链。 |
+| `/clear`, `/quit` | Clear the session or exit. | 清空会话或退出。 |
 
-**如何区分 LoRA：** Standard 使用原始诊断训练集；Branch 用成对样本学习何时停止、何时继续调用工具；Balanced 在 Branch 的基础上均衡不同问法的采样。选中模型时，菜单底部会在空间足够时显示英文说明。
+`./chat --plain` uses line input. `--pid`, `--health-port`, `--health-path` and `--log-path` identify the monitored application. `--log` appends diagnostic records. Evidence IDs match each request to its result even when parallel probes finish out of order.
 
-原有短名 `0.6b`、`1.7b`、`4b`、`base` 仍分别指向 1、2、3、7。首次只有原版权重时用 `./chat use 7`。8–25 每组按 0.6B、1.7B、4B 排列，每个尺寸先 Q4 后 Q8。例如 `/m 11` 与 `/m 1.7b-branch-q8` 等效。20–25 加载后可用 `/profile prompt` 切到 Prompt 提示。
+`./chat --plain` 使用单行输入。`--pid`、`--health-port`、`--health-path` 和 `--log-path` 指定被监测应用，`--log` 追加诊断记录。并行工具可能先后返回，证据编号将结果对应到原调用。
 
-诊断工具只读。模型切换由操作员显式触发，在实验锁、进程归属和空闲检查通过后替换本项目的服务；加载失败时尝试恢复原权重。服务由所有客户端共享，评测期间不要切换。若提示已有连接，关闭其他客户端或等连接释放后再试。仅改变 `/profile` 或 `--model` 不会换权重。
+## Model presets / 模型预设
 
-**4B Q8 切换：** 卸载旧模型后，系统的 `MemAvailable` 需达到 6050 MiB 才能开始加载。等待期间窗口显示可用量和所需内存。若板上有 Q8 实验清单，程序会在等待时校验目标权重，必要时再读取同尺寸的对照权重供校验，实际只加载选中的模型。等待预算为 60 秒，文件校验和服务启动还可能额外耗时。若看到 `Restored`，用 `./chat status` 确认已恢复的模型。内存不足时可改用同版本的 4B Q4：Balanced 选 3、Branch 选 12、Standard 选 18、论文 Base 选 24。
+| ID | Shortcut / 快捷名 | Variant / 版本 |
+|---|---|---|
+| 1, 2, 3 | `0.6b-q8`, `1.7b-q8`, `4b-q4` | Balanced LoRA |
+| 4, 5, 6 | `0.6b-q4`, `1.7b-q4`, `4b-q8` | Balanced LoRA |
+| 7 | `1.7b-base-q4` | Stock download / 安装脚本下载的原版 |
+| 8–13 | `0.6b-branch-q4` … `4b-branch-q8` | Branch LoRA |
+| 14–19 | `0.6b-standard-q4` … `4b-standard-q8` | Standard LoRA |
+| 20–25 | `0.6b-reference-q4` … `4b-reference-q8` | Paper Base and Prompt weights / 论文两种提示共用权重 |
+| 26–27 | `0.6b-legacy-q4`, `1.7b-legacy-q4` | Legacy Base / 早期基线 |
 
-## 评估约定
+IDs 8–25 follow size order (0.6B, 1.7B, 4B), Q4 before Q8. `Missing` means the file is absent. `Unconfigured` means the file has no loading preset. A switch checks ownership, idle state and the experiment lock, then restarts the shared service. A failed load triggers an attempt to restore the previous model. 4B Q8 requires 6,050 MiB of available RAM.
 
-- 默认 val 四类各取首题，仅检查流程。每类五题加 `--per-type 5`。正式运行用 `--split test --per-type 0`。一次只运行一个客户端。默认关闭请求间复用，`--cache` 使用同一服务槽的前缀复用，包括同一题后续轮次。开启后记录实际 cache_n，比较前单独重启并对称预热。
-- 返回原始文本交给 Frigg 的 _case_steps 解析和打分。固定 6 次工具预算、0 重试、每轮 256 token、温度 0、关闭思考。check.py 比较两个 split 的 SHA-256 以及 Frigg 验证集首题三种提示的 UTF-8 哈希。真实 Agent 的 PydanticAI 调用只做实机连通性检查，不能混入回放成绩。
-- 每次生成独立 outputs 目录，含 metadata.json、predictions.jsonl、summary.json。检查记录条数，只有成功结束才写汇总。每题 wall_ms 从首个功率采样到末个采样，含渲染、本地 HTTP、全部推理轮次、模拟工具与评分。total_latency_ms 仅累计 HTTP 时间。截断或功率采集失败中止该轮，不能跳题后报告结果。
-- 约每 100 ms 读取 INA3221 的 VDD_IN 电压及电流，mV × mA / 10⁶ 得 W，按单调时钟梯形积分。板端总能耗包含背景功耗，未扣空闲，排除启动、模型哈希计算和题间空档。每成功任务能耗包含失败题，零成功或 Zero 时留空。不能与 Frigg 显卡能耗作同口径比较。
+编号 8–25 各组按 0.6B、1.7B、4B 排列，同尺寸先 Q4 后 Q8。`Missing` 表示未安装，`Unconfigured` 表示文件没有加载预设。切换前检查进程归属、空闲状态和实验锁，随后重启共享服务。加载失败时尝试恢复原模型。4B Q8 要求可用内存达到 6,050 MiB。
 
-## 缓存对照与 Agent 验收
+## Evaluation / 评测
 
-在板端项目根目录运行。服务端单槽，测量时不要运行第二个推理客户端。以下命令各自独立。
+The interactive `/profile prompt` uses the full prompt. The paper’s Prompt baseline uses `orin/replay.py --profile neither` with reference weights. Changing a profile does not reload weights. The `--model` path for replay must match the resident GGUF.
 
-```bash
-.venv/bin/python orin/agent_pilot.py
-.venv/bin/python -m n12_agent "Check GPU load and power." --backend local --model-port 18080 --cache-mode prefix --profile prompt --telemetry jetson
-```
+交互命令 `/profile prompt` 使用完整提示。论文的 Prompt 基线使用参考权重和 `orin/replay.py --profile neither`。切换提示配置不会替换权重。回放参数 `--model` 必须与当前加载的 GGUF 路径相符。
 
-- `replay.py` 支持 `--within`（同题复用）和 `--cache`（跨题前缀复用），均不缓存历史答案或工具返回值。
-- `agent_pilot.py` 通过 PydanticAI 跑每类一道固定验证题，轮换三种缓存模式各三轮，记录功率与 token。
-- Agent 使用 `--cache-mode off`、`within`、`prefix`；前缀复用适合此处单用户常驻服务，不能当成多租户隔离机制。
+| Setting / 设置 | English | 中文 |
+|---|---|---|
+| `orin/replay.py` | Default: one validation case per task type. `--split test --per-type 0` selects all 400 test cases. | 默认每类取一道验证题；左列参数选择全部 400 道测试题。 |
+| `--within`, `--cache` | Reuse a prefix within one query or across queries. Default: no reuse. | 分别为题内复用、跨题前缀复用，默认关闭。 |
+| `--warm-val`, `--paced` | Warm up on validation data and cool between blocks. | 验证题预热，分段冷却。 |
+| `wall_ms` | First to last power sample, including rendering, HTTP, tool replay and scoring. | 首末功率采样之间的时长，含渲染、HTTP、工具回放与评分。 |
+| `board_j` | Trapezoidal integral of whole-board VDD_IN power, sampled about every 100 ms. | 约每 100 ms 读取一次整板 VDD_IN 功率，以梯形法积分，未扣空闲功率。 |
+
+The replay budget is six calls, no retries and 256 generated tokens per turn at temperature zero. Port 18080 serves chat; isolated experiments use 18081. Output files are `metadata.json`, `predictions.jsonl` and `summary.json`.
+
+回放最多调用六次工具，不重试。每轮最多生成 256 个 token，温度为零。对话使用 18080 端口，独立实验使用 18081。输出分别为配置、逐题日志和汇总。
+
+## Files / 文件索引
+
+### `platforms/jetson/`
+
+| File / 文件 | English | 中文 |
+|---|---|---|
+| [chat](chat) | Open the board CLI or run a model command. | 在板端进入英文对话窗口，或执行 models、list、status、use。 |
+| [deploy.sh](deploy.sh) | Sync runtime code, prompts and evaluation inputs; optionally install dependencies. | 将运行代码、提示词及验证和测试数据同步到 Jetson，可选安装依赖。 |
+
+### `platforms/jetson/service/`
+
+| File / 文件 | English | 中文 |
+|---|---|---|
+| [install.sh](service/install.sh) | Install the Python environment, llama.cpp, model and template. | 准备 Python 依赖、llama.cpp、模型和聊天模板。 |
+| [start.sh](service/start.sh) | Start the default server and save its PID after the health check. | 在后台启动日常服务，健康检查通过后保存 PID。 |
+| [serve.sh](service/serve.sh) | Run llama-server with the selected weights and fixed context and cache settings. | 指定 GGUF、端口、上下文与缓存参数，前台运行 llama-server。 |
+| [model_switch.py](service/model_switch.py) | Resolve presets and verify the server and memory before switching. Attempt rollback on failure. | 把编号或简称映射到权重，检查进程与内存，切换失败时尝试恢复原模型。 |
+
+### `platforms/jetson/runtime/`
+
+| File / 文件 | English | 中文 |
+|---|---|---|
+| [check.py](runtime/check.py) | Verify split hashes, initial prompts and the board power sensor. | 比对数据哈希与首轮提示，确认能读取整板功率。 |
+| [guard.py](runtime/guard.py) | Monitor temperature, memory, swap, fan and overcurrent limits. | 监控温度、可用内存、交换空间、风扇和过流计数，超限时停止受管实验。 |
+| [size_load.py](runtime/size_load.py) | Watch process health and hardware while an experiment model loads. | 在实验模型加载期间检查进程、硬件状态和服务就绪信号。 |
+| [replay.py](runtime/replay.py) | Run closed-loop evaluation and integrate board power per query. | 将模型回复交回评分器，逐题测量延迟并对整板功率积分。 |
+
+### `platforms/jetson/experiments/`
+
+| File / 文件 | English | 中文 |
+|---|---|---|
+| [agent_pilot.py](experiments/agent_pilot.py) | Compare no cache, within-query and cross-query prefix reuse. | 在 Agent 上轮换关闭缓存、题内复用和跨题前缀复用三种策略。 |
+| [closure_run.py](experiments/closure_run.py) | Run conditional confirmation pairs or repeat a fixed test subset. | 执行成对条件确认题或固定测试题的重复测量。 |
+| [live_check.py](experiments/live_check.py) | Record control probes and agent responses under six live conditions. | 临时建立六种现场条件，分别记录独立探针和 Agent 的结果。 |
+| [load_probe.cu](experiments/load_probe.cu) | Generate a time-limited CUDA workload for live GPU checks. | 为现场 GPU 实验生成限时 CUDA 负载。 |
+| [q8_queue.py](experiments/q8_queue.py) | Run the frozen Q8 test and confirmation queue one model at a time. | 依据冻结清单逐个加载 Q8 模型并运行主测和指定确认集。 |
+| [small_q4.sh](experiments/small_q4.sh) | Compare 0.6B Branch and Balanced LoRA at Q4. | 运行 0.6B Branch 与 Balanced 的 Q4 对照实验。 |
+
+### `platforms/jetson/tests/`
+
+| File / 文件 | English | 中文 |
+|---|---|---|
+| [test_model_switch.py](tests/test_model_switch.py) | Test preset IDs, menu navigation, memory checks and recovery offline. | 离线检查模型编号、选择菜单、内存等待和切换保护。 |

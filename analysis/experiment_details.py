@@ -170,36 +170,36 @@ def inventory(general,training_rows,live_rows,cache):
     group_count=3+len(sizes.REPEATED)
     assert counts=={'conditional-v1':16,'conditional-v1-subset':2,'closure':3,'e4-confirmation':4+len(sizes.ADDED)+2}
     return [
-        '## 数据覆盖与缺口','',
-        '|数据入口|已有记录|缺口或适用范围|','|---|---|---|',
-        f'|[v6 主表](metrics.csv)|Jetson {jetson} 组、Frigg 9 组，每组 400 题|E3、E4 主测试为 Jetson，Frigg 验证集单列|',
-        f'|[同平台比较](paired.csv)|Jetson {math.comb(jetson,2)} 对、Frigg 36 对|Frigg 无逐题能耗区间|',
-        f"|[训练记录](training.csv)|{len(training_rows)} 次，含 1 次历史 v6，GPU 总耗电含验证|同方案无多随机种子复训|",
-        f"|[探索集 conditional-v1](generalization.csv)|Frigg {counts['conditional-v1']} 组，各 200 条件题和 100 并行题|已用于选模，不能当最终盲测|",
-        '|[探索集条件子集](generalization.csv)|Frigg 1.7B、4B E0 Q4 各 200 题|与上行共用请求，1.7B 是另一次测量，不能当新题|',
-        f"|[首次条件盲测 closure](generalization.csv)|Jetson {counts['closure']} 组，1.7B E0 Q4、E3 Q4/Q8|未覆盖 0.6B、4B 和 E4|",
-        f"|[条件确认集 e4-confirmation](generalization.csv)|Jetson {counts['e4-confirmation']} 组，三个尺寸|跨尺寸数据为后续追加，沿用已知工具依赖|",
-        f'|[失败分解](errors.csv) · [E3 Q8 专项明细](failures.csv)|主表 {jetson+9} 组及泛化 {len(general)} 组|前五类互斥，conditional 列仅拆分条件题失败|',
-        f'|[重复测量](rounds.csv) · [波动](spread.csv)|{group_count} 组，各 3 轮，每轮 40 题|固定子集的短期波动|',
-        f'|[现场探针](live.csv)|6 场景共 {attempts} 次，有效 {valid} 次|原 E3 1.7B CPU 对照与新协议不同|',
-        '|[缓存对照](cache.csv) · [温度与内存](thermal.csv)|追加实验使用四道验证题，三种模式轮换三轮|框架返回不等于诊断正确，功率为整板读数|',
-        '|[量化校准](../../docs/reports/IMATRIX_06.md) · [外部模型对照](../flash-conditional/comparison.json) · [Prompt 筛选](../../docs/reports/PROMPT_RESEARCH.md)|历史专题保留原始口径|仅索引，不纳入主表或统一重算|',
-        '|[缓存专题](../../docs/reports/PROMPT_CACHE.md)|Agent 4 题、回放 8 题，各 3 轮、3 种模式|原始 Prompt v2 小样本，与追加的 LoRA 短提示分开|','',
-        '两份 Jetson 条件集各有 100 个请求，每个请求包含应停与应继续两种观测。两题均严格通过才算成对成功。现场有效性沿用原始 fixture_ok，功率包含负载与系统底耗。','',
+        '## Coverage / 数据范围','',
+        '|Data / 数据|Runs / 记录|Scope / 范围|','|---|---|---|',
+        f'|[v6](metrics.csv)|Jetson {jetson}, Frigg 9|400 cases each / 每组 400 题|',
+        f'|[Pairs / 配对](paired.csv)|Jetson {math.comb(jetson,2)}, Frigg 36|Within platform / 同平台比较|',
+        f'|[Training / 训练](training.csv)|{len(training_rows)} runs / 次|GPU energy includes validation. One run per configuration. / GPU 能耗包含验证，每种配置仅训练一次。|',
+        f"|[conditional-v1](generalization.csv)|Frigg {counts['conditional-v1']} × (200 + 100)|Conditional and parallel cases used for selection / 选模用条件题和并行题|",
+        '|[Subset / 条件子集](generalization.csv)|Frigg 1.7B, 4B E0 Q4 × 200|Reused questions / 沿用上述条件题|',
+        f"|[closure](generalization.csv)|Jetson {counts['closure']}|First blind set / 首次盲测：1.7B E0 Q4, E3 Q4/Q8|",
+        f"|[e4-confirmation](generalization.csv)|Jetson {counts['e4-confirmation']}|Known dependencies across three sizes / 三个尺寸，已知工具依赖|",
+        f'|[Errors / 错误](errors.csv) · [E3 Q8](failures.csv)|{jetson+9} + {len(general)}|Main and generalization runs / 主测与泛化，前五类错误互斥|',
+        f'|[Repeats / 复测](rounds.csv) · [Spread / 波动](spread.csv)|{group_count} × 3 × 40|Fixed cases / 固定题目|',
+        f'|[Live / 现场](live.csv)|{valid}/{attempts} valid / 有效|6 conditions / 六种条件|',
+        '|[Cache / 缓存](cache.csv) · [Thermals / 温度](thermal.csv)|4 cases × 3 modes × 3 runs|Additional runs / 追加实验|',
+        '|[Calibration / 校准](../../docs/reports/IMATRIX_06.md) · [External control / 外部对照](../flash-conditional/comparison.json) · [Prompt](../../docs/reports/PROMPT_RESEARCH.md)|Historical / 历史|Outside the main table / 未纳入主表|',
+        '|[Earlier cache study / 早期缓存实验](../../docs/reports/PROMPT_CACHE.md)|Agent 4, replay 8|Prompt v2, 3 modes × 3 runs / 三种模式各三轮|','',
         *field_tables(live_rows,cache),
-        '## Jetson 条件集结果','',
-        '[同一条件集内的差值与 95% 区间](conditional_paired.csv)按 100 个请求配对重采样 10,000 次，左右模型共享抽样和首轮输入。strict_pp 按 200 题计算，pair_pp 按 100 对计算。新增和丢失均按单题计。','',
-        '|数据集|配置|严格通过 /200|成对通过 /100|应停通过 /100|应继续通过 /100|秒/题|J/题|J/成功|',
+        '## Jetson · Conditional cases / 条件题','',
+        'Each set contains 100 questions with two observations each: stop or continue. Both must pass for pair credit. [Paired intervals](conditional_paired.csv) use 10,000 draws of whole pairs within each set.','',
+        '每个集合含 100 个问题，每题各有应停和应继续两种观测。两题均严格通过才算一对通过。[配对区间](conditional_paired.csv)在各集合内按整对重采样 10,000 次。','',
+        '|Set / 集合|Model / 配置|Strict /200 通过|Pairs /100 成对|Stop /100 应停|Continue /100 应继续|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|',
         '|---|---|---:|---:|---:|---:|---:|---:|---:|',
         *(f"|{r['dataset']}|{r['model']}|{r['strict_count']}|{r['pair_strict_count']}|{r['stop_pass']}|{r['continue_pass']}|{r['seconds_per_query']:.2f}|{r['j_per_query']:.2f}|{r['j_per_success']:.2f}|" for r in general if r['platform']=='Jetson'),'']
 
 
 def field_tables(live_rows,cache):
-    yield '## 现场验证与缓存'
+    yield '## Live trials and caching / 现场试验与缓存'
     yield ''
-    yield '[追加实验设计](../sizes-v1/design.md)。原 1.7B E3 CPU 对照用进程生命周期均值，追加各组要求连续三个 1 秒窗口均达到 80%。旧 1.7B E4 现场运行在 18 条后中断，含一次空闲 GPU 未命中，[中断记录](../sizes-v1/live/interrupted-17-e4-q8.jsonl)不并入新完整轮。'
+    yield 'The original 1.7B Branch CPU control used lifetime mean load. [Later runs](../sizes-v1/design.md) required ≥80% in three consecutive one-second windows. An [interrupted run](../sizes-v1/live/interrupted-17-e4-q8.jsonl) of 18 trials is excluded.\n\n原 1.7B Branch 的 CPU 对照使用进程生命周期平均值。后续实验要求连续三个 1 秒窗口均达到 80%。另一次中断的 18 条记录未计入。'
     yield ''
-    yield '|模型|有效场景 /30|有效命中|其中摘要也通过|CPU 有效 /5|秒/次|Agent 期间 J/次|'
+    yield '|Model / 模型|Valid /30 有效|Hits / 命中|With summary / 摘要也通过|Valid CPU /5|s/trial 秒/次|Agent J/trial 焦耳/次|'
     yield '|---|---:|---:|---:|---:|---:|---:|'
     for label in dict.fromkeys(r['model'] for r in live_rows):
         rows=[r for r in live_rows if r['model']==label]
@@ -209,11 +209,11 @@ def field_tables(live_rows,cache):
         cpu=next(r['valid'] for r in rows if r['scenario']=='cpu')
         yield f"|{label}|{n}|{hits}/{n}|{with_summary}|{cpu}|{mean(r['seconds'] for r in rows):.2f}|{mean(r['agent_j_per_attempt'] for r in rows):.2f}|"
     yield ''
-    yield '现场命中只要求指定工具成功返回且诊断状态正确。另列原摘要检查作为补充。GPU 对照先于 Agent 读取，推理本身可能影响读数。'
+    yield 'Validity follows `fixture_ok`. A hit requires the requested probe to succeed and the status to match. Power includes the workload and board baseline. GPU control readings precede inference, which can change utilization.\n\n有效性沿用 `fixture_ok`。命中要求指定探针成功且状态正确。整板功率包含负载和系统底耗。GPU 对照在推理前采集，推理本身可能影响读数。'
     yield ''
-    yield '下表比较关闭缓存与跨请求前缀复用。每种模式 12 题次。事件一致要求工具、参数、工具结果与最终文本匹配，忽略随机调用 ID。预填为实际处理的输入 token。缓存配置按启动脚本和文件归档，未逐行记录模型哈希；计划正确数见 CSV。'
+    yield 'Cache off → prefix reuse, 12 requests per mode. Event matching ignores random call IDs but checks calls, arguments, results and final text. Model hashes were not recorded per request.\n\n关闭缓存 → 前缀复用，每种模式 12 题次。事件匹配核对工具、参数、结果和最终文本，忽略随机调用编号。没有逐题记录模型哈希。'
     yield ''
-    yield '|模型|秒/题 关→开|J/题 关→开|节能|预填 关→开|事件一致 /12|计划正确 关→开 /12|'
+    yield '|Model / 模型|s/query 秒/题|J/query 焦耳/题|Saving / 节能|Prefill / 预填|Matched /12 一致|Plan /12 计划正确|'
     yield '|---|---:|---:|---:|---:|---:|---:|'
     for r in cache:
         if r['mode']!='prefix':

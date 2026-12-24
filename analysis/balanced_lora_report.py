@@ -124,13 +124,18 @@ def artifacts():
         raise RuntimeError('Run without -O')
     t = verify_training()
     data = dict(training=t,frigg=workstation())
-    md = ['# Qwen3-1.7B E4 单次训练结果','',
-          '[统一实验入口](../closure/README.md) · [冻结设计](design.md) · [数据哈希](freeze.json) · [训练记录](train_energy_summary.json) · [完整统计](metrics.json)','',
-          f"Frigg RTX PRO 6000 上训练一次。验证选中第 {t['step']} 步，训练期 GPU 总耗电 {t['gpu_wh']:.2f} Wh，含验证，记录时长 {t['duration_s']/60:.1f} 分钟。",
-          '保持 E3 超参数、验证集、评分器和 1600 条训练规模。替换 400 条条件题，统一 410 条教师样本摘要。只评价组合效果。','']
-    for blind,title in [(True,'Jetson 新条件确认集'),(False,'Jetson 原测试集回归')]:
+    md = ['# Qwen3-1.7B · Balanced LoRA / 均衡训练结果','',
+          '[Results / 总表](../closure/README.md) · [Design / 设计](design.md) · [Manifest / 清单](freeze.json) · [Training / 训练](train_energy_summary.json) · [Metrics / 指标](metrics.json)','',
+          f"One RTX PRO 6000 run on Frigg selected checkpoint {t['step']}. GPU energy including validation: {t['gpu_wh']:.2f} Wh over {t['duration_s']/60:.1f} minutes.",'',
+          f"Frigg 上单次训练选中第 {t['step']} 步。计入验证的 GPU 总能耗为 {t['gpu_wh']:.2f} Wh，时长 {t['duration_s']/60:.1f} 分钟。",'',
+          'Balanced (E4) kept the Branch (E3) hyperparameters, validation set, scorer and 1,600-example budget. It replaced 400 conditional cases and standardized 410 teacher summaries. These changes were evaluated together.','',
+          'Balanced（E4）沿用 Branch（E3）的超参数、验证集、评分器和 1,600 条训练规模。替换 400 条条件题，统一 410 条教师摘要，两项调整合并评估。','']
+    for blind,title in [(True,'Jetson · Conditional pairs / 条件确认集'),(False,'Jetson · Main test / 主测试集')]:
         data['blind' if blind else 'test'] = group = {}
-        md.extend(['## '+title,'','|配置|计划正确|严格成功|'+('成对成功 /100|应停成功 /100|应继续成功 /100' if blind else '单工具 /100|并行 /100|条件 /100')+'|秒/题|J/题|J/成功|','|---|---:|---:|---:|---:|---:|---:|---:|---:|'])
+        tasks = ('Pairs 成对|Stop 应停|Continue 应继续' if blind else 'Single 单工具|Parallel 并行|Conditional 条件')
+        md.extend(['## '+title,'','Task counts are out of 100. / 各分项满分为 100。','',
+                   '|Model 配置|Plan 计划|Strict 通过|'+tasks+'|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|',
+                   '|---|---:|---:|---:|---:|---:|---:|---:|---:|'])
         notes = []
         for q in (4,8):
             for e in (3,4):
@@ -142,19 +147,21 @@ def artifacts():
                     baseline = rows
             group[f'Q{q}-comparison'] = c = paired(baseline,rows,blind)
             lo,hi = c['ci95']
-            notes.append(f"Q{q} 的 E4 相比 E3，{'成对' if blind else '逐题'}成功率变化 {c['delta_pp']:+.2f} 个百分点，95% 配对区间 [{lo:+.2f}, {hi:+.2f}]。")
+            unit = 'pair success / 成对成功率' if blind else 'case success / 逐题成功率'
+            notes.append(f"- Q{q} · Balanced − Branch ({unit}): {c['delta_pp']:+.2f} pp, 95% CI [{lo:+.2f}, {hi:+.2f}].")
         md.extend(['',*notes,''])
         if blind:
-            md.extend(['|配置|首轮多工具抢跑|提前停止|首轮正确后多查|计划正确但最终失败|',
+            md.extend(['|Model 配置|Premature calls 首轮提前调用|Early stop 提前停止|Extra 多查|Final error 计划正确但最终失败|',
                        '|---|---:|---:|---:|---:|'])
             for q in (4,8):
                 for e in (3,4):
                     k = f'E{e}-Q{q}'
                     errors = group[k]['errors']
                     md.append('|'+k+'|'+'|'.join(str(errors[v]) for v in ('rush','stop','extra','final'))+'|')
-            md.extend(['','按首个错误分类，表中仅列部分类型。e4check-94-0 要求先看 GPU 活动和功率，仅在 GPU 负载高时查板温。回放 GPU 利用率 34.2%，E3 Q8 按要求停止，E4 Q8 首轮同时请求了两个工具。',''])
+            md.extend(['','Selected first errors. In `e4check-94-0`, GPU usage was 34.2%. Branch Q8 stopped after the first reading. Balanced Q8 requested temperature before seeing the GPU result.','',
+                       '上表只列部分首错类型。`e4check-94-0` 的 GPU 利用率为 34.2%。Branch Q8 读取后停止，Balanced Q8 在看到 GPU 结果前就请求了温度。',''])
         else:
-            md.extend(['|配置|Sample-F1|诊断 Macro-F1|计划对但仅摘要失败|',
+            md.extend(['|Model 配置|Sample-F1|Diagnosis 诊断 Macro-F1|Summary only 仅摘要失败|',
                        '|---|---:|---:|---:|'])
             for q in (4,8):
                 for e in (3,4):
@@ -163,14 +170,15 @@ def artifacts():
                     n = r['summary_only']
                     md.append(f"|{k}|{r['sample_f1']:.2%}|{r['diagnosis_f1']:.2%}|{n}|")
             md.append('')
-    md.extend(['按请求对或原场景组重采样 10000 次，种子 42。区间只反映任务抽样波动，不覆盖训练种子和硬件波动。新确认集只测已知依赖的新措辞与观测。原测试集 E3 使用历史真机记录。整板能耗为 VDD_IN 积分，未扣底耗。','',
-               '## Frigg 历史探索集回归','','|配置|验证 /200|条件 /200|成对 /100|并行 /100|','|---|---:|---:|---:|---:|'])
+    md.extend(['Bootstrap intervals use 10,000 draws of question pairs or scenario groups (seed 42). They exclude training and hardware variation. Confirmation varies wording and readings for known dependencies. Main-test Branch results use historical board logs. Energy integrates VDD_IN without idle subtraction.','',
+               '按请求对或原场景组重采样 10,000 次，种子 42。区间不涵盖训练和硬件波动。确认集沿用已知依赖，改变措辞和观测。Branch 主测使用历史板端记录。整板能耗对 VDD_IN 积分，不扣空闲功耗。','',
+               '## Frigg · Exploratory set / 历史探索集','','|Model 配置|Validation 验证 /200|Conditional 条件 /200|Pairs 成对 /100|Parallel 并行 /100|','|---|---:|---:|---:|---:|'])
     for e in (3,4):
         for q in (4,8):
             k=f'17-E{e}-q{q}'
             v,h=data['frigg'][k],data['frigg']['holdout-'+k]
             md.append(f"|E{e} Q{q}|{v['strict']}|{h['conditional']['strict']}|{h['pairs']['e2e_strict_ok']}|{h['parallel']['strict']}|")
-    md.extend(['','复核命令为 `./n12 python analysis/balanced_lora_report.py`。'])
+    md.extend(['','Check / 核验：`./n12 verify-report` · Regenerate / 重新生成：`./n12 python analysis/balanced_lora_report.py`'])
     return {'README.md': '\n'.join(md)+'\n', 'metrics.json': json.dumps(data,indent=2)+'\n'}
 
 

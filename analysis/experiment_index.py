@@ -202,43 +202,55 @@ def repeats(cases):
     return raw,summary
 
 def render(scores,pairs,spread,inventory):
-    md=['# N12 实验总表','',
-        '本页由原始结果生成。更新用 `./n12 report`，交付前运行 `./n12 verify-report` 检查手改、漏行和源数据变化。','',
-        '**[完整 4-bit 与 8-bit 对照](8bit.md)** · [30 组全指标](precision.csv) · [14 组条件确认](precision_condition.csv)','',
-        '以下为原实验批次，保留早期 8-bit 记录以便复核。全量复测单独配对，不与早期记录合并。','',
-        '[4-bit 主对照](4bit.md) · [部署概览与精度覆盖](overview.md) · [按题型能耗](by_task.csv) · [匹配轨迹](matched_precision.csv)','',
-        '[主表 CSV](metrics.csv) · [全部同平台配对区间](paired.csv) · [复测逐轮数据](rounds.csv) · [轮间波动](spread.csv)','',
+    md=['# N12 · Experimental results / 实验结果','',
+        '[Q4 vs Q8 / 量化对照](8bit.md) · [30 configurations / 主测](precision.csv) · [14 confirmation runs / 条件确认](precision_condition.csv)','',
+        'The original runs below include earlier Q8 measurements. The Q4/Q8 study above pairs the later Q8 runs separately.','',
+        '下表保留早期 Q8 测量。上方量化对照使用后续 Q8 复测结果，两个批次分开统计。','',
+        '[Q4 / 四位量化](4bit.md) · [Overview / 概览](overview.md) · [Tasks / 题型](by_task.csv) · [Matched traces / 匹配轨迹](matched_precision.csv)','',
+        '[Metrics / 指标](metrics.csv) · [Paired intervals / 配对区间](paired.csv) · [Repeats / 逐轮复测](rounds.csv) · [Variation / 波动](spread.csv)','',
+        '`./n12 verify-report` checks the archive. `./n12 report` regenerates the files.','',
+        '`./n12 verify-report` 只读核验，`./n12 report` 重新生成文件。','',
+        '## Run labels / 实验代号','',
+        'Minimal = Base · Neither = Prompt · E0 = Standard LoRA · E3 = Branch LoRA · E4 = Balanced LoRA','',
         *inventory,
-        'v6 固定 400 题。成功要求计划和最终诊断全部通过。J/题为总焦耳除以 400，J/成功为同一总焦耳除以严格通过数，含失败耗电。Minimal 为短提示，Neither 为选定长提示，E0 为原加权 LoRA，E3 为成对训练加分支加权，E4 进一步调整条件数据与摘要目标。','']
-    for platform,scope in [('Jetson','15 W，VDD_IN 整板，单请求，含工具回放，排除预热与冷却'),('Frigg','GPU，批量 16，秒数为题目参与的批量生成时间，不与整板能耗或延迟直接比较')]:
-        md.extend([f'## {platform} · {scope}','','|模型与方案|通过|成功率|条件成功率|平均 W|秒/题|J/题|J/成功|',
+        '## Main test / 主测试','',
+        'Each configuration ran 400 cases. Strict success requires both the plan and the final diagnosis. Energy per success includes failed requests.','',
+        '每组 400 题。调用计划和最终诊断均通过才计为严格成功。每成功能耗为全部题目的总焦耳除以严格通过数。','']
+    for platform,scope in [
+        ('Jetson','15 W, whole-board VDD_IN, one request at a time. Includes tool replay; excludes warm-up and cooling. / 整板功耗，单请求，含工具回放，不含预热与冷却。'),
+        ('Frigg','GPU only, batch size 16. Time covers the batches processing each case. / 仅统计 GPU，批量 16，时间为每题参与的批量生成时长。')]:
+        md.extend([f'### {platform}', '', scope, '',
+                   '|Model / 模型|Pass / 通过|Strict / 成功率|Conditional / 条件|W|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|',
                    '|---|---:|---:|---:|---:|---:|---:|---:|'])
         for x in scores:
             if x['platform']==platform:
                 md.append(f"|[{x['model']}](../../{x['summary']})|{x['strict_count']}/400|{x['strict_fraction']:.2%}|{x['conditional_strict']:.2%}|{x['mean_w']:.2f}|{x['seconds_per_query']:.3f}|{x['j_per_query']:.2f}|{x['j_per_success']:.2f}|")
         md.append('')
-    md.extend(['## Jetson 配对差值与 95% 区间','',
-        '左减右。按 52 个场景组配对重采样 10,000 次，种子 42，取百分位区间。J/成功在每次重采样内重新求比值。仅反映场景组成变化，不涵盖训练种子或硬件重复性。区间跨零不能证明等效。未校正多重比较。','',
-        '|左 vs 右|新增 / 丢失|成功率差 pp|秒/题差|J/题差|J/成功差|','|---|---:|---:|---:|---:|---:|'])
+    md.extend(['## Jetson · Paired differences / 配对差值','',
+        'Left minus right, with 95% percentile intervals from 10,000 paired bootstrap draws over 52 scenario groups (seed 42). Ratios are recomputed per draw; zero denominators are excluded. Intervals cover case mix only, without multiplicity correction.','',
+        '左减右。以 52 个场景组为单位配对重采样 10,000 次，种子 42，取 95% 百分位区间。每次重新计算比值，剔除零分母。区间只反映场景组成变化，未校正多重比较。','',
+        '|Left vs right / 左与右|Wins / losses 新增与丢失|Δ strict (pp) / 成功率差|Δ s/query 秒/题|Δ J/query 焦耳/题|Δ J/success 焦耳/成功|','|---|---:|---:|---:|---:|---:|'])
     for p in pairs:
         if p['platform']=='Jetson' and (p['left'],p['right']) in KEY:
             def cell(k):
                 return f"{p[k]:+.2f} [{p[k+'_low']:+.2f}, {p[k+'_high']:+.2f}]"
             md.append(f"|{p['left']} vs {p['right']}|{p['wins']} / {p['losses']}|"+'|'.join(cell(k) for k in ['strict_pp','seconds_per_query','j_per_query','j_per_success'])+'|')
-    md.extend(['','完整 CSV 含所有同平台对照。Frigg 仅有整轮 GPU 积分，未提供逐题能耗区间。分母为零的重采样不计入对应比值，valid 列给出有效次数。','',
-        '## Jetson 重复测量','',
-        '原测试集按题型各抽 10 题，固定次序，每轮预热，单模型连续三轮。均值 ± 轮间样本标准差 [最小值, 最大值]。功率按总焦耳除以请求总秒数。与 400 题主表分开统计。独立端口，4B 运行时临时释放原服务。未覆盖冷启动、跨天或多设备波动。','',
-        '|模型|平均 W|秒/题|J/题|J/成功|','|---|---:|---:|---:|---:|'])
+    md.extend(['','The CSV lists all within-platform pairs and valid draw counts. Frigg has only run-level GPU energy measurements.','',
+        'CSV 包含所有同平台配对和有效抽样次数。Frigg 仅提供整轮 GPU 能耗。','',
+        '## Jetson · Repeated runs / 重复测量','',
+        'Three warm runs used the same 40 cases in the same order, ten per task type. Values are mean ± sample SD [min, max]. Power is total energy divided by request time.','',
+        '每类固定抽取 10 题，共 40 题，按相同顺序运行三轮，每轮预热。表中为均值 ± 轮间样本标准差 [最小值, 最大值]，功率为总焦耳除以请求总时长。','',
+        '|Model / 模型|W|s/query 秒/题|J/query 焦耳/题|J/success 焦耳/成功|','|---|---:|---:|---:|---:|'])
     for label in REPS.values():
         entries=[p for p in spread if p['model']==label and p['metric']!='strict_count']
         if entries:
             md.append(f'|{label}|'+ '|'.join(f"{s['mean']:.3f} ± {s['sd']:.3f} [{s['minimum']:.3f}, {s['maximum']:.3f}]" for s in entries)+'|')
         else:
-            md.append(f'|{label}|待满三轮|—|—|—|')
-    md.extend(['','复测仅用于估计这 40 道题的短期波动。每成功任务能耗随成功数改变，不能用子集排序替代 400 题部署结论。逐轮成功数见 rounds.csv。','',
-        '## 专题与原始证据','',
-        '[新条件集、错题与现场探针](supplement.md) · [训练和工作站](../../docs/reports/WEIGHTED_LORA.md) · [Jetson 九组](../../docs/reports/ORIN_WEIGHTED.md) · [E3 与泛化](../../docs/reports/E3_RESULTS.md) · [缓存](../../docs/reports/PROMPT_CACHE.md) · [历史 Prompt 实验](../../docs/reports/MAIN_METRICS.md)','',
-        '[E4 逐项复核](../e4/README.md) · [E4 冻结设计](../e4/design.md)。主表和追加实验均从逐题日志生成。专题报告中的旧版 Prompt、泛化集、缓存小样本及训练耗电应按各自协议引用。'])
+            md.append(f'|{label}|Pending / 未满三轮|—|—|—|')
+    md.extend(['','These repeats measure short-term variation on the subset. / 复测只反映固定子集的短期波动。','',
+        '## Related records / 相关记录','',
+        '[Live trials / 现场](supplement.md) · [Training / 训练](../../docs/reports/WEIGHTED_LORA.md) · [Jetson Q4](../../docs/reports/ORIN_WEIGHTED.md) · [Branch LoRA](../../docs/reports/E3_RESULTS.md) · [Cache / 缓存](../../docs/reports/PROMPT_CACHE.md) · [Prompt](../../docs/reports/MAIN_METRICS.md)','',
+        '[Balanced LoRA](../e4/README.md) · [Design / 设计](../e4/design.md)'])
     return '\n'.join(md)+'\n'
 
 KEY=[('0.6B E3 Q4','0.6B E0 Q4'),('0.6B E4 Q4','0.6B E3 Q4'),('0.6B E4 Q4','0.6B E0 Q4'),
