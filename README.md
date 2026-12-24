@@ -92,3 +92,7 @@ docs/                                 Reproduction guide and precision protocol
 ```
 
 Run `./n12 map` for this layout or `./n12 map <folder>` for file descriptions.
+
+## License
+
+[MIT](LICENSE)
