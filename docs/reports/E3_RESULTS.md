@@ -55,10 +55,4 @@ E0 是原加权 LoRA。E3 将训练集的 400 条条件题换成 200 对观测�
 
 [离线评分对照](../../results/follow-80G4wjLA/rescored.csv)中，按模型预测状态确定动作的规则未改善三组新板端结果，也没有改善 1.7B E3 泛化条件成功数。摘要修订令工作站 1.7B E3 Q8 泛化条件题从 169 降至 168，板端总数不变。以上主表沿用原评分。
 
-复核命令在项目根目录执行。离线重评覆盖本地 results 中的已有预测，未归档的历史实验会影响行数。
-
-```sh
-Jetson/.venv/bin/python analysis/follow_report.py
-Jetson/.venv/bin/python platforms/workstation/conditional_errors.py
-Jetson/.venv/bin/python platforms/workstation/offline_variants.py results/follow-80G4wjLA
-```
+历史脚本 `follow_report.py`、`conditional_errors.py` 和 `offline_variants.py` 未随当前版本归档。离线重评结果见上方 CSV；论文汇总表可在项目根目录运行 `./n12 verify-report` 核验。

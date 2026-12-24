@@ -3,7 +3,7 @@ import math
 from collections import Counter, defaultdict
 from statistics import mean
 
-from weighted_report import ROOT, FT, RUNS, digest, lines, read
+from weighted_report import DATA, ROOT, RUNS, digest, lines, read
 import size_metrics as sizes
 from conditional_report import stats, read as indexed, error
 from plan import summary_matches
@@ -40,7 +40,7 @@ def training():
 
 
 def generalization():
-    holdout = FT/'data/conditional-v1/holdout.jsonl'
+    holdout = DATA/'conditional-v1/holdout.jsonl'
     for method in ('E0','E1','E2','E3'):
         for precision in ('bf16','q4'):
             yield 'conditional-v1','Frigg',f'0.6B {method} {precision.upper()}',holdout,EARLY/f'eval/holdout-{method}-{precision}.jsonl'
@@ -120,6 +120,7 @@ def live():
         yield from live_run(sizes.DIR/'live'/f'{name}-live.jsonl',sizes.LABELS[name],sizes.model_digest(name))
 
 
+# Compare the independent fixture check with what the agent observed during the same trial.
 def live_run(path,model,sha=None):
     records = lines(path)
     assert len(records)==30

@@ -4,8 +4,12 @@ import random
 from collections import Counter
 import copy
 import hashlib
-from conditional_data import (b, EDGES, H, M, G, J, P, L, RULES, pair, dump,
-                              keys, OUT, summary_matches, evidence_matches)
+if __package__:
+    from .build_branch_dataset import (b, EDGES, H, M, G, J, P, L, RULES, pair, dump,
+                                       keys, OUT, summary_matches, evidence_matches)
+else:
+    from build_branch_dataset import (b, EDGES, H, M, G, J, P, L, RULES, pair, dump,
+                                      keys, OUT, summary_matches, evidence_matches)
 from plan import event_batches
 
 DEST = b.ROOT.parents[1] / 'results/e4'
@@ -52,6 +56,7 @@ EVENT = {(H,L):'service downtime', (M,P):'a sustained rise in resident memory',
          (G,J):'heavy GPU use', (P,M):'a CPU-intensive process above the limit'}
 
 
+# Spread six dependencies over ten phrasings and keep separate pools for stop and follow-up cases.
 def training_pairs():
     rng = random.Random(44261)
     # Across the first 180 pairs each edge sees every template three times.
@@ -96,6 +101,7 @@ def training_pairs():
                 v['load_1m'] = (4+(i%2)/100 if yes else 3.99) if boundary else (5.2 if yes else 1.9)
             if not yes and i%10 == 3:
                 snap[a] = {'ok':False,'error':'Probe unavailable'}
+            # Derive the decision from the visible sample window, including values right next to the threshold.
             first = b.ReplayExecutor(snap,scenario='healthy').execute(*batch[0])
             target = 'high_load' if edge == (J,P) else b.FAULT[a]
             assert (b.derive_ground_truth([first],True)[0] == target) == yes, (i,first)
@@ -107,6 +113,7 @@ def training_pairs():
     return pools
 
 
+# Reserve fresh phrasings for 100 pairs. Each pair shares a question but requires two different plans.
 def confirmation():
     rng = random.Random(72625)
     rows = []
@@ -125,6 +132,7 @@ def confirmation():
     return rows
 
 
+# Replace rows at the original call depth so the training budget stays fixed.
 def main():
     folder = b.ROOT/'data/e4'
     folder.mkdir(exist_ok=True)
@@ -147,6 +155,7 @@ def main():
         obs = [json.loads(t['content']) for t in r['messages'] if t['role']=='tool']
         diag = json.loads(r['messages'][-1]['content'])
         assert summary_matches(r,diag['summary'],obs) and evidence_matches(diag,obs), r['case_id']
+    # Check the new examples against prior test and holdout data before writing any split.
     assert not keys(train)&keys(check)
     for path in [OUT/'holdout.jsonl', DEST.parent/'closure/blind.jsonl', b.OUT/'val.jsonl', b.OUT/'test.jsonl']:
         assert not keys(list(map(json.loads,path.read_text().splitlines()))) & (keys(train)|keys(check)), path

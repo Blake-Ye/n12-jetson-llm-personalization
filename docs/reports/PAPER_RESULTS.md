@@ -26,7 +26,7 @@
 |iffc|调用阶段仅输出 function_name 和 parameters 组成的数组，无需继续则输出 []，交由同一权重的独立上下文诊断。|
 |iffc_examples|在 iffc 中加入与 examples 相同的参数示例。|
 
-以上均是推理时适配。[Taheri 等附录 A、B](https://arxiv.org/pdf/2608.22472#page=9)的方法在此扩展为多轮回放，实际观测通过 user 消息返回。论文的 Thinking 设置没有沿用。[Guo 等附录](https://arxiv.org/pdf/2602.20426#page=22)使用训练过的改写器，本实验未训练改写器。[Chen 等图 1](https://aclanthology.org/2025.naacl-industry.9.pdf#page=3)涉及专用角色、决策 token 和推理示范训练，普通字符串不具备已训练特殊 token 的语义，未执行这些训练。详见[方法代码](../../platforms/workstation/train_scripts/paper_prompts.py)。
+以上均是推理时适配。[Taheri 等附录 A、B](https://arxiv.org/pdf/2608.22472#page=9)的方法在此扩展为多轮回放，实际观测通过 user 消息返回。论文的 Thinking 设置没有沿用。[Guo 等附录](https://arxiv.org/pdf/2602.20426#page=22)使用训练过的改写器，本实验未训练改写器。[Chen 等图 1](https://aclanthology.org/2025.naacl-industry.9.pdf#page=3)涉及专用角色、决策 token 和推理示范训练，普通字符串不具备已训练特殊 token 的语义，未执行这些训练。详见[方法代码](../../platforms/workstation/model_evaluation/paper_prompts.py)。
 
 ## 分数怎么读
 

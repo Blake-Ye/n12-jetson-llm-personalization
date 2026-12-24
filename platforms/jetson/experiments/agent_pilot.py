@@ -18,6 +18,7 @@ def main():
         out = Path(os.environ["PILOT_OUTPUT"])
     print(out, flush=True)
 
+    # Keep the question and replay readings fixed across cache modes. Record tokens for each turn.
     def call(i, mode):
         row = cases[i]
         env = ReplayTelemetry(row["scenario"], row["telemetry_snapshot"])

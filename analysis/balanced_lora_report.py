@@ -5,13 +5,13 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean
 
-from weighted_report import FT, ROOT, audit_row, digest, lines, read, sample_f1, _aggregate
+from weighted_report import DATA, FT, ROOT, audit_row, digest, lines, read, sample_f1, _aggregate
 from conditional_report import stats, prompts, read as indexed
 
 OUT = ROOT/'results/e4'
 OLD = ROOT/'results/follow-80G4wjLA'
 SYSTEM = FT/'prompts/base.md'
-TEST = FT/'data/v6/test.jsonl'
+TEST = DATA/'v6/test.jsonl'
 BLIND = OUT/'blind.jsonl'
 
 
@@ -23,7 +23,7 @@ def verify_training():
     assert old['hyperparams'] == new['hyperparams'] and old['model_id'] == new['model_id']
     assert new['dataset_sha256'] == freeze['training']
     for name, sha in freeze['training'].items():
-        assert sha == digest(FT/f'data/e4/{name}.jsonl')
+        assert sha == digest(DATA/f'e4/{name}.jsonl')
     assert old['dataset_sha256']['val'] == new['dataset_sha256']['val']
     assert new['train_samples'] == 3000 and not new['train_data_stats']['truncated_turns']
     assert new['train_data_stats']['conversations'] == 1600
@@ -104,7 +104,7 @@ def paired(a,b,blind):
 
 def workstation():
     result = {}
-    for subset,file in [('',FT/'data/v6/val.jsonl'),('holdout-',FT/'data/conditional-v1/holdout.jsonl')]:
+    for subset,file in [('',DATA/'v6/val.jsonl'),('holdout-',DATA/'conditional-v1/holdout.jsonl')]:
         truth = indexed(file)
         ref = None
         for e,folder in [(3,OLD),(4,OUT)]:
@@ -170,7 +170,7 @@ def artifacts():
             k=f'17-E{e}-q{q}'
             v,h=data['frigg'][k],data['frigg']['holdout-'+k]
             md.append(f"|E{e} Q{q}|{v['strict']}|{h['conditional']['strict']}|{h['pairs']['e2e_strict_ok']}|{h['parallel']['strict']}|")
-    md.extend(['','复核命令为 `Jetson/.venv/bin/python analysis/e4_report.py`。'])
+    md.extend(['','复核命令为 `./n12 python analysis/balanced_lora_report.py`。'])
     return {'README.md': '\n'.join(md)+'\n', 'metrics.json': json.dumps(data,indent=2)+'\n'}
 
 

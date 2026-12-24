@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Resolve the board environment relative to this launcher, even when invoked from another directory.
+set -euo pipefail
+cd "$(dirname "$0")"
+exec .venv/bin/python -B -m orin.model_switch "$@"

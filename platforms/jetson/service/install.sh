@@ -17,6 +17,7 @@ fetch() {
   echo "$sha  $file.part" | sha256sum -c -
   mv "$file.part" "$file"
 }
+# Bootstrap a local Python environment from pinned inputs.
 fetch runtime/uv.tgz https://github.com/astral-sh/uv/releases/download/0.12.1/uv-aarch64-unknown-linux-gnu.tar.gz 769d373e146692c639b5fbaae33b331c297a32e03d30448772051902df52bbf4
 tar xzf runtime/uv.tgz -C runtime --strip-components=1 uv-aarch64-unknown-linux-gnu/uv
 runtime/uv sync --frozen --python 3.12
@@ -34,5 +35,6 @@ if [[ ! -d runtime/llama/.git ]]; then
   git -C runtime/llama checkout -q --detach FETCH_HEAD
 fi
 [[ $(git -C runtime/llama rev-parse HEAD) == "$rev" ]]
+# Build only the server for the Orin GPU and limit concurrent compiler jobs.
 cmake -S runtime/llama -B runtime/build -G Ninja -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=87 -DGGML_CUDA_FA_ALL_QUANTS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build runtime/build --target llama-server -j2

@@ -19,13 +19,13 @@
 
 ## 复现
 
-Frigg 的独立输出目录包含展开符号链接的 train_scripts、prompts、data/v6（复制为 v6）和 backbone。使用 Qwen/Qwen3-0.6B 版本 c1899de289a04d12100db370d81485cdf75e47ca，model.safetensors SHA256 为 f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b。torch 2.14.1+cu130，transformers 5.24.1，peft 0.22.0，trl 1.18.2。运行 bash train_scripts/run_06b.sh。归档将 model/logs 和 test 合并至 logs。
+Frigg 的独立输出目录包含展开符号链接的 train_scripts、prompts、data/v6（复制为 v6）和 backbone。使用 Qwen/Qwen3-0.6B 版本 c1899de289a04d12100db370d81485cdf75e47ca，model.safetensors SHA256 为 f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b。torch 2.14.1+cu130，transformers 5.24.1，peft 0.22.0，trl 1.18.2。把 `platforms/workstation/lora_training/train_by_variant/train_standard_lora.sh` 复制至该目录的 `train_scripts/` 下，运行 `bash train_scripts/train_standard_lora.sh --small`。归档将 model/logs 和 test 合并至 logs。
 
 在项目根目录重放测试输出并积分功耗记录，运行以下命令。
 
 ```sh
-Jetson/.venv/bin/python platforms/workstation/audit.py results/n12-v7-06bmlHU0hrz --neither
-Jetson/.venv/bin/python platforms/workstation/audit.py results/n12-v7-06bmlHU0hrz/val --neither --validation
+./n12 python analysis/frigg/audit.py results/n12-v7-06bmlHU0hrz --neither
+./n12 python analysis/frigg/audit.py results/n12-v7-06bmlHU0hrz/val --neither --validation
 ```
 
 ## 测试集

@@ -3,7 +3,7 @@ import math
 from statistics import mean
 
 from energy_analysis import describe, by_task, overview
-from weighted_report import ROOT, FT, audit_row, digest, lines, read, sample_f1, _aggregate
+from weighted_report import DATA, ROOT, FT, audit_row, digest, lines, read, sample_f1, _aggregate
 from size_metrics import BLIND, blind_costs
 from guard import check
 
@@ -34,6 +34,7 @@ def extras(rows):
                 decode_tok_s=1000*(generated-len(turns))/sum(t["predicted_ms"] for t in turns))
 
 
+# Summarize board limits separately from model scores so memory headroom stays visible.
 def thermals(name, confirm):
     initial = read(DIR/f"{name}-init.json")
     for block in (["load", "test", "blind"] if confirm else ["load", "test"]):
@@ -49,6 +50,7 @@ def thermals(name, confirm):
                    min_rpm=min(p["rpm"] for p in points), new_oc_events=0, sha256=digest(path))
 
 
+# Report conditional confirmation only for configurations with a recorded run.
 def confirmation(path, label, cases, cfg=None):
     rows = lines(path)
     prompt = (FT/"prompts/base.md").read_text()
@@ -104,7 +106,7 @@ def artifacts(index, board, general, training_j, cases, chunks, draws):
         sha,path = row.split()
         assert digest(DIR/path)==sha, path
     cfg = read(DIR/"freeze.json")
-    assert cfg["sha"]==digest(BLIND) and cfg["test"]==digest(index.TEST) and cfg["val"]==digest(FT/"data/v6/val.jsonl")
+    assert cfg["sha"]==digest(BLIND) and cfg["test"]==digest(index.TEST) and cfg["val"]==digest(DATA/"v6/val.jsonl")
     controls = {r["model"]:ROOT/r["source"] for r in general
                 if r["dataset"]=="e4-confirmation" and r["model"].endswith(" Q4")}
     blind = lines(BLIND)

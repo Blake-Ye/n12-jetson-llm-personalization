@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
-py="$root/Jetson/.venv/bin/python"
+py="$root/platforms/jetson/agent_and_chat/.venv/bin/python"
 reports="$root/analysis/frigg"
 cd platforms/workstation
 run_id=${2:-}
@@ -12,22 +12,22 @@ if [[ -n "$run_id" && ! "$run_id" =~ ^n12-v6-(4b-)?[a-zA-Z0-9]+$ ]]; then
   exit 2
 fi
 remote=projects/Lora_Training/outputs
-build() {
-  "$py" -B build.py
-  "$py" -B -m pytest -q -p no:cacheprovider tests
-}
 prepare() {
   # Send a self-contained copy of the scripts, prompts and splits for this run.
   path=$(ssh frigg "mktemp -d $remote/n12-v6-${1:-}XXXXXXXX")
   run_id=${path##*/}
   [[ "$run_id" =~ ^n12-v6-(4b-)?[a-zA-Z0-9]+$ ]]
   echo "Run: $run_id"
-  rsync -azL --exclude __pycache__ train_scripts prompts data/v6 "frigg:$path/"
+  rsync -azL --exclude __pycache__ train_scripts prompts ../data_generation/data/v6 "frigg:$path/"
+  # The remote job expects shell entry points beside the flattened Python modules.
+  rsync -az lora_training/train_by_variant/*.sh model_evaluation/run_prompt_ablation.sh \
+    gguf_export/export_q8.sh "frigg:$path/train_scripts/"
 }
 train() {
   prepare
   ssh frigg "cd $path && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/train_lora.py --gpu-index 1 --data-dir v6 --output-dir model --batch-size 8 --grad-accum 2 --max-length 4096"
 }
+# Resolve the historical output layout, then verify the copied files locally.
 collect() {
   local dst="$root/results/${run_id:?missing run id}"
   mkdir -p "$dst"
@@ -56,6 +56,7 @@ audit_run() {
     "$py" -B "$reports/analyze_ablation.py" "$1" | tee "$1/validation.md"
   fi
 }
+# Refuse to overwrite completed evaluations or run a different protocol by mistake.
 evaluate() {
   [[ "$run_id" != n12-v6-abl* ]] || { echo "Use ./n12 ablate" >&2; exit 2; }
   [[ "$run_id" != n12-v6-4b-* ]] || { echo 'Use ./n12 base4b' >&2; exit 2; }
@@ -66,18 +67,17 @@ evaluate() {
 case "${1:-}" in
   ablate)
     prepare abl
-    ssh frigg "cd $path && bash train_scripts/run_ablation.sh"
+    ssh frigg "cd $path && bash train_scripts/run_prompt_ablation.sh"
     collect
     ;;
   metrics) "$py" -B "$reports/main_metrics.py" ;;
   base4b)
-    build
+    "$root/n12" build
     prepare 4b-
     ssh frigg "cd $path && ../../.venv/bin/hf download Qwen/Qwen3-4B --revision 1cfa9a7208912126459214e8b04321603b3df60c --local-dir backbone && HF_HUB_OFFLINE=1 ../../.venv/bin/python -uB train_scripts/eval_sft.py --gpu-index 1 --base-model backbone --test-jsonl v6/test.jsonl --logs-dir logs --eval-batch-size 16 --profiles base prompt"
     collect
     ;;
-  run) build; train; evaluate ;;
-  build) build ;;
+  run) "$root/n12" build; train; evaluate ;;
   train) train ;;
   eval) evaluate ;;
   collect) collect ;;

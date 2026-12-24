@@ -50,4 +50,4 @@ E3 的 58 个第一步错误中，40 个选错工具，18 个选对工具却传�
 
 ## 复核
 
-在仓库根目录运行 `python3 platforms/workstation/conditional_report.py`，核对输入哈希、逐题错误分类和迁移条件。[汇总 JSON](../../results/conditional-F95MKzQx/summary.json) · [逐题输出](../../results/conditional-F95MKzQx/eval/) · [1.7B 对照](../../results/conditional-F95MKzQx/probe17/) · [冻结清单](../../platforms/workstation/data/conditional-v1/freeze.json) · [生成器](../../platforms/workstation/conditional_data.py) · [损失权重](../../platforms/workstation/train_scripts/decision_loss.py)
+在仓库根目录运行 `python3 analysis/frigg/conditional_report.py`，核对输入哈希、逐题错误分类和迁移条件。[汇总 JSON](../../results/conditional-F95MKzQx/summary.json) · [逐题输出](../../results/conditional-F95MKzQx/eval/) · [1.7B 对照](../../results/conditional-F95MKzQx/probe17/) · [冻结清单](../../platforms/data_generation/data/conditional-v1/freeze.json) · [生成器](../../platforms/data_generation/dataset_builders/build_branch_dataset.py) · [损失权重](../../platforms/workstation/lora_training/decision_loss.py)

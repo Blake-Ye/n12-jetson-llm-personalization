@@ -104,6 +104,7 @@ def test_conditional_intervals_use_paired_requests():
 def test_navigation_links():
     pages=[ROOT/'README.md',ROOT/'results/README.md',index.OUT/'README.md',*ROOT.glob('docs/**/*.md')]
     pages.extend(ROOT.glob('platforms/*/README.md'))
+    pages.extend([ROOT/'README.zh-CN.md', ROOT/'platforms/jetson/agent_and_chat/README.md'])
     pages.extend([ROOT/'analysis/README.md', ROOT/'report/README.md', index.OUT/'overview.md',
                   index.OUT/'4bit.md'])
     for path in pages:
@@ -229,13 +230,22 @@ def test_directory_map_and_board_deployment():
     """Check the deploy list without SSH, CUDA, a model or a running server."""
     import subprocess
     guide = subprocess.check_output([ROOT/"n12", "map"], text=True)
-    for folder in ("platforms/jetson", "platforms/workstation", "analysis", "results/closure"):
-        assert folder in guide and (ROOT/folder).is_dir()
+    for folder in ("platforms/data_generation", "platforms/jetson", "platforms/workstation", "analysis", "results/closure",
+                   "platforms/jetson/agent_and_chat", "platforms/data_generation/teacher_distillation",
+                   "platforms/data_generation/dataset_builders"):
+        assert Path(folder).name + "/" in guide and (ROOT/folder).is_dir()
+    # Compare the guide with the actual files, including shared training links.
+    for folder in ("platforms/jetson/agent_and_chat/n12_chat", "platforms/workstation/lora_training",
+                   "platforms/data_generation/teacher_distillation"):
+        listing = subprocess.check_output([ROOT/"n12", "map", folder], text=True)
+        names = {line.split()[0] for line in listing.splitlines()[1:]}
+        assert names == {p.name for p in (ROOT/folder).glob("*.py")}
     board = ROOT/"platforms/jetson"
     files = subprocess.check_output([board/"deploy.sh", "--list"], text=True).splitlines()
     sources = [ROOT/f for f in files]
     assert len({f.name for f in sources}) == len(sources)
-    assert set(sources) == {p for p in board.glob("*/*") if p.suffix in {".py", ".sh", ".cu"}}
+    assert set(sources) == {p for p in board.glob("*/*") if p.parent.name not in {"tests", "agent_and_chat"}
+                            and p.suffix in {".py", ".sh", ".cu"}}
     shipped = {f.name for f in sources}
     for script in [*sources, board/"deploy.sh"]:
         for ref in re.findall(r'orin/([\w.-]+\.(?:py|sh|cu))\b', script.read_text()):

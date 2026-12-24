@@ -8,8 +8,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-sys.path[:0] = [str(ROOT / "train_scripts"), str(ROOT.parents[1] / "Jetson")]
+ROOT = Path(__file__).resolve().parents[1]
+WORKSTATION = ROOT.parent / "workstation"
+sys.path[:0] = [str(WORKSTATION / "model_evaluation"), str(ROOT.parent / "jetson/agent_and_chat")]
 from eval_sft import ReplayExecutor
 from plan import event_batches, summary_matches
 from n12_agent.agent import export_openai_tools_schema
@@ -99,6 +100,7 @@ NO = {
 }
 
 
+# Execute the reference plan on a snapshot and turn the readings into a labeled conversation.
 def make_row(
     key,
     group,
@@ -192,6 +194,7 @@ def make_row(
     )
 
 
+# Create rule-based candidates before sampling so task quotas do not depend on teacher coverage.
 def generated(split):
     rng = random.Random({"train": 6042, "val": 6043, "test": 6044}[split])
     single, conditional, vocabulary = LANG[split]
@@ -333,6 +336,7 @@ def generated(split):
             )
 
 
+# Replay archived teacher calls and discard disagreements in labels, observations or summary.
 def teacher_rows():
     for line in (ROOT / "data/teacher_train.jsonl").open():
         x = json.loads(line)
@@ -378,6 +382,7 @@ def split_rows(split):
     teachers = list(teacher_rows()) if split == "train" else []
     rows = []
 
+    # Use teacher examples up to the cap, then draw from different scenario groups to fill the quota.
     def select(kind, count, predicate, teacher_cap=0):
         eligible = [r for r in teachers if r["query_type"] == kind and predicate(r)]
         picked = rng.sample(eligible, min(teacher_cap, len(eligible)))
@@ -409,6 +414,7 @@ def split_rows(split):
     return rows
 
 
+# Training needs target turns; evaluation keeps references separate from the model input.
 def export_row(split, row):
     if split == "train":
         return {"messages": row["messages"], "tools": row["tools"]}
@@ -422,11 +428,12 @@ def export_row(split, row):
     return {**row, "messages": row["messages"][:2]}
 
 
+# Freeze the prompts, split counts and digests together so later runs can verify their inputs.
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    (ROOT / "prompts").mkdir(exist_ok=True)
+    (WORKSTATION / "prompts").mkdir(exist_ok=True)
     for profile in ("base", "prompt"):
-        (ROOT / "prompts" / f"{profile}.md").write_text(
+        (WORKSTATION / "prompts" / f"{profile}.md").write_text(
             build_system_prompt(profile, "Qwen3-1.7B")
         )
     manifest = {"version": 6, "splits": {}, "sha256": {}}

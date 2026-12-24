@@ -8,6 +8,7 @@ import sys
 import time
 
 
+# Read memory, fan, thermal zones and overcurrent counters together for each guard check.
 def snapshot():
     zones = {p.read_text().strip(): p.with_name("temp") for p in Path("/sys/class/thermal").glob("thermal_zone*/type")}
     sensors = {p.read_text().strip(): p.parent for p in Path("/sys/class/hwmon").glob("hwmon*/name")}

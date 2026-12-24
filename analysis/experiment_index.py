@@ -8,13 +8,13 @@ import precision_study
 import sys
 import experiment_details as details
 import size_metrics as sizes
-import closure_report
-import e4_report
+import conditional_and_live_report
+import balanced_lora_report
 import math
 import random
 from collections import defaultdict
 from statistics import mean, stdev
-from weighted_report import ROOT, BOARD, FT, read, lines, digest, audit_row, _aggregate, sample_f1
+from weighted_report import DATA, ROOT, BOARD, FT, read, lines, digest, audit_row, _aggregate, sample_f1
 from weighted_metrics import RUNS
 
 OUT=ROOT/'results/closure'
@@ -22,7 +22,7 @@ FOLLOW=ROOT/'results/follow-80G4wjLA/orin'
 EXTRA={'0.6B E3 Q8':'06-lora-q8','1.7B E3 Q4':'17-lora-q4','1.7B E3 Q8':'17-lora-q8'}
 REPS={'17-e0-q4':'1.7B E0 Q4','17-e3-q4':'1.7B E3 Q4','17-e3-q8':'1.7B E3 Q8'}
 REPS.update({k:sizes.LABELS[k] for k in sizes.REPEATED})
-TEST=FT/'data/v6/test.jsonl'
+TEST=DATA/'v6/test.jsonl'
 NBOOT=10000
 
 def require(ok,label):
@@ -52,6 +52,7 @@ def sources():
         yield 'Jetson',sizes.LABELS[name],sizes.DIR/'test'/name/'predictions.jsonl',None
 
 
+# Align saved predictions with the frozen cases before computing paired differences.
 def read_run(platform,label,path,key,cases):
     rows=lines(path)
     require(len(rows)==len(cases)==400 and all((r['case_id'],r['group_id'])==(c['case_id'],c['group_id'])
@@ -110,6 +111,7 @@ def draws_for(cases,expected=52):
     rng=random.Random(42)
     return chunks,[rng.choices(range(len(chunks)),k=len(chunks)) for _ in range(NBOOT)]
 
+# Recompute ratios from resampled totals. Scenario groups need not have equal numbers of cases.
 def samples(rows,chunks,draws,board):
     def values(fn):
         sums=[sum(fn(rows[i]) for i in chunk) for chunk in chunks]
@@ -132,6 +134,7 @@ def differences(platform,a,b):
     result=dict(platform=platform,left=left['model'],right=right['model'],wins=delta.count(1),losses=delta.count(-1))
     for k in ['strict_pp','seconds_per_query','j_per_query','j_per_success']+(['pair_pp'] if 'pair_pp' in dx else []):
         point=100*mean(delta) if k=='strict_pp' else left[k]-right[k]
+        # Drop undefined ratios in pairs, then take empirical 2.5% and 97.5% quantiles of the differences.
         d=sorted(u-v for u,v in zip(dx.get(k,[]),dy.get(k,[])) if u is not None and v is not None)
         result[k]=point
         result[k+'_low']=d[math.ceil(len(d)*.025)-1] if d else ''
@@ -245,6 +248,7 @@ KEY=[('0.6B E3 Q4','0.6B E0 Q4'),('0.6B E4 Q4','0.6B E3 Q4'),('0.6B E4 Q4','0.6B
      ('1.7B E4 Q8','4B E0 Q4'),('1.7B E4 Q8','1.7B E4 Q4'),('1.7B E3 Q4','1.7B E0 Q4'),('1.7B E3 Q8','1.7B E3 Q4'),('1.7B E3 Q8','4B E0 Q4'),
      ('0.6B E3 Q8','0.6B E0 Q4'),('1.7B E3 Q4','4B E0 Q4')]
 
+# Validate cross-table consistency before comparing or publishing the generated files.
 def check_tables(scores,root=ROOT/'docs/reports'):
     # Match each method explicitly. Never search and replace an energy value in prose.
     docs={n:(root/n).read_text().splitlines() for n in
@@ -320,7 +324,7 @@ def build():
     for label in controls:
         require(first_inputs(label) == first_inputs("0.6B E0 Q4"), f"{label}: initial inputs")
     paper_runs = {key:run for key,run in board.items() if key not in controls}
-    contents=closure_report.artifacts()
+    contents=conditional_and_live_report.artifacts()
     contents.update({
         "4bit.md": energy_analysis.four_bit(board, general, training_j, pairs, condition_deltas),
         "../../docs/n12-energy.html": energy_analysis.calculator(
@@ -329,7 +333,7 @@ def build():
         # Keep the manuscript's precision study on its original cohort.
         "matched_precision.csv": encode(list(energy_analysis.matched_precision(paper_runs))),
     })
-    for name,body in e4_report.artifacts().items():
+    for name,body in balanced_lora_report.artifacts().items():
         contents['../e4/'+name]=body
     contents.update({'metrics.csv':encode(scores),'paired.csv':encode(pairs),
                      'rounds.csv':encode(raw),'spread.csv':encode(spread),

@@ -14,6 +14,7 @@ from jinja2.sandbox import ImmutableSandboxedEnvironment
 from eval_sft import _case_steps, _aggregate
 
 
+# Render the same chat template as the workstation before passing plain text to llama.cpp.
 def renderer():
     env = ImmutableSandboxedEnvironment(trim_blocks=True, lstrip_blocks=True)
     env.filters["tojson"] = lambda obj: json.dumps(obj, ensure_ascii=False)
@@ -21,6 +22,7 @@ def renderer():
     return env.from_string(config["chat_template"])
 
 
+# VDD_IN covers the whole board. Multiplying millivolts by milliamps gives microwatts.
 def power_reader():
     for label in Path("/sys/class/hwmon").glob("hwmon*/in*_label"):
         if label.read_text().strip() == "VDD_IN":
@@ -30,6 +32,7 @@ def power_reader():
     raise RuntimeError("Missing VDD_IN rail")
 
 
+# Take a final reading after the stop signal to cover the end of the request.
 def sample(read, done, points, complete, ready):
     while True:
         watts = read()
@@ -41,6 +44,7 @@ def sample(read, done, points, complete, ready):
         done.wait(0.1)
 
 
+# Start sampling before the action and join the sampler even if execution raises.
 def measured(read, action):
     done, points, complete = threading.Event(), [], threading.Event()
     ready = threading.Event()
@@ -56,11 +60,13 @@ def measured(read, action):
     if not complete.is_set() or len(points) < 2 or points[-1][0] - points[0][0] < rec.get("total_latency_ms", 0)/1000 - 0.01:
         raise RuntimeError("Incomplete power samples")
     rec["wall_ms"] = (points[-1][0] - points[0][0])*1000
+    # Integrate each pair of watt readings over its actual time interval, in seconds.
     rec["board_j"] = sum((b-a)*(x+y)/2 for (a,x),(b,y) in zip(points, points[1:]))
     rec["power_samples_s_w"] = points
     return rec
 
 
+# The evaluator yields a prompt history. Feed each completion back until the case returns a score.
 def run_case(row, idx, system, template, args):
     steps = _case_steps(row, idx, system, max_tool_calls=6, max_retries=0)
     messages = next(steps)
@@ -91,6 +97,7 @@ def run_case(row, idx, system, template, args):
             return dict(stop.value, server_turns=turns)
 
 
+# Energy per success includes the cost of failed attempts; a zero denominator gives no estimate.
 def summary(rows, profile):
     n = len(rows)
     strict = sum(r["e2e_strict_ok"] for r in rows)

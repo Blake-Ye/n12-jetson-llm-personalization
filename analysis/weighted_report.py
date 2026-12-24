@@ -7,6 +7,7 @@ from statistics import mean
 
 ROOT = Path(__file__).resolve().parents[1]
 FT = ROOT / "platforms/workstation"
+DATA = ROOT / "platforms/data_generation/data"
 sys.path[:0] = [str(ROOT / "analysis/frigg"), str(FT / "train_scripts"), str(ROOT / "platforms/jetson/runtime")]
 from weighted_metrics import RUNS, read, lines, sample_f1
 from main_metrics import REPORTS, report_link
@@ -20,6 +21,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# Round up to the first whole task that covers training energy. No saving means no break-even.
 def payback(training, reference, new):
     if reference is None or new is None:
         return "无定义"
@@ -98,7 +100,7 @@ def measure(size, profile, cases, hashes, data_sha):
 def main():
     if not __debug__:
         raise RuntimeError("Run without -O to enable audit checks")
-    data = FT/"data/v6/test.jsonl"
+    data = DATA/"v6/test.jsonl"
     data_sha = digest(data)
     assert data_sha == read(data.parent/"manifest.json")["sha256"]["test"]
     cases = lines(data)
@@ -184,7 +186,7 @@ def main():
 {header}
 {chr(10).join(cross)}
 
-运行 `Jetson/.venv/bin/python analysis/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录]({report_link(BOARD)}/platform.txt)和[量化权重哈希]({report_link(BOARD)}/models.sha256)。
+运行 `./n12 python analysis/weighted_report.py` 重放评分、验证功耗并生成本报告。参见[平台记录]({report_link(BOARD)}/platform.txt)和[量化权重哈希]({report_link(BOARD)}/models.sha256)。
 """
     (REPORTS/"ORIN_WEIGHTED.md").write_text(report)
     print(report)

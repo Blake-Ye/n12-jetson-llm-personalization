@@ -56,4 +56,4 @@ Q8 的 E4 相比 E3，逐题成功率变化 +4.50 个百分点，95% 配对区�
 |E4 Q4|185|118|40|84|
 |E4 Q8|188|170|79|94|
 
-复核命令为 `Jetson/.venv/bin/python analysis/e4_report.py`。
+复核命令为 `./n12 python analysis/balanced_lora_report.py`。

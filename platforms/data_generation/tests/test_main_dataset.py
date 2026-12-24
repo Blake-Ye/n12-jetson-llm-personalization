@@ -6,11 +6,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "train_scripts")]
+sys.path[:0] = [str(ROOT), str(ROOT.parent / "workstation/model_evaluation")]
 from plan import compare, evidence_matches, expected_batches, summary_matches
 from eval_sft import ReplayExecutor, _score_rollout, _case_steps
-from utils.data_prep import derive_ground_truth, N12_DAG_DRILLDOWN_EDGES
-from build import split_rows
+from dataset_builders.data_prep import derive_ground_truth, N12_DAG_DRILLDOWN_EDGES
+from dataset_builders.build_main_dataset import split_rows
 
 A, B, C = "get_service_health", "get_process_memory_history", "get_jetson_status"
 a, b, c = (A, {}), (B, {}), (C, {})
@@ -218,8 +218,8 @@ def test_ablation_isolates_v2_rule_lines_and_examples():
     from ablation import prompts
     v = prompts()
     assert len(v) == len(set(v.values())) == 14
-    assert v["full"] == (ROOT / "prompts/prompt.md").read_text()
-    assert v["minimal"] == (ROOT / "prompts/base.md").read_text()
+    assert v["full"] == (ROOT.parent / "workstation/prompts/prompt.md").read_text()
+    assert v["minimal"] == (ROOT.parent / "workstation/prompts/base.md").read_text()
     assert v["zero"] == ""
     for k in ("swap_rules", "reverse_examples"):
         assert sorted(v[k].splitlines()) == sorted(v["full"].splitlines())
@@ -238,7 +238,7 @@ def test_refinement_controls():
     from ablation import refinement
     v = refinement()
     assert len(set(v.values())) == 6
-    assert v["full"] == (ROOT / "prompts/prompt.md").read_text()
+    assert v["full"] == (ROOT.parent / "workstation/prompts/prompt.md").read_text()
     for old, new in (("full", "final_only"), ("route", "both")):
         assert v[old].replace("Output ONLY a raw JSON object",
             "Use native tool calls during checks. Only the FINAL answer must be a raw JSON object") == v[new]

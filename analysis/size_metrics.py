@@ -1,7 +1,7 @@
 """Audit the additional Orin experiments using the same frozen task protocol."""
 import math
 from statistics import mean
-from weighted_report import ROOT, FT, lines, digest, read, audit_row
+from weighted_report import DATA, ROOT, FT, lines, digest, read, audit_row
 from plan import compare, event_batches
 from guard import check as check_board
 
@@ -32,7 +32,7 @@ def model_digest(name):
 def verify_small_q4():
     cfg = read(DIR/'06-q4-control.json')
     assert cfg['models'] == list(SMALL_Q4) and set(cfg['weights']) == set(SMALL_Q4)
-    assert cfg['sha'] == digest(BLIND) and cfg['test_sha256'] == digest(FT/'data/v6/test.jsonl')
+    assert cfg['sha'] == digest(BLIND) and cfg['test_sha256'] == digest(DATA/'v6/test.jsonl')
     assert cfg['prompt_sha256'] == digest(FT/'prompts/base.md') and cfg['quantization'] == 'Q4_K_M'
     for name, weights in cfg['weights'].items():
         assert weights['training_sha256'] == digest(ROOT/weights['training'])
@@ -50,7 +50,7 @@ def verify_design():
     assert set(cfg['models'])==set(ORIGINAL)|{'06-e3-q8','4b-e0-q4'}
     for run in ('06-e4','4b-e3','4b-e4'):
         t = read(DIR/'training'/run/'train_energy_summary.json')
-        reference = FT/'data'/('e4' if run.endswith('e4') else 'conditional-v1/paired')
+        reference = DATA/('e4' if run.endswith('e4') else 'conditional-v1/paired')
         assert t['dataset_sha256']==read(reference/'manifest.json')['sha256']
         for split,sha in t['dataset_sha256'].items():
             assert digest(reference/f'{split}.jsonl')==sha
@@ -106,7 +106,7 @@ def signature(row):
 
 
 def cache():
-    val=lines(FT/'data/v6/val.jsonl')
+    val=lines(DATA/'v6/val.jsonl')
     truth = {val[i]['case_id']:val[i] for i in (2,5,6,14)}
     ids=list(truth)
     for name in FIELD:

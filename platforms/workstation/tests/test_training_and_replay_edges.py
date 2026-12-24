@@ -659,9 +659,7 @@ def test_eval_sft_dag_drilldown_penalizes_skipped_turn2_and_early_stop_penalizes
 
 
 def test_data_prep_6_tool_ground_truth_dag_edges_and_hallucination_gates() -> None:
-    if str(REPO_FT_DIR) not in sys.path:
-        sys.path.insert(0, str(REPO_FT_DIR))
-    from utils import data_prep
+    import data_prep
 
     assert set(data_prep.N12_TELEMETRY_TOOLS) == eval_sft.EXPECTED_TOOL_NAMES
     assert len(data_prep.N12_TELEMETRY_TOOLS) == 6

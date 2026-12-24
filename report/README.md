@@ -20,3 +20,12 @@
 uv run --no-project --with matplotlib python report/paper/scripts/make_figures.py
 (cd report/paper && TECTONIC_CACHE_DIR=../../.build/tex-cache ../../.build/tectonic --only-cached N12_paper.tex)
 ~~~
+
+## 文件速查
+
+### `report/paper/scripts/`
+
+| 文件 | 用途 |
+|---|---|
+| [make_figures.py](paper/scripts/make_figures.py) | 从实验表和原始记录绘制数据图，检查图内元素是否重叠。 |
+| [make_diagrams.py](paper/scripts/make_diagrams.py) | 生成架构与机制示意图的 SVG 和 PDF。 |

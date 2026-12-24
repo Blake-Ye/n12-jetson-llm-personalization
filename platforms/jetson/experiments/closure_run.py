@@ -22,6 +22,7 @@ def main():
     assert model.resolve()==Path(argv[2]).resolve()
     with model.open('rb') as stream:
         sha=hashlib.file_digest(stream,'sha256').hexdigest()
+    # Verify the exact dataset bytes before selecting a warm-up or repeat case by index.
     def split(key):
         root=Path("data/v6")
         raw=(root/f'{key}.jsonl').read_bytes()

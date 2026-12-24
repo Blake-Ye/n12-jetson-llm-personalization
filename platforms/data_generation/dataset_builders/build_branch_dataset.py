@@ -5,7 +5,10 @@ import itertools
 import json
 import random
 from collections import Counter
-import build as b
+if __package__:
+    from . import build_main_dataset as b
+else:
+    import build_main_dataset as b
 from plan import summary_matches, evidence_matches
 
 OUT = b.ROOT/"data/conditional-v1"
@@ -50,6 +53,7 @@ def calls(names,rng,hold):
     labels=[LEX[hold][b.N12_TELEMETRY_TOOLS.index(n)].format(*list(a.values())[-1:]) for n,a in batch]
     return batch,labels
 
+# Generate both outcomes from one request and one dependency edge. Only the first probe gates the second.
 def pair(i,edge,fmt,rng,hold):
     a,z=edge
     batch,(x,y)=calls(edge,rng,hold)
@@ -85,12 +89,14 @@ def pair(i,edge,fmt,rng,hold):
             v["load_1m"]=(4.0 if positive else 3.99) if boundary else (6.1 if positive else 1.8)
         if not positive and i%10==3:
             snap[a]={"ok":False,"error":"Probe unavailable"}
+        # Recompute the branch from the actual tool result before accepting the intended label.
         obs=b.ReplayExecutor(snap,scenario="healthy").execute(*batch[0])
         follow=b.derive_ground_truth([obs],True)[0]==fault
         assert follow==positive,(edge,obs)
         hint=f"dag_drilldown:{a}->{z}" if follow else f"dag_early_stop:{a}"
         yield b.make_row(group+f"-{int(follow)}",group,query,snap,[[c] for c in batch[:1+follow]],hint)
 
+# Use separate seeds and wording for training and held-out cases.
 def generate(n,hold):
     rng=random.Random(13751 if hold else 8107)
     edges=(EDGES*(n//6+1))[:n]
@@ -107,11 +113,13 @@ def generate(n,hold):
     rng.shuffle(rows)
     return rows
 
+# Check for leakage even if a duplicate question or snapshot has been assigned a new ID.
 def keys(rows):
     return {(key,str(r[key])) for r in rows for key in ("case_id","group_id")} | {
         ("text",r["messages"][1]["content"].casefold()) for r in rows} | {
         ("snap",json.dumps(r["telemetry_snapshot"],sort_keys=True)) for r in rows}
 
+# Verify the original split first. Change conditional examples while holding validation data fixed.
 def main():
     OUT.mkdir(exist_ok=True,parents=True)
     old={s:b.split_rows(s) for s in ("train","val","test")}

@@ -33,7 +33,7 @@ def sample_f1(row):
 
 
 def main():
-    test = (HERE / "data/v6/test.jsonl").read_bytes()
+    test = (ROOT / "platforms/data_generation/data/v6/test.jsonl").read_bytes()
     ids = [json.loads(s)["case_id"] for s in test.splitlines()]
     assert len(set(ids)) == len(ids) == 400
     tables = {"1.7B": [], "4B": []}

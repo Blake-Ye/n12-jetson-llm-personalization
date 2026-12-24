@@ -25,6 +25,7 @@ class Health(http.server.BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
 
+# Create a temporary local target for one trial and release it even if the diagnosis fails.
 @contextmanager
 def fixture(kind):
     child=None
@@ -62,6 +63,7 @@ def fixture(kind):
             server.shutdown()
             server.server_close()
 
+# Pair each stimulus with its probe and expected status. Idle and loaded GPU trials use identical wording.
 Q={'cpu':('get_top_processes','Show the top 5 processes by CPU usage and diagnose the CPU load.','high_load'),
    'gpu':('get_gpu_and_power','Check GPU utilization and power now.','high_load'),
    'rss':('get_process_memory_history','Check the monitored process RSS over 5 samples for memory growth.','memory_growth'),
@@ -79,6 +81,7 @@ def main():
     rng=random.Random(312)
     out=Path(sys.argv[1]) if len(sys.argv)>1 else Path('outputs/closure/live.jsonl')
     with out.open('x') as log:
+        # Shuffle the six conditions within each repetition to vary their position in the run.
         for run in range(5):
             for kind in rng.sample(list(Q),len(Q)):
                 tool,question,gold=Q[kind]

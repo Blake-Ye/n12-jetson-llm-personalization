@@ -60,7 +60,7 @@ def prompts(rows):
 
 
 def diagnose():
-    gold = read(FT / 'data/v6/test.jsonl')
+    gold = read(FT.parent / 'data_generation/data/v6/test.jsonl')
     paths = dict(hf=RESULTS / 'n12-weighted-17b8nkWam7F/logs/eval_predictions_lora.jsonl',
                  bf16=ROOT / 'probe17/test-bf16.jsonl', q4=ROOT / 'probe17/test-q4.jsonl',
                  orin=RESULTS / 'orin-weighted-v6/1.7B-lora/predictions.jsonl')
@@ -87,7 +87,7 @@ def evaluate():
     out = {}
     passed = True
     for dataset, path in [('val', 'v6/val'), ('holdout', 'conditional-v1/holdout')]:
-        gold = read(FT / f'data/{path}.jsonl')
+        gold = read(FT.parent / f'data_generation/data/{path}.jsonl')
         ref = None
         for precision in ('q4', 'bf16'):
             group = out[dataset + '-' + precision] = {}

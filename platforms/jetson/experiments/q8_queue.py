@@ -34,6 +34,7 @@ def free(port):
     return not subprocess.check_output(["ss", "-Hln", f"sport = :{port}"])
 
 
+# Verify frozen cases, prompts and server availability before scheduling a model.
 def preflight(cfg):
     subprocess.run([PY, "orin/check.py"], check=True)
     require(free(18081), "experiment port occupied")
@@ -96,6 +97,7 @@ def stop(child):
             child.wait(timeout=10)
 
 
+# Watch both the server and its evaluation process. Save hardware readings separately for each block.
 def block(server, cmd, path, initial, load=False):
     with Path(str(path)+".thermal.jsonl").open('x') as f, Path(str(path)+".log").open('x') as log_file:
         child = subprocess.Popen([PY, "-u", *cmd], stdout=log_file, stderr=subprocess.STDOUT)
@@ -114,6 +116,7 @@ def block(server, cmd, path, initial, load=False):
             stop(child)
 
 
+# Load one verified weight on the isolated port and release it before starting another.
 def run(name, row, cfg, initial):
     size = name.split('-')[0]
     model = row["model"]
@@ -168,6 +171,7 @@ def run(name, row, cfg, initial):
     log(name, "complete")
 
 
+# The exclusive lock prevents concurrent runs and interactive model switches.
 def main():
     cfg = json.loads((OUT/'freeze.json').read_text())
     selected = sys.argv[1:] or list(cfg['models'])

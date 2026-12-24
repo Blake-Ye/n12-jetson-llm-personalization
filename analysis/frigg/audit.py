@@ -36,7 +36,7 @@ def check_power(samples, report):
 
 def main(folder, *, neither=False, validation=False):
     logs = folder / "logs"
-    data = root / "data/v6"
+    data = root.parent / "data_generation/data/v6"
     manifest = read(data / "manifest.json")
     test = read(logs / "eval_summary.json")
     profiles = test["config"]["profiles"]

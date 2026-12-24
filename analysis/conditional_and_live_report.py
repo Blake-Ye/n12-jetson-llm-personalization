@@ -4,7 +4,7 @@ import io
 import json
 from collections import Counter, defaultdict
 from statistics import mean, stdev
-from weighted_report import ROOT, BOARD, FT, audit_row, digest, lines, read
+from weighted_report import DATA, ROOT, BOARD, FT, audit_row, digest, lines, read
 from plan import summary_matches
 
 BASE=ROOT/'results/closure'
@@ -22,7 +22,7 @@ def failures(rows):
                           loc.get('obs',{}).get('tool','length'))
         return trace
     results=[]
-    for r,c in zip(rows,lines(FT/'data/v6/test.jsonl'),strict=True):
+    for r,c in zip(rows,lines(DATA/'v6/test.jsonl'),strict=True):
         assert r['case_id']==c['case_id']
         if not r['plan_ok'] or r['e2e_strict_ok']:
             continue
@@ -56,7 +56,7 @@ def final():
     cfg=read(BASE/'freeze.json')
     assert digest(BASE/'blind.jsonl')==cfg['sha']
     prompt=(FT/'prompts/base.md').read_text()
-    test=lines(FT/'data/v6/test.jsonl')
+    test=lines(DATA/'v6/test.jsonl')
     blind=lines(BASE/'blind.jsonl')
     output={}
     for name in cfg['models']:
@@ -112,7 +112,7 @@ def supplemental(output,failures_csv):
         hits=sum(r['fixture_ok'] and r['hit'] for r in data)
         report.append(f"|{kind}|{valid}|{hits}|{power('control'):.2f}|{power('agent'):.2f}|{mean(r['agent']['wall_ms'] for r in data)/1000:.2f}|")
     report.extend(['','healthy 为本机独立 HTTP 200 响应，down 为端口未监听导致连接拒绝。cpu 使用单核忙进程，rss 使用限时增长进程，gpu 使用 20 秒内退出的 CUDA 工作负载，idle_gpu 不注入负载。现场仅测单项诊断。首次运行因探针脚本变量重名中断，排除其两条记录，修复后从头完整运行。','',
-        '复核命令为 `Jetson/.venv/bin/python analysis/closure_report.py`。'])
+        '复核命令为 `./n12 python analysis/conditional_and_live_report.py`。'])
     return "\n".join(report)+"\n"
 
 

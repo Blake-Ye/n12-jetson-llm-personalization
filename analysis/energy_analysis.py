@@ -37,6 +37,7 @@ def by_task(runs):
                        joules=mean(r["board_j"] for r in group))
 
 
+# Restrict this comparison to matched traces. It is a subset of the full precision results.
 def matched_precision(runs):
     """Post-hoc subset. Condition on identical text and observations, never on pass."""
     for key, (_, low, _) in runs.items():
